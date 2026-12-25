@@ -118,15 +118,6 @@
           "style": "{size.borderStyle.solid}"
         },
         "$description": "Line between the headings and the rows"
-      },
-      "bandBorder": {
-        "$type": "border",
-        "$value": {
-          "color": "{theme.color.border.default}",
-          "width": "{size.borderWidth.thin}",
-          "style": "{size.borderStyle.solid}"
-        },
-        "$description": "Line below a strip of controls that a module puts under the headings"
       }
     },
     "instance": {

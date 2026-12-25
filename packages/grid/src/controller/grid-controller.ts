@@ -147,11 +147,7 @@ export class GridController<TData = unknown> {
     const options = this.optionsSignal.get();
     const container = this.containerSignal.get();
     const rowHeight = options.rowHeight ?? this.tokenSizes.rowHeight;
-    // Plus whatever a module has put beneath the headings. The engine sizes
-    // instances from this, so a band the layout did not know about would push
-    // the last row of every instance below the fold.
-    const headerHeight =
-      (options.headerHeight ?? this.tokenSizes.headerHeight) + this.registry.headerBandHeight();
+    const headerHeight = options.headerHeight ?? this.tokenSizes.headerHeight;
 
     const metrics: ViewportMetrics = {
       width: container.width,

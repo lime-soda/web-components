@@ -28,7 +28,6 @@ export type InstanceParts = 'full' | 'header' | 'rows';
  * @csspart instance-grid - An instance's grid container, which owns the column tracks
  * @csspart row - One row
  * @csspart header-cell - One column heading
- * @csspart header-band-cell - One cell of the band beneath the headings
  *
  * @customElement ls-grid-instance
  */
@@ -86,14 +85,6 @@ export class GridInstance extends SignalWatcher(LitElement) {
       width: var(--_grid-instance-width, 100%);
     }
 
-    /*
-     * A track for the module band, only where there is one. A track with
-     * nothing in it is taken by the next row, which was then drawn at no height.
-     */
-    .grid:has(> .header-band) {
-      grid-template-rows: ${tokens.header.height} var(--_grid-header-band-height, 0px);
-    }
-
     /* No header, so the first row must not land in a header-height track. */
     :host([parts='rows']) .grid {
       grid-template-rows: none;
@@ -104,46 +95,6 @@ export class GridInstance extends SignalWatcher(LitElement) {
       display: grid;
       grid-column: 1 / -1;
       grid-template-columns: subgrid;
-    }
-
-    /*
-     * A module's own strip beneath the headings — a filter box per column.
-     *
-     * Its height is declared by the module and reaches the layout engine, so
-     * the rows below it are sized knowing this is here. Drawn as a row for the
-     * same reason the header is: it has to sit on the instance's column tracks
-     * or nothing lines up.
-     */
-    .header-band {
-      display: grid;
-      grid-column: 1 / -1;
-      grid-template-columns: subgrid;
-      height: var(--_grid-header-band-height, 0);
-      background: ${tokens.header.background};
-      border-bottom: ${tokens.header.bandBorder};
-    }
-
-    .header-band-cell {
-      display: flex;
-      align-items: center;
-      min-width: 0;
-      padding: ${tokens.header.padding};
-      box-sizing: border-box;
-      border-right: ${tokens.header.border};
-    }
-
-    .header-band-cell:last-of-type {
-      border-right: none;
-    }
-
-    /*
-     * A band cell gives its contents the whole column. The module supplies a
-     * control and should not have to know how wide the column is, or restate
-     * the layout rule in its own stylesheet.
-     */
-    .header-band-cell > * {
-      flex: 1;
-      min-width: 0;
     }
   `;
 
@@ -277,7 +228,6 @@ export class GridInstance extends SignalWatcher(LitElement) {
     // Modules render into cells and header cells, so their parts start as deep
     // as anything core owns and have to be forwarded the same distance.
     const moduleParts = grid.registry.moduleParts();
-    const bandHeight = grid.registry.headerBandHeight();
 
     return html`
       <div
@@ -315,23 +265,6 @@ export class GridInstance extends SignalWatcher(LitElement) {
                       exportparts=${forwardedParts(HEADER_CELL_PARTS, moduleParts)}
                       .column=${column}
                     ></ls-grid-header-cell>`,
-                )}
-              </div>`
-            : nothing
-        }
-        ${
-          showHeader && bandHeight > 0
-            ? html`<div class="header-band" role="row" aria-label="Column controls">
-                ${repeat(
-                  columns,
-                  (column) => column.colId,
-                  (column) => html`<div
-                    class="header-band-cell"
-                    part="header-band-cell"
-                    role="gridcell"
-                  >
-                    ${this.grid?.registry.headerBandContent({ column })}
-                  </div>`,
                 )}
               </div>`
             : nothing

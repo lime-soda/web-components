@@ -13,6 +13,9 @@ Remove what a trading grid does not need, ahead of v1.
   order and width with `api.setColumnDefs()`.
 - **`@lime-soda/grid/range` is gone**, and with it pasting, filling down and
   copying a range. Editing a cell and copying rows are unchanged.
+- **The strip under the headings is gone**, with `provideHeaderBandHeight`,
+  `renderHeaderBand` and the `header-band-cell` part. A module can still add
+  controls to a heading with `headerSlot`.
 - **`enableScrollJacking` is gone.**
 
 A module, built in or your own, can now be configured by a key in the grid's

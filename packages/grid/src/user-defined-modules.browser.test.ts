@@ -58,9 +58,9 @@ class ColumnOrderModule implements GridModule<Quote> {
   }
 }
 
-/** A row of boxes under the headings, each asking the grid's filter for a name. */
-class FilterRowModule implements GridModule<Quote> {
-  readonly id = 'filter-row';
+/** A box in the heading of the name column, which drives the grid's filter. */
+class FilterBoxModule implements GridModule<Quote> {
+  readonly id = 'filter-box';
   readonly dependsOn = ['filter'];
   private context?: ModuleContext<Quote>;
 
@@ -68,11 +68,7 @@ class FilterRowModule implements GridModule<Quote> {
     this.context = context;
   }
 
-  provideHeaderBandHeight(): number {
-    return 30;
-  }
-
-  renderHeaderBand({ column }: HeaderSlotContext<Quote>) {
+  headerSlot({ column }: HeaderSlotContext<Quote>) {
     if (column.colId !== 'name') return null;
     return html`<input
       aria-label="Filter names"
@@ -124,11 +120,13 @@ it('adds a feature with its own config key and api method', async () => {
   expect(colIds(mounted)).toEqual(['name', 'price']);
 });
 
-it('adds controls under the headings that drive a built-in module', async () => {
-  const mounted = await mount([new FilterModule<Quote>(), new FilterRowModule()]);
-  const header = mounted.shadowRoot!.querySelector('ls-grid-instance')!;
-  await header.updateComplete;
-  const box = header.shadowRoot!.querySelector<HTMLInputElement>('[aria-label="Filter names"]')!;
+it('adds a control to a heading that drives a built-in module', async () => {
+  const mounted = await mount([new FilterModule<Quote>(), new FilterBoxModule()]);
+  const instance = mounted.shadowRoot!.querySelector('ls-grid-instance')!;
+  await instance.updateComplete;
+  const heading = instance.shadowRoot!.querySelector('ls-grid-header-cell')!;
+  await heading.updateComplete;
+  const box = heading.shadowRoot!.querySelector<HTMLInputElement>('[aria-label="Filter names"]')!;
 
   box.value = 'DBR';
   box.dispatchEvent(new Event('input', { bubbles: true }));
