@@ -251,6 +251,15 @@ it('draws the first row at the same height as the rest', async () => {
   expect(heights).toEqual([24, 24, 24]);
 });
 
+it('takes the padding of cells and headings from tokens', async () => {
+  const grid = await mount({}, '--grid-cell-padding: 3px 9px; --grid-header-padding: 2px 7px');
+
+  expect(getComputedStyle(cellFor(rows(grid)[0]!, 'name')).padding).toBe('3px 9px');
+  expect(getComputedStyle(headerFor(grid, 'name')).padding).toBe('2px 7px');
+  // Within the row, which keeps its height.
+  expect(cellFor(rows(grid)[0]!, 'name').getBoundingClientRect().height).toBe(24);
+});
+
 describe('a border token', () => {
   it('can be any width without clipping the last column', async () => {
     const grid = await mount({}, '--grid-instance-border: 5px dashed red');

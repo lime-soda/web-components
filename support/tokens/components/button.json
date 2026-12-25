@@ -8,6 +8,11 @@
         "$value": "{size.borderWidth.medium}",
         "$description": "Thickness of the focus ring"
       },
+      "style": {
+        "$type": "strokeStyle",
+        "$value": "{size.borderStyle.solid}",
+        "$description": "Line style of the focus ring"
+      },
       "offset": {
         "$type": "dimension",
         "$value": "{size.borderWidth.medium}",

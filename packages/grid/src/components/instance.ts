@@ -127,7 +127,7 @@ export class GridInstance extends SignalWatcher(LitElement) {
       display: flex;
       align-items: center;
       min-width: 0;
-      padding: 0 ${tokens.header.paddingX};
+      padding: ${tokens.header.padding};
       box-sizing: border-box;
       border-right: ${tokens.header.border};
     }

@@ -33,7 +33,7 @@ export class GridCell extends SignalWatcher(LitElement) {
       align-items: center;
       box-sizing: border-box;
       overflow: hidden;
-      padding: 0 ${tokens.cell.paddingX};
+      padding: ${tokens.cell.padding};
       border-right: ${tokens.cell.border};
       border-bottom: ${tokens.cell.border};
       color: ${tokens.cell.text};
@@ -91,7 +91,7 @@ export class GridCell extends SignalWatcher(LitElement) {
      * and says so here, so clicking and tabbing look the same.
      */
     :host([data-focused]) {
-      outline: ${tokens.focus.width} solid ${tokens.focus.color};
+      outline: ${tokens.focus.width} ${tokens.focus.style} ${tokens.focus.color};
       outline-offset: calc(-1 * ${tokens.focus.width});
     }
 

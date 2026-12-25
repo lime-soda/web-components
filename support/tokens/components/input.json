@@ -48,6 +48,11 @@
         "$value": "{size.borderWidth.thin}",
         "$description": "Thickness of the outline"
       },
+      "style": {
+        "$type": "strokeStyle",
+        "$value": "{size.borderStyle.solid}",
+        "$description": "Line style of the border"
+      },
       "color": {
         "$type": "color",
         "$value": "{theme.color.border.default}",
@@ -64,6 +69,11 @@
         "$type": "dimension",
         "$value": "{size.borderWidth.medium}",
         "$description": "Thickness of the focus ring"
+      },
+      "style": {
+        "$type": "strokeStyle",
+        "$value": "{size.borderStyle.solid}",
+        "$description": "Line style of the focus ring"
       },
       "offset": {
         "$type": "dimension",

@@ -793,18 +793,18 @@ zero is for instrument codes, where `0` and `O` sit next to each other.
 
 Tokens are named after the part they style:
 
-| Part       | Tokens, each starting `--grid-`                                                                                                                                                                    |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Grid       | `background` `font-family` `font-size`                                                                                                                                                             |
-| Cell       | `cell-text` `cell-padding-x` `cell-border` `cell-numeric-variant`                                                                                                                                  |
-| Row        | `row-height` `row-background-hover` `row-background-selected`                                                                                                                                      |
-| Header     | `header-height` `header-background` `header-text` `header-font-size` `header-font-weight` `header-padding-x` `header-gap` `header-label-gap` `header-border` `header-divider` `header-band-border` |
-| Instance   | `instance-background` `instance-placeholder-background` `instance-border` `instance-radius` `instance-gap`                                                                                         |
-| Focus ring | `focus-width` `focus-offset` `focus-color`                                                                                                                                                         |
-| Flash      | `flash-up` `flash-down` `flash-neutral` `flash-duration`                                                                                                                                           |
-| Tree       | `tree-indent` `expander-size` `expander-font-size` `expander-color` `expander-transition`                                                                                                          |
-| Sort       | `sort-color` `sort-font-size` `sort-order-font-size` `sort-gap`                                                                                                                                    |
-| Checkbox   | `checkbox-color` `checkbox-disabled-opacity`                                                                                                                                                       |
+| Part       | Tokens, each starting `--grid-`                                                                                                                                                                  |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Grid       | `background` `font-family` `font-size`                                                                                                                                                           |
+| Cell       | `cell-text` `cell-padding` `cell-border` `cell-numeric-variant`                                                                                                                                  |
+| Row        | `row-height` `row-background-hover` `row-background-selected`                                                                                                                                    |
+| Header     | `header-height` `header-background` `header-text` `header-font-size` `header-font-weight` `header-padding` `header-gap` `header-label-gap` `header-border` `header-divider` `header-band-border` |
+| Instance   | `instance-background` `instance-placeholder-background` `instance-border` `instance-radius` `instance-gap`                                                                                       |
+| Focus ring | `focus-width` `focus-style` `focus-offset` `focus-color`                                                                                                                                         |
+| Flash      | `flash-up` `flash-down` `flash-neutral` `flash-duration` `flash-easing`                                                                                                                          |
+| Tree       | `tree-indent` `expander-size` `expander-font-size` `expander-color` `expander-transition`                                                                                                        |
+| Sort       | `sort-color` `sort-font-size` `sort-order-font-size` `sort-gap`                                                                                                                                  |
+| Checkbox   | `checkbox-color` `checkbox-disabled-opacity`                                                                                                                                                     |
 
 A border is one token holding its width, style and colour, as in CSS.
 `header-border` is the line between headings, and `header-divider` the line

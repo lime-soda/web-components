@@ -51,7 +51,7 @@ export class Input extends LitElement {
         min-width: 0;
         margin: 0;
         padding: ${tokens.padding};
-        border: ${tokens.border.width} solid ${tokens.border.color};
+        border: ${tokens.border.width} ${tokens.border.style} ${tokens.border.color};
         border-radius: ${tokens.radius};
         background: ${tokens.background};
         color: ${tokens.text};
@@ -76,7 +76,7 @@ export class Input extends LitElement {
       }
 
       input:focus-visible {
-        outline: ${tokens.focus.width} solid ${tokens.focus.color};
+        outline: ${tokens.focus.width} ${tokens.focus.style} ${tokens.focus.color};
         outline-offset: ${tokens.focus.offset};
       }
 

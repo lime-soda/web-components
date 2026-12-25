@@ -28,7 +28,7 @@ export class GridHeaderCell extends SignalWatcher(LitElement) {
       align-items: center;
       gap: ${tokens.header.gap};
       box-sizing: border-box;
-      padding: 0 ${tokens.header.paddingX};
+      padding: ${tokens.header.padding};
       height: 100%;
       background: ${tokens.header.background};
       border-bottom: ${tokens.header.divider};
@@ -60,7 +60,7 @@ export class GridHeaderCell extends SignalWatcher(LitElement) {
      * nothing at all.
      */
     :host([data-focused]) {
-      outline: ${tokens.focus.width} solid ${tokens.focus.color};
+      outline: ${tokens.focus.width} ${tokens.focus.style} ${tokens.focus.color};
       outline-offset: calc(-1 * ${tokens.focus.width});
     }
 
@@ -88,7 +88,7 @@ export class GridHeaderCell extends SignalWatcher(LitElement) {
     }
 
     .label.activatable:focus-visible {
-      outline: ${tokens.focus.width} solid ${tokens.focus.color};
+      outline: ${tokens.focus.width} ${tokens.focus.style} ${tokens.focus.color};
       outline-offset: calc(-1 * ${tokens.focus.width});
     }
 

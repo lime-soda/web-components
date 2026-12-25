@@ -74,6 +74,16 @@ describe('theme coverage', () => {
     ).toEqual([]);
   });
 
+  it('has no literal padding, line style or easing', () => {
+    // `padding: 0;` alone is left out: it clears the padding for content that
+    // fills its box, or clears the browser's own from a control.
+    expect(
+      matching(
+        /padding(?:-[a-z]+)?:\s*[\d.]+(?:[a-z]+)?\s+[^;]+|\b(?:solid|dashed|dotted)\s+\$\{|easing: '[^']+'/g,
+      ),
+    ).toEqual([]);
+  });
+
   it('names each token under the grid prefix', () => {
     for (const property of declared) expect(property).toMatch(/^--grid-[a-z]+(-[a-z]+)*$/);
   });

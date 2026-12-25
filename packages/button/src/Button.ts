@@ -125,7 +125,7 @@ export class Button extends LitElement {
         }
 
         &:focus-visible {
-          outline: ${tokens.focus.width} solid ${tokens.focus.color};
+          outline: ${tokens.focus.width} ${tokens.focus.style} ${tokens.focus.color};
           outline-offset: ${tokens.focus.offset};
         }
       }

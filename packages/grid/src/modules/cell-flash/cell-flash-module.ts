@@ -116,10 +116,11 @@ export class CellFlashModule<TData = unknown> implements GridModule<TData> {
     if (colour === undefined) return;
 
     const duration = readNumber(cell, tokens.flash.duration) ?? DEFAULT_DURATION;
+    const easing = readToken(cell, tokens.flash.easing) || 'linear';
 
     const animation = cell.animate(
       [{ backgroundColor: colour }, { backgroundColor: 'transparent' }],
-      { duration, easing: 'ease-out' },
+      { duration, easing },
     );
 
     animation.onfinish = () => this.running.delete(key);
