@@ -103,10 +103,6 @@ export interface GridTheme {
   sortIndicatorFontSize?: string;
   /** Size of the sort position badge, shown when more than one column is sorted. */
   sortOrderFontSize?: string;
-  /** Width of a per-column filter input. */
-  filterInputWidth?: string;
-  /** Font size inside a filter input. */
-  filterFontSize?: string;
 
   // -- Figures ----------------------------------------------------------------
   /**
@@ -155,8 +151,6 @@ export const THEME_TOKENS = [
   'treeExpanderFontSize',
   'sortIndicatorFontSize',
   'sortOrderFontSize',
-  'filterInputWidth',
-  'filterFontSize',
   'numericVariant',
 ] as const satisfies readonly (keyof GridTheme)[];
 

@@ -12,7 +12,7 @@ import { SignalWatcher } from '../reactive/index.js';
 /**
  * One column header.
  *
- * Core renders the label and nothing else. Sort indicators and filter controls
+ * Core renders the label and nothing else. Sort indicators and other controls
  * arrive as module header slots, so a grid with neither module installed has a
  * header with no affordances rather than dead ones.
  *
@@ -122,7 +122,7 @@ export class GridHeaderCell extends SignalWatcher(LitElement) {
   }
 
   override firstUpdated(): void {
-    // Sort indicators and filter inputs render here; their styles come with them.
+    // Module controls render here; their styles come with them.
     adoptModuleStyles(this.shadowRoot, this.grid?.registry.moduleStyles() ?? []);
     this.addEventListener('focus', this.handleFocus);
   }

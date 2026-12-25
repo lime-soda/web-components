@@ -1,7 +1,6 @@
 import { describe, expect, expectTypeOf, it } from 'vite-plus/test';
 import type { GridState } from './types.js';
 import '../modules/sort/index.js';
-import '../modules/filter/index.js';
 import '../modules/selection/index.js';
 import '../modules/tree/index.js';
 
@@ -17,12 +16,10 @@ describe('GridState', () => {
       sort: [{ colId: 'price', direction: 'asc' }],
       selection: ['r1'],
       tree: ['g0'],
-      filter: { model: {}, quickFilter: 'gilt' },
     };
 
     expectTypeOf(state.selection).toEqualTypeOf<string[] | undefined>();
     expect(state.sort?.[0]?.colId).toBe('price');
-    expect(state.filter?.quickFilter).toBe('gilt');
   });
 
   it('has every slice optional, so a partial profile still restores', () => {

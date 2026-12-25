@@ -165,12 +165,11 @@ describe('SelectionModule', () => {
       expect(selection.provideColumns()).toHaveLength(1);
     });
 
-    it('marks its own column unsortable and unfilterable', () => {
+    it('marks its own column unsortable', () => {
       const { selection } = setup();
       const column = selection.provideColumns()[0]!;
 
       expect(column.sortable).toBe(false);
-      expect(column.filterable).toBe(false);
     });
   });
 

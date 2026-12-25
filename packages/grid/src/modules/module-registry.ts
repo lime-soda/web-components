@@ -14,7 +14,7 @@ import type {
   RowContextInfo,
   RowDecoration,
 } from './types.js';
-import { providesGridRole, providesHeaderBand, providesMultiSelection } from './types.js';
+import { providesGridRole, providesMultiSelection } from './types.js';
 import type { GridRole } from './types.js';
 
 export interface ModuleRegistryOptions<TData> {
@@ -93,6 +93,24 @@ export class ModuleRegistry<TData = unknown> {
     return this.modules.get(id) as T | undefined;
   }
 
+  /**
+   * Hands each module its part of the config.
+   *
+   * Only where the value differs from the one last given, so replacing the
+   * config to change a row height does not undo a sort the reader has made.
+   */
+  configure(options: Readonly<Record<string, unknown>>): void {
+    for (const module of this.modules.values()) {
+      const key = module.optionKey;
+      if (key === undefined || !(key in options)) continue;
+      if (this.configured.has(key) && Object.is(this.configured.get(key), options[key])) continue;
+      this.configured.set(key, options[key]);
+      module.configure?.(options[key]);
+    }
+  }
+
+  private readonly configured = new Map<string, unknown>();
+
   start(): void {
     if (this.started) return;
     for (const module of this.modules.values()) this.assertDependenciesPresent(module);
@@ -119,43 +137,8 @@ export class ModuleRegistry<TData = unknown> {
     );
   }
 
-  /**
-   * Runs the resolved columns through every module that rewrites them.
-   *
-   * Threaded rather than collected: each module sees what the previous one
-   * produced, so reordering and then pinning compose instead of racing.
-   */
-  transformColumns(columns: readonly ResolvedColumn<TData>[]): readonly ResolvedColumn<TData>[] {
-    let result = columns;
-    for (const module of this.orderedModules()) {
-      result = module.transformColumns?.(result) ?? result;
-    }
-    return result;
-  }
-
   cellDecorations(ctx: CellContext<TData>): readonly CellDecoration[] {
     return this.collect((module) => module.cellDecorator?.(ctx));
-  }
-
-  /**
-   * How tall the band beneath the headings is, in px. Zero when there is none.
-   *
-   * The tallest wins rather than the sum: two modules each wanting a band is
-   * not a stack of bands, it is two things sharing one strip — and a sum would
-   * silently double the header the moment a second module offered one.
-   */
-  headerBandHeight(): number {
-    return this.orderedModules()
-      .filter(providesHeaderBand<GridModule<TData>, TData>)
-      .reduce((tallest, module) => Math.max(tallest, module.provideHeaderBandHeight()), 0);
-  }
-
-  /** What each module puts in the band for a column, in registration order. */
-  headerBandContent(ctx: HeaderSlotContext<TData>): readonly TemplateResult[] {
-    return this.orderedModules()
-      .filter(providesHeaderBand<GridModule<TData>, TData>)
-      .map((module) => module.renderHeaderBand(ctx))
-      .filter((content): content is TemplateResult => content !== null);
   }
 
   /** Whether anything installed lets more than one thing be selected at once. */

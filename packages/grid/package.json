@@ -87,10 +87,6 @@
         "types": "./dist/modules/cell-flash/index.d.ts",
         "default": "./dist/modules/cell-flash/index.js"
       },
-      "./columns": {
-        "types": "./dist/modules/columns/index.d.ts",
-        "default": "./dist/modules/columns/index.js"
-      },
       "./clipboard": {
         "types": "./dist/modules/clipboard/index.d.ts",
         "default": "./dist/modules/clipboard/index.js"
@@ -98,10 +94,6 @@
       "./edit": {
         "types": "./dist/modules/edit/index.d.ts",
         "default": "./dist/modules/edit/index.js"
-      },
-      "./range": {
-        "types": "./dist/modules/range/index.d.ts",
-        "default": "./dist/modules/range/index.js"
       }
     }
   },
@@ -173,11 +165,6 @@
       "development": "./src/modules/cell-flash/index.ts",
       "default": "./dist/modules/cell-flash/index.js"
     },
-    "./columns": {
-      "types": "./dist/modules/columns/index.d.ts",
-      "development": "./src/modules/columns/index.ts",
-      "default": "./dist/modules/columns/index.js"
-    },
     "./clipboard": {
       "types": "./dist/modules/clipboard/index.d.ts",
       "development": "./src/modules/clipboard/index.ts",
@@ -187,11 +174,6 @@
       "types": "./dist/modules/edit/index.d.ts",
       "development": "./src/modules/edit/index.ts",
       "default": "./dist/modules/edit/index.js"
-    },
-    "./range": {
-      "types": "./dist/modules/range/index.d.ts",
-      "development": "./src/modules/range/index.ts",
-      "default": "./dist/modules/range/index.js"
     }
   },
   "scripts": {

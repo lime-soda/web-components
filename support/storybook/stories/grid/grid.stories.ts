@@ -13,9 +13,7 @@ import { RowRangeModule } from '@lime-soda/grid/selection/row-range';
 import { CellFlashModule } from '@lime-soda/grid/cell-flash';
 import { KeyboardModule } from '@lime-soda/grid/keyboard';
 import { EditModule } from '@lime-soda/grid/edit';
-import { RangeModule } from '@lime-soda/grid/range';
 import { ClipboardModule } from '@lime-soda/grid/clipboard';
-import { ColumnsModule } from '@lime-soda/grid/columns';
 import '@lime-soda/button';
 import type { Button } from '@lime-soda/button';
 import { type Bond, generateBonds, tick } from './bond-data.js';
@@ -108,7 +106,6 @@ interface Args {
   groups: number;
   instruments: number;
   rowHeight: number;
-  enableScrollJacking: boolean;
   expandByDefault: boolean;
   ticksPerFrame: number;
   resortOnValueChange: boolean;
@@ -120,11 +117,6 @@ interface Args {
   editable: boolean;
   editOnTyping: boolean;
   editOnDoubleClick: boolean;
-  cellRange: boolean;
-  floatingFilter: boolean;
-  headerFilter: boolean;
-  pasteOnKeyboard: boolean;
-  fillDownOnKeyboard: boolean;
 }
 
 /**
@@ -171,40 +163,6 @@ const bondMarketKeyboard = new KeyboardModule<Bond>();
  * under the caret is distracting.
  */
 const bondMarketEdit = new EditModule<Bond>();
-
-/**
- * Held outside `render` like the rest.
- *
- * Coexists with row selection rather than replacing it: ticking instruments and
- * marking out a block of numbers are different statements, and Ctrl-C takes the
- * block when there is one because drawing a rectangle is the more specific of
- * the two.
- */
-const bondMarketRange = new RangeModule<Bond>();
-
-/**
- * Hoisted like the rest, and it was not before.
- *
- * Built inline, a fresh module was constructed on every render and none of them
- * was the one registered — so a control driving it would have appeared to do
- * nothing, which is why it had none.
- */
-const bondMarketFilter = new FilterModule<Bond>();
-
-/**
- * Copy and paste, which the demo had no way to reach at all.
- *
- * Ctrl-C takes the cell range if one is drawn, else the row selection, else
- * everything the filter left. Ctrl-V writes a block back, which is why it needs
- * the edit module and why it is off until asked for.
- */
-const bondMarketClipboard = new ClipboardModule<Bond>();
-
-/**
- * Held outside render like the others: Storybook re-runs render on every
- * control change, and the grid keeps the modules it started with.
- */
-const arrangeableColumns = new ColumnsModule<Bond>({ minWidth: 60 });
 
 /**
  * The one story with controls.
@@ -255,11 +213,6 @@ const meta: Meta<Args> = {
       description: 'Rows updated per frame once ticking starts.',
       table: { category: 'Data' },
     },
-    enableScrollJacking: {
-      control: 'boolean',
-      description: 'Turn vertical wheel movement into horizontal scrolling.',
-      table: { category: 'Layout' },
-    },
     expandByDefault: {
       control: 'boolean',
       description: 'Expand every category, or collapse them all.',
@@ -292,43 +245,13 @@ const meta: Meta<Args> = {
       control: 'inline-radio',
       options: ['self', 'children', 'filteredChildren'],
       description:
-        'What ticking a category means: itself alone, every instrument beneath it, or only those the quick filter left visible. Type in the filter first — the last two are identical without one.',
-      table: { category: 'Selection' },
-    },
-    pasteOnKeyboard: {
-      control: 'boolean',
-      description:
-        'Ctrl-V writes the clipboard into the grid, starting at the cell range if one is drawn and the focused cell otherwise. A single value fills a whole range; a block is written from the corner and clipped at the edges. Needs editable columns, so turn editing on too — the quote columns are the editable ones. Off by default because a paste writes and a copy does not.',
-      table: { category: 'Clipboard' },
-    },
-    floatingFilter: {
-      control: 'boolean',
-      description:
-        'A strip of filter boxes beneath the column headings. Costs a row of vertical space and gives every column a box wide enough to type in — which is what the in-header option cannot do at these widths.',
-      table: { category: 'Filter' },
-    },
-    headerFilter: {
-      control: 'boolean',
-      description:
-        'A filter box inside each heading instead. Turn it on with narrow columns to see the problem the floating row solves: the box and the label share one line, and the label loses. Both can be on at once, which puts a box in each place.',
-      table: { category: 'Filter' },
-    },
-    cellRange: {
-      control: 'boolean',
-      description:
-        'Drag across cells, or hold shift with the arrows, to mark out a rectangle. Ctrl-C copies that block and only its columns — the half a row-based export cannot do. Independent of row selection: both can be set at once, and the rectangle wins the copy because it is the more specific.',
+        'What ticking a category means: itself alone, every instrument beneath it, or only those the filter left visible. Type in the filter first — the last two are identical without one.',
       table: { category: 'Selection' },
     },
     editable: {
       control: 'boolean',
       description:
         'Whether the quote columns — bid size, price, ask size — accept an edit. Enter, F2 or a double click opens one; Enter commits and steps down, Tab commits and steps across, Escape discards, and clicking away commits. Category headings never open: they carry no quote, and the column says so with a predicate rather than the module guessing.',
-      table: { category: 'Editing' },
-    },
-    fillDownOnKeyboard: {
-      control: 'boolean',
-      description:
-        'Ctrl-D copies the top row of the cell range down through the rest, or the focused cell from the row above when nothing is selected. Needs editing on. The key is only claimed when there is something to fill, so on the first row it is left to the browser.',
       table: { category: 'Editing' },
     },
     editOnTyping: {
@@ -363,7 +286,6 @@ export const Demo: StoryObj<Args> = {
     groups: 25,
     instruments: 5000,
     rowHeight: 28,
-    enableScrollJacking: true,
     expandByDefault: true,
     ticksPerFrame: 50,
     resortOnValueChange: false,
@@ -375,11 +297,6 @@ export const Demo: StoryObj<Args> = {
     editable: false,
     editOnTyping: true,
     editOnDoubleClick: true,
-    fillDownOnKeyboard: true,
-    cellRange: true,
-    floatingFilter: true,
-    headerFilter: false,
-    pasteOnKeyboard: false,
   },
   render: (args) => {
     const gridRef = createRef<Grid<Bond>>();
@@ -409,15 +326,7 @@ export const Demo: StoryObj<Args> = {
     // `editable: false` on the module leaves the columns' own `editable` in
     // charge, so the switch has to say the columns are off rather than merely
     // not say they are on.
-    bondMarketClipboard.setOptions({ pasteOnKeyboard: args.pasteOnKeyboard });
-    bondMarketFilter.setOptions({
-      floatingFilter: args.floatingFilter,
-      headerUi: args.headerFilter,
-    });
-    bondMarketRange.setOptions({ dragToSelect: args.cellRange });
-    if (!args.cellRange) bondMarketRange.clearCellRange();
     bondMarketEdit.setOptions({
-      fillDownOnKeyboard: args.fillDownOnKeyboard,
       editable: args.editable,
       editOnTyping: args.editOnTyping,
       editOnDoubleClick: args.editOnDoubleClick,
@@ -443,18 +352,16 @@ export const Demo: StoryObj<Args> = {
       layout: args.layout,
       rowHeight: args.rowHeight,
       headerHeight: args.rowHeight,
-      enableScrollJacking: args.enableScrollJacking,
       theme: deskTheme,
       ariaLabel: `Bond market: ${args.instruments} instruments across ${args.groups} groups`,
       modules: [
         bondMarketTree,
         bondMarketSort,
-        bondMarketFilter,
-        bondMarketClipboard,
+        new FilterModule<Bond>(),
+        new ClipboardModule<Bond>(),
         new CellFlashModule<Bond>(),
         bondMarketKeyboard,
         bondMarketEdit,
-        bondMarketRange,
         // Row selection is flat on its own. The tree selection module is what makes
         // ticking a category select the instruments beneath it, respecting the
         // current filter and showing indeterminate while only some are; the
@@ -462,9 +369,6 @@ export const Demo: StoryObj<Args> = {
         selection,
         bondMarketTreeSelection,
         bondMarketRowRange,
-        // Drag a heading's grip to move a column, or its trailing edge to
-        // resize. Pinning is stack-only, so it does nothing in the flow layout.
-        arrangeableColumns,
       ],
     };
 
@@ -505,10 +409,14 @@ export const Demo: StoryObj<Args> = {
           </ls-button>
           <input
             type="search"
-            placeholder="Quick filter…"
-            aria-label="Quick filter"
-            @input=${(event: Event) =>
-              gridRef.value?.api.setQuickFilter((event.target as HTMLInputElement).value)}
+            placeholder="Filter instruments…"
+            aria-label="Filter instruments"
+            @input=${(event: Event) => {
+              const text = (event.target as HTMLInputElement).value.toLowerCase();
+              gridRef.value?.api.setFilter(
+                text === '' ? null : (bond) => bond.instrument.toLowerCase().includes(text),
+              );
+            }}
           />
           <ls-button size="sm" variant="outline" @click=${() => gridRef.value?.api.clearSort()}>
             Clear sort

@@ -120,13 +120,14 @@ describe('pipeline benchmarks', () => {
     expect(result.median).toBeLessThan(100);
   });
 
-  it('applies a quick filter within budget', () => {
+  it('applies a filter within budget', () => {
     const { pipeline, filter } = buildGrid();
     pipeline.layout.get();
     let toggle = true;
 
-    const result = measure('quick filter, 10,000 rows', 10, () => {
-      filter.setQuickFilter(toggle ? 'Instrument 1' : 'Instrument 2');
+    const result = measure('filter, 10,000 rows', 10, () => {
+      const digit = toggle ? '1' : '2';
+      filter.setFilter((row) => row.id.includes(digit));
       toggle = !toggle;
       pipeline.layout.get();
     });

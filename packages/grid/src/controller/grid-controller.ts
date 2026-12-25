@@ -30,8 +30,6 @@ export interface GridOptions<TData = unknown> extends ColumnResolutionOptions<TD
    * falls back to the stylesheet, so a partial theme is fine.
    */
   theme?: GridTheme;
-  /** Turns vertical wheel gestures into horizontal scrolling. Flow layout only. */
-  enableScrollJacking?: boolean;
   ariaLabel?: string;
 }
 
@@ -86,12 +84,11 @@ export class GridController<TData = unknown> {
       const resolution: ColumnResolutionOptions<TData> = {};
       if (current.defaultColDef !== undefined) resolution.defaultColDef = current.defaultColDef;
       if (current.columnTypes !== undefined) resolution.columnTypes = current.columnTypes;
-      // Modules rewrite the resolved list — order, widths, pinning — after every
-      // column exists, so one that moves columns can see the ones another added.
-      return this.registry.transformColumns(resolveColumns<TData>(defs, resolution));
+      return resolveColumns<TData>(defs, resolution);
     });
 
     for (const module of options.modules ?? []) this.registry.register(module);
+    this.registry.configure(asRecord(options));
     this.registry.start();
 
     this.api = this.createApi();
@@ -111,6 +108,7 @@ export class GridController<TData = unknown> {
     if (next.theme !== undefined) assertValidTheme(next.theme);
     const merged = { ...this.optionsSignal.get(), ...next };
     this.optionsSignal.set(merged);
+    this.registry.configure(asRecord(next));
     if (next.layout !== undefined) this.pipeline.setEngine(engineFor(next.layout));
     this.syncViewport();
   }
@@ -136,11 +134,7 @@ export class GridController<TData = unknown> {
     const options = this.optionsSignal.get();
     const container = this.containerSignal.get();
     const rowHeight = options.rowHeight ?? DEFAULTS.rowHeight;
-    // Plus whatever a module has put beneath the headings. The engine sizes
-    // instances from this, so a band the layout did not know about would push
-    // the last row of every instance below the fold.
-    const headerHeight =
-      (options.headerHeight ?? DEFAULTS.headerHeight) + this.registry.headerBandHeight();
+    const headerHeight = options.headerHeight ?? DEFAULTS.headerHeight;
 
     const metrics: ViewportMetrics = {
       width: container.width,
@@ -199,6 +193,9 @@ export class GridController<TData = unknown> {
     return core as GridApi<TData>;
   }
 }
+
+/** Modules add their own keys to the options, which core knows only by name. */
+const asRecord = (options: object): Readonly<Record<string, unknown>> => ({ ...options });
 
 function engineFor(mode: LayoutMode) {
   return createLayoutEngine(mode);

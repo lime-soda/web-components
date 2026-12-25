@@ -58,7 +58,7 @@ const setup = (scope: TreeSelectionScope) => {
 
 /** Hides the two 'drop' rows, leaving the group and its two 'keep' children. */
 const hideSome = (filter: FilterModule<Bond>, pipeline: GridPipeline<Bond>) => {
-  filter.setQuickFilter('keep');
+  filter.setFilter((row) => row.name.includes('keep'));
   pipeline.projector.rows.get();
 };
 

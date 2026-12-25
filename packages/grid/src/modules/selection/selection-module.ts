@@ -439,7 +439,6 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
         // renderers, so this is the checkbox plus breathing room, not padding.
         width: this.options.checkboxColumnWidth ?? 28,
         sortable: false,
-        filterable: false,
         cellRenderer: 'ls-grid-selection-checkbox',
       },
     ];

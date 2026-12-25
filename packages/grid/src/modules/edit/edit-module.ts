@@ -1,7 +1,7 @@
 import type { TemplateResult } from 'lit';
 import { ref } from 'lit/directives/ref.js';
 import { literal, html as staticHtml, unsafeStatic } from 'lit/static-html.js';
-import { asDate, getCellValue } from '../../columns/resolve-columns.js';
+import { getCellValue } from '../../columns/resolve-columns.js';
 import type { ColumnValueType, ResolvedColumn } from '../../columns/types.js';
 import type { RowNode } from '../../store/types.js';
 import type { CellContext, CellDecoration, GridModule, ModuleContext } from '../types.js';
@@ -42,26 +42,6 @@ export const EDIT_EVENTS = {
   VALUE_CHANGED: 'ls-grid-cell-value-changed',
 } as const;
 
-/**
- * A module that can say which cells are in the selected rectangle.
- *
- * Declared rather than imported, as the clipboard declares it too: a fill works
- * without a range module installed, on the focused cell alone.
- */
-interface CellRangeProvider {
-  provideCellRange(): { rowIds: readonly string[]; colIds: readonly string[] } | null;
-}
-
-const providesCellRange = <T>(module: T): module is T & CellRangeProvider =>
-  typeof (module as Partial<CellRangeProvider>).provideCellRange === 'function';
-
-/** One cell of a paste: where it goes, and the text that landed there. */
-export interface PastedCell {
-  readonly rowId: string;
-  readonly colId: string;
-  readonly text: string;
-}
-
 export interface EditableParams<TData = unknown> {
   readonly data: TData;
   readonly node: RowNode<TData>;
@@ -91,14 +71,6 @@ export interface EditModuleOptions {
    * seeds the editor with it. On by default, as in every spreadsheet.
    */
   readonly editOnTyping?: boolean;
-  /**
-   * Whether Ctrl-D (Cmd-D) fills down. On by default.
-   *
-   * It only ever writes where an edit was already allowed, so unlike pasting it
-   * opens nothing a column had not already offered. Off is for a grid that
-   * wants the browser's own binding left alone.
-   */
-  readonly fillDownOnKeyboard?: boolean;
 }
 
 /** The editor a value type gets when its column does not name one. */
@@ -274,17 +246,6 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
   onKeyDown(event: KeyboardEvent): boolean {
     if (this.editing) return this.handleKeyWhileEditing(event);
 
-    // Ctrl-D fills down, as it does in a spreadsheet. Claimed only when it does
-    // something: the browser's own binding for it is the bookmark dialog, and
-    // taking that from a reader whose grid has nothing to fill would be rude.
-    if (
-      (event.key === 'd' || event.key === 'D') &&
-      (event.ctrlKey || event.metaKey) &&
-      (this.options.fillDownOnKeyboard ?? true)
-    ) {
-      return this.fillDown() > 0;
-    }
-
     const position = this.ctx?.focus.focused.get();
     if (!position || position.section !== 'body') return false;
     const rowId = this.rowIdOf(position.rowKey);
@@ -335,175 +296,7 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
       startEditingCell: (rowId: string, colId: string) => this.startEditing(rowId, colId),
       stopEditing: (commit = true) => this.stopEditing(commit),
       getEditingCell: () => this.getEditingCell(),
-      fillDown: () => this.fillDown(),
     };
-  }
-
-  // --- writing many at once --------------------------------------------------
-
-  /**
-   * Writes text into cells, as a paste does. Returns how many changed.
-   *
-   * Here rather than in the clipboard module because everything it has to
-   * respect lives here: whether a column accepts an edit at all, how a column's
-   * value type reads text, and whether the row is written through a field or a
-   * `valueSetter`. The clipboard knows how to get text off the system and how
-   * to cut it into a grid, and nothing about what a cell will accept.
-   *
-   * One transaction for the lot. A block paste is one action to the reader, and
-   * per-cell transactions would have the projection re-run for every cell and
-   * a listener woken once per cell to hear about a change that is really one.
-   *
-   * A cell that will not take an edit is skipped rather than failing the paste:
-   * a block crossing one computed column should land everywhere else, which is
-   * what a spreadsheet does.
-   */
-  pasteCells(cells: readonly PastedCell[]): number {
-    // Text arrives; the column decides what it means. Everything after that is
-    // the same as any other multi-cell write.
-    return this.writeCells(
-      cells.map((cell) => ({
-        rowId: cell.rowId,
-        colId: cell.colId,
-        value: (column: ResolvedColumn<TData>) => coerce(cell.text, column.valueType),
-      })),
-    );
-  }
-
-  /**
-   * Copies the top row of the cell range down through the rest of it.
-   *
-   * With no range, the focused cell takes the value from the row above — which
-   * is what Ctrl-D means to anyone arriving from a spreadsheet, and the two are
-   * the same idea: bring down what is above.
-   *
-   * Values rather than text. A fill is not a round trip through the clipboard,
-   * so nothing is formatted and nothing needs parsing back — which also means a
-   * column whose value is an object survives being filled.
-   */
-  fillDown(): number {
-    const plan = this.fillPlan();
-    if (!plan) return 0;
-
-    const store = this.ctx?.pipeline.store;
-    if (!store) return 0;
-
-    // Every source is read before anything is written, or each row would fill
-    // from the row above as already filled and the top value would cascade
-    // through by accident rather than by design.
-    const sources = new Map<string, unknown>();
-    for (const colId of plan.colIds) {
-      const column = this.columnById(colId);
-      const node = store.getRowNode(plan.sourceRowId);
-      if (!column || !node) continue;
-      sources.set(colId, getCellValue(column, node));
-    }
-
-    return this.writeCells(
-      plan.targetRowIds.flatMap((rowId) =>
-        plan.colIds
-          .filter((colId) => sources.has(colId))
-          .map((colId) => ({ rowId, colId, value: () => sources.get(colId) })),
-      ),
-    );
-  }
-
-  /** Which row is copied, and where to. Null when there is nothing to fill. */
-  private fillPlan(): { sourceRowId: string; targetRowIds: string[]; colIds: string[] } | null {
-    const range = this.cellRange();
-    if (range && range.rowIds.length > 1) {
-      const [sourceRowId, ...targetRowIds] = range.rowIds;
-      return { sourceRowId: sourceRowId!, targetRowIds, colIds: [...range.colIds] };
-    }
-
-    // No range, or one row of it: fill the focused cell from the row above.
-    const position = this.ctx?.focus.focused.get();
-    if (!position || position.section !== 'body') return null;
-    const rows = this.ctx?.pipeline.projector.rows.get() ?? [];
-    const index = rows.findIndex((row) => row.id === position.rowKey);
-    if (index <= 0) return null;
-
-    const above = rows[index - 1]?.rowId;
-    const target = rows[index]?.rowId;
-    if (above === undefined || target === undefined || above === target) return null;
-    // A single-row range still says which columns; a bare caret means its own.
-    const colIds = range && range.rowIds.length === 1 ? [...range.colIds] : [position.colId];
-    return { sourceRowId: above, targetRowIds: [target], colIds };
-  }
-
-  private cellRange(): { rowIds: readonly string[]; colIds: readonly string[] } | null {
-    const provider = (this.ctx?.getModules() ?? []).find(providesCellRange);
-    return provider?.provideCellRange() ?? null;
-  }
-
-  /**
-   * Writes a value into each of many cells, as one action.
-   *
-   * The value is produced from the column rather than given outright, because
-   * the two callers arrive with different things: a paste has text the column
-   * has to interpret, a fill has a value already.
-   */
-  private writeCells(
-    cells: readonly {
-      rowId: string;
-      colId: string;
-      value: (column: ResolvedColumn<TData>) => unknown;
-    }[],
-  ): number {
-    const store = this.ctx?.pipeline.store;
-    if (!store || cells.length === 0) return 0;
-
-    // Keyed by row, because two cells of one row are one updated object — write
-    // them separately and the second overwrites the first's field with a stale
-    // copy of the row.
-    const updates = new Map<string, TData>();
-    const changes: CellValueChangedDetail<TData>[] = [];
-
-    for (const cell of cells) {
-      const column = this.columnById(cell.colId);
-      const node = store.getRowNode(cell.rowId);
-      if (!column || !node || !this.isEditable(column, node)) continue;
-
-      const data = updates.get(cell.rowId) ?? node.data;
-      // Read from what this write has already put in the row, so a second
-      // column sees the first's change rather than the value on disk.
-      const staged = { ...node, data };
-      const oldValue = getCellValue(column, staged);
-      const value = cell.value(column);
-      if (Object.is(oldValue, value)) continue;
-
-      const next = column.valueSetter
-        ? column.valueSetter({ value, data, node: staged, column })
-        : writePath(data, column.field, value);
-      if (next === undefined) continue;
-
-      updates.set(cell.rowId, next);
-      changes.push({
-        rowId: cell.rowId,
-        colId: cell.colId,
-        oldValue,
-        newValue: value,
-        data: next,
-      });
-    }
-
-    if (updates.size === 0) return 0;
-
-    store.applyTransaction({ update: [...updates.values()] });
-    for (const change of changes) this.ctx?.dispatch(EDIT_EVENTS.VALUE_CHANGED, change);
-    return changes.length;
-  }
-
-  /** What the clipboard looks for. Declared, not reached into. */
-  provideCellWrite(cells: readonly PastedCell[]): number {
-    return this.pasteCells(cells);
-  }
-
-  /** Whether a cell would accept a written value, for a caller sizing a paste. */
-  provideCellWritable(rowId: string, colId: string): boolean {
-    const column = this.columnById(colId);
-    const node = this.ctx?.pipeline.store.getRowNode(rowId);
-    return column !== undefined && node !== undefined && this.isEditable(column, node);
   }
 
   // --- writing --------------------------------------------------------------
@@ -658,41 +451,6 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
   private rowIdOf(rowKey: string): string | undefined {
     return this.ctx?.pipeline.projector.rows.get().find((row) => row.id === rowKey)?.rowId;
   }
-}
-
-/**
- * Text from a clipboard, as the column's value type would hold it.
- *
- * Without this a number column pasted into holds the string "1234", which sorts
- * as text, formats as text and compares as text — the column keeps working and
- * quietly stops being a number.
- *
- * A value that will not convert is left as text rather than becoming NaN or an
- * Invalid Date, both of which are worse than the string: they read as a value
- * and are not one.
- */
-function coerce(text: string, valueType: ColumnValueType): unknown {
-  const trimmed = text.trim();
-  if (trimmed === '') return undefined;
-
-  if (valueType === 'number') {
-    // Thousands separators are how a spreadsheet copies a number out.
-    const parsed = Number(trimmed.replaceAll(',', ''));
-    return Number.isNaN(parsed) ? text : parsed;
-  }
-
-  if (valueType === 'boolean') {
-    const lower = trimmed.toLowerCase();
-    if (['true', 'yes', '1'].includes(lower)) return true;
-    if (['false', 'no', '0'].includes(lower)) return false;
-    return text;
-  }
-
-  if (valueType === 'date') {
-    return asDate(trimmed) ?? text;
-  }
-
-  return text;
 }
 
 /** The keys that close an editor. Every other one is the editor's own. */

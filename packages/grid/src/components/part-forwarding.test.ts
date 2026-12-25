@@ -21,10 +21,10 @@ describe('forwardedParts', () => {
 
   it('recomputes when the module set changes', () => {
     const before = forwardedParts(ROW_PARTS, ['sort-indicator']);
-    const after = forwardedParts(ROW_PARTS, ['sort-indicator', 'filter-input']);
+    const after = forwardedParts(ROW_PARTS, ['sort-indicator', 'tree-expander']);
 
     expect(after).not.toBe(before);
-    expect(after).toContain('filter-input');
+    expect(after).toContain('tree-expander');
   });
 
   it('caches each level separately', () => {

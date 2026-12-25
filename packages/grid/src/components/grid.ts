@@ -31,32 +31,25 @@ import { InstanceVirtualizer } from '../virtualize/instance-virtualizer.js';
  * @csspart instance-grid - An instance's grid container, which owns the column tracks
  * @csspart row - One row
  * @csspart header-cell - One column heading
- * @csspart header-band-cell - One cell of the band beneath the headings
  * @csspart cell - One cell
  * @csspart cell-content - A cell's content, inside its padding
  * @csspart header-label - A column heading's text
  * @csspart header-slots - Where modules add header controls
  * @csspart tree-expander - The expand/collapse control (tree module)
  * @csspart sort-indicator - The sort direction arrow (sort module)
- * @csspart filter-input - A per-column filter input (filter module)
  * @csspart selection-checkbox - A selection checkbox (selection module)
  * @csspart cell-editor - The input inside a cell being edited (edit module)
- * @csspart column-resize-handle - The drag target on a header's trailing edge (columns module)
- * @csspart column-move-grip - The grip that drags a column to a new position (columns module)
  *
  * @fires ls-grid-ready - The grid is ready and its api can be used
  * @fires ls-grid-data-changed - A transaction was applied
  * @fires ls-grid-layout-changed - The instances were laid out again
  * @fires ls-grid-sort-changed - The sort model changed (sort module)
- * @fires ls-grid-filter-changed - The filter model changed (filter module)
+ * @fires ls-grid-filter-changed - A filter was set or cleared (filter module)
  * @fires ls-grid-expansion-changed - A row was expanded or collapsed (tree module)
  * @fires ls-grid-selection-changed - The selection changed (selection module)
- * @fires ls-grid-column-resized - A column was given a new width (columns module)
- * @fires ls-grid-column-moved - A column was moved to a new position (columns module)
  * @fires ls-grid-cell-edit-started - An editor was opened (edit module)
  * @fires ls-grid-cell-edit-stopped - An editor was closed, committed or not (edit module)
  * @fires ls-grid-cell-value-changed - A cell's value was written: by an edit, a paste or a fill (edit module)
- * @fires ls-grid-cell-range-changed - The cell range changed, or was cleared (range module)
  *
  * @customElement ls-grid
  */
@@ -217,7 +210,6 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
   // Explicit `| undefined` rather than `?`: exactOptionalPropertyTypes forbids
   // assigning undefined back to an optional property, and these are cleared on
   // teardown.
-  private wheelHandler: ((event: WheelEvent) => void) | undefined;
   private scrollHandler: (() => void) | undefined;
   private readyDispatched = false;
 
@@ -321,7 +313,6 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
     this.removeEventListener('keydown', this.handleKeyDown);
     this.resizeObserver?.disconnect();
     this.virtualizer?.disconnect();
-    this.removeScrollJacking();
     if (this.scrollHandler && this.scrollerRef.value) {
       this.scrollerRef.value.removeEventListener('scroll', this.scrollHandler);
       this.scrollHandler = undefined;
@@ -385,20 +376,10 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
     if (!controller) return {};
 
     const viewport = controller.pipeline.viewport;
-    const bandHeight = controller.registry.headerBandHeight();
     return {
       ...themeToCustomProperties(controller.options.theme ?? {}),
       '--grid-row-height': `${viewport.rowHeight}px`,
-      /*
-       * The heading row alone, not the whole header.
-       *
-       * `viewport.headerHeight` is the sum — headings plus any band a module
-       * added — because that is what the layout engine needs in order to know
-       * how many rows fit. The heading row itself must not grow by the band's
-       * height as well, or the header is charged for it twice.
-       */
-      '--grid-header-height': `${viewport.headerHeight - bandHeight}px`,
-      '--grid-header-band-height': `${bandHeight}px`,
+      '--grid-header-height': `${viewport.headerHeight}px`,
       '--grid-instance-gap': `${viewport.instanceGap}px`,
       '--grid-scroll-left': `${this.bodyScrollLeft}px`,
       '--grid-scrollbar-width': `${this.scrollbarWidth}px`,
@@ -580,23 +561,6 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
     const controller = this.controller;
     if (!scroller || !controller) return;
 
-    const wantsJacking =
-      (controller.options.enableScrollJacking ?? false) &&
-      (controller.options.layout ?? 'flow') === 'flow';
-
-    if (wantsJacking && !this.wheelHandler) {
-      this.wheelHandler = (event: WheelEvent) => {
-        // Only redirect a pure vertical gesture: a trackpad's horizontal
-        // component must keep working normally.
-        if (event.deltaY === 0 || event.deltaX !== 0) return;
-        event.preventDefault();
-        scroller.scrollLeft += event.deltaY;
-      };
-      scroller.addEventListener('wheel', this.wheelHandler, { passive: false });
-    } else if (!wantsJacking && this.wheelHandler) {
-      this.removeScrollJacking();
-    }
-
     // The stack engine windows rows from the scroll position, and the static
     // header follows the horizontal one.
     const needsScrollTracking = (controller.options.layout ?? 'flow') === 'stack';
@@ -610,12 +574,6 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
       };
       scroller.addEventListener('scroll', this.scrollHandler, { passive: true });
     }
-  }
-
-  private removeScrollJacking(): void {
-    const scroller = this.scrollerRef.value;
-    if (scroller && this.wheelHandler) scroller.removeEventListener('wheel', this.wheelHandler);
-    this.wheelHandler = undefined;
   }
 
   private dispatchReady(): void {

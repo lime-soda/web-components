@@ -39,7 +39,7 @@
     "gapSmall": {
       "$type": "dimension",
       "$value": "{size.space.half}",
-      "$description": "Between a control and its adornment \u2014 a sort arrow and its order badge"
+      "$description": "Between a control and its adornment — a sort arrow and its order badge"
     },
     "gapMedium": {
       "$type": "dimension",
@@ -185,16 +185,6 @@
       "$type": "dimension",
       "$value": "{font.size.xs}",
       "$description": "Size of the sort position badge, shown when more than one column is sorted"
-    },
-    "filterInputWidth": {
-      "$type": "dimension",
-      "$value": "{size.space.16}",
-      "$description": "Width of a per-column filter input"
-    },
-    "filterFontSize": {
-      "$type": "dimension",
-      "$value": "{font.size.xs}",
-      "$description": "Font size inside a filter input"
     },
     "numericVariant": {
       "$value": "{font.numeric.variant}",

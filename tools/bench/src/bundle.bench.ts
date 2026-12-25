@@ -26,7 +26,7 @@ const PACKAGE = resolve(REPO, 'packages/grid');
 const MARKERS = {
   tree: 'ls-grid-expander',
   sort: 'ls-grid-sort-indicator',
-  filter: 'ls-grid-filter-input',
+  filter: 'ls-grid-filter-changed',
   selection: 'ls-grid-selection-checkbox',
   // Module ids: string literals, so minification cannot rename them.
   'selection/tree': 'selection-tree',
@@ -36,11 +36,7 @@ const MARKERS = {
   keyboard: 'PageDown',
   'cell-flash': 'getDirection',
   clipboard: 'toDelimitedText',
-  columns: 'ls-grid-resize-handle',
   edit: 'ls-grid-text-editor',
-  // A class the module writes on cells in the rectangle. String literals, so
-  // minification cannot rename them.
-  range: 'ls-grid-in-range',
 } as const;
 
 type ModuleName = keyof typeof MARKERS;
@@ -55,9 +51,7 @@ const ENTRIES: Record<ModuleName, string> = {
   keyboard: 'KeyboardModule',
   'cell-flash': 'CellFlashModule',
   clipboard: 'ClipboardModule',
-  columns: 'ColumnsModule',
   edit: 'EditModule',
-  range: 'RangeModule',
 };
 
 let sandbox: string;

@@ -1,5 +1,4 @@
 import { formatCellValue } from '../../columns/resolve-columns.js';
-import { detectDelimiter, parseDelimited } from './parse-delimited.js';
 import type { ResolvedColumn } from '../../columns/types.js';
 import type { GridModule, ModuleContext } from '../types.js';
 import type { DisplayRow } from '../../layout/types.js';
@@ -28,16 +27,9 @@ export interface ExportOptions {
    * dropped them would quietly return the headings of a mostly-collapsed tree
    * and none of its contents.
    *
-   * - `range` — the selected rectangle of cells, which also narrows the
-   *   columns to the ones it spans.
-   *
-   * Unset takes the most specific thing the reader has expressed: a cell range
-   * if there is one, then a row selection, then the filtered set. Ctrl-C over a
-   * block of prices should be that block, not the whole book, and having drawn
-   * a rectangle is a clearer statement of intent than having ticked some rows
-   * earlier.
+   * Unset takes the selection if there is one, then the filtered set.
    */
-  rows?: 'selected' | 'filtered' | 'all' | 'range';
+  rows?: 'selected' | 'filtered' | 'all';
   /** Column ids to include, in this order. Defaults to every visible column. */
   columns?: readonly string[];
   /** Prepend the column headings. On by default. */
@@ -55,15 +47,6 @@ export interface ClipboardModuleOptions {
    */
   copyOnKeyboard?: boolean;
   /**
-   * Whether Ctrl-V (Cmd-V) pastes into the grid. Off by default.
-   *
-   * Opt-in because a paste writes: copy is harmless and this is not, and a grid
-   * that quietly accepted whatever was on the clipboard the first time someone
-   * pressed the wrong key would be a poor default. Needs a module that can
-   * write cells — the edit module — or there is nowhere for the text to go.
-   */
-  pasteOnKeyboard?: boolean;
-  /**
    * Columns never copied, whatever else is asked for.
    *
    * Defaults to the selection checkbox column, which is a control rather than
@@ -71,47 +54,6 @@ export interface ClipboardModuleOptions {
    */
   excludeColumns?: readonly string[];
 }
-
-/**
- * A module that can say which cells are in the selected rectangle.
- *
- * Declared rather than imported, exactly as the selection provider is: the
- * clipboard has no business knowing whether a range module is installed, and
- * this is what lets one exist without the other.
- */
-interface SelectedCellRange {
-  readonly rowIds: readonly string[];
-  readonly colIds: readonly string[];
-}
-
-interface CellRangeProvider {
-  provideCellRange(): SelectedCellRange | null;
-}
-
-/**
- * A module that can write text into cells — the edit module.
- *
- * Declared rather than imported, as everything else here is. It also means a
- * grid without editing simply cannot paste, which is the right answer: there is
- * nowhere for the text to go, and the alternative is this module learning what
- * a column will accept, which is not its business.
- */
-/** One cell of a paste. Stated here rather than imported, as the capability is. */
-interface PastedCell {
-  readonly rowId: string;
-  readonly colId: string;
-  readonly text: string;
-}
-
-interface CellWriteProvider {
-  provideCellWrite(cells: readonly PastedCell[]): number;
-}
-
-const providesCellWrite = <T>(module: T): module is T & CellWriteProvider =>
-  typeof (module as Partial<CellWriteProvider>).provideCellWrite === 'function';
-
-const providesCellRange = <T>(module: T): module is T & CellRangeProvider =>
-  typeof (module as Partial<CellRangeProvider>).provideCellRange === 'function';
 
 /** A module that can say which rows are selected. Declared, not reached into. */
 interface SelectedRowsProvider {
@@ -184,116 +126,7 @@ export class ClipboardModule<TData = unknown> implements GridModule<TData> {
       return true;
     }
 
-    if ((event.key === 'v' || event.key === 'V') && (this.options.pasteOnKeyboard ?? false)) {
-      void this.paste();
-      return true;
-    }
-
     return false;
-  }
-
-  /**
-   * Reads the system clipboard and writes it into the grid.
-   *
-   * Where it lands: the top-left of the cell range if there is one, else the
-   * focused cell. The same precedence copying uses, and for the same reason —
-   * having drawn a rectangle is the more specific statement.
-   *
-   * How much lands: the block, from that corner, bounded by the grid. One
-   * exception, which is the case people actually reach for — a single value
-   * pasted with a rectangle selected fills the rectangle, because typing one
-   * price and wanting it in twenty cells is a fill and not a one-cell paste.
-   * Anything else is written from the corner and clipped, rather than tiled:
-   * repeating a 2x2 block into a 6x6 range is a spreadsheet flourish that
-   * surprises far more people than it helps.
-   *
-   * Resolves false when there is nothing to paste, nowhere to put it, or no
-   * module that can write — none of which is an error the grid can do anything
-   * about.
-   */
-  async paste(): Promise<boolean> {
-    const writer = this.cellWriter();
-    if (!writer) return false;
-
-    let text = '';
-    try {
-      text = await navigator.clipboard.readText();
-    } catch {
-      // No permission, or an insecure context. Reported, not thrown.
-      return false;
-    }
-    if (text === '') return false;
-
-    return this.pasteText(text) > 0;
-  }
-
-  /**
-   * The same, from text supplied directly. Returns how many cells changed.
-   *
-   * Separate from {@link paste} because the system clipboard needs a permission
-   * a test browser will not grant, and because an application driving a paste
-   * from its own toolbar has the text already.
-   */
-  pasteText(text: string): number {
-    const writer = this.cellWriter();
-    const target = this.pasteTarget();
-    if (!writer || !target) return 0;
-
-    const block = parseDelimited(text, detectDelimiter(text));
-    if (block.length === 0) return 0;
-
-    const rows = this.orderedRowIds({ filtered: true });
-    const columns = this.context?.getColumns() ?? [];
-    const startRow = rows.indexOf(target.rowId);
-    const startColumn = columns.findIndex((column) => column.colId === target.colId);
-    if (startRow < 0 || startColumn < 0) return 0;
-
-    // A single value with a rectangle selected fills the rectangle.
-    const single = block.length === 1 && block[0]!.length === 1;
-    const height = single && target.height > 1 ? target.height : block.length;
-    const width =
-      single && target.width > 1 ? target.width : Math.max(...block.map((r) => r.length));
-
-    const cells: PastedCell[] = [];
-    for (let r = 0; r < height; r += 1) {
-      const rowId = rows[startRow + r];
-      if (rowId === undefined) break;
-      for (let c = 0; c < width; c += 1) {
-        const column = columns[startColumn + c];
-        if (column === undefined) break;
-        const value = single ? block[0]![0]! : block[r]?.[c];
-        if (value === undefined) continue;
-        cells.push({ rowId, colId: column.colId, text: value });
-      }
-    }
-
-    return writer(cells);
-  }
-
-  /** The corner a paste starts from, and how big a range it may fill. */
-  private pasteTarget(): { rowId: string; colId: string; height: number; width: number } | null {
-    const range = this.cellRange();
-    if (range && range.rowIds.length > 0 && range.colIds.length > 0) {
-      return {
-        rowId: range.rowIds[0]!,
-        colId: range.colIds[0]!,
-        height: range.rowIds.length,
-        width: range.colIds.length,
-      };
-    }
-
-    const position = this.context?.focus.focused.get();
-    if (!position || position.section !== 'body') return null;
-    const rowId = this.context?.pipeline.projector.rows
-      .get()
-      .find((row) => row.id === position.rowKey)?.rowId;
-    if (rowId === undefined) return null;
-    return { rowId, colId: position.colId, height: 1, width: 1 };
-  }
-
-  private cellWriter(): ((cells: readonly PastedCell[]) => number) | undefined {
-    const provider = (this.context?.getModules() ?? []).find(providesCellWrite);
-    return provider ? (cells) => provider.provideCellWrite(cells) : undefined;
   }
 
   /** Serialises to text without touching the clipboard. */
@@ -342,8 +175,6 @@ export class ClipboardModule<TData = unknown> implements GridModule<TData> {
 
   apiExtension(): Record<string, unknown> {
     return {
-      pasteFromClipboard: () => this.paste(),
-      pasteText: (text: string) => this.pasteText(text),
       getDataAsCsv: (options?: ExportOptions) =>
         this.toDelimitedText({ delimiter: ',', ...options }),
       getDataAsTsv: (options?: ExportOptions) =>
@@ -356,18 +187,6 @@ export class ClipboardModule<TData = unknown> implements GridModule<TData> {
   private columnsFor(options: ExportOptions): readonly ResolvedColumn<TData>[] {
     const all = this.context?.getColumns() ?? [];
     const excluded = new Set(this.options.excludeColumns ?? DEFAULT_EXCLUDED);
-
-    // A rectangle says which columns as well as which rows, and saying only the
-    // rows would widen the copy to the whole book — the opposite of what
-    // drawing a rectangle asked for. An explicit list still wins: a caller that
-    // named columns meant them.
-    if (!options.columns && this.rangeScopeApplies(options)) {
-      const range = this.cellRange();
-      if (range) {
-        const wanted = new Set(range.colIds);
-        return all.filter((column) => wanted.has(column.colId) && !excluded.has(column.colId));
-      }
-    }
 
     if (!options.columns) return all.filter((column) => !excluded.has(column.colId));
 
@@ -386,27 +205,11 @@ export class ClipboardModule<TData = unknown> implements GridModule<TData> {
     const filtered = this.orderedRowIds({ filtered: true });
     if (options.rows === 'filtered') return filtered;
 
-    const range = this.rangeScopeApplies(options) ? this.cellRange() : null;
-    if (range) return range.rowIds;
-    // Asked for explicitly and there is no rectangle: nothing, rather than
-    // silently widening to the whole grid.
-    if (options.rows === 'range') return [];
-
     const selected = this.selectedRowIds();
     if (options.rows === 'selected') return ordered(filtered, selected, everything());
 
     // Unspecified: whatever is selected, or the filtered set if nothing is.
     return selected.length > 0 ? ordered(filtered, selected, everything()) : filtered;
-  }
-
-  /** Whether a rectangle should decide the scope: asked for, or nothing narrower said. */
-  private rangeScopeApplies(options: ExportOptions): boolean {
-    return options.rows === 'range' || options.rows === undefined;
-  }
-
-  private cellRange(): SelectedCellRange | null {
-    const provider = (this.context?.getModules() ?? []).find(providesCellRange);
-    return provider?.provideCellRange() ?? null;
   }
 
   /**
