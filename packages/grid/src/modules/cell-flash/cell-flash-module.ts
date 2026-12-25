@@ -1,3 +1,5 @@
+import * as tokens from '@lime-soda/tokens/grid';
+import type { CSSResult } from 'lit';
 import { getCellValue } from '../../columns/resolve-columns.js';
 import type { CellContext, CellDecoration, GridModule, ModuleContext } from '../types.js';
 
@@ -115,7 +117,7 @@ export class CellFlashModule<TData = unknown> implements GridModule<TData> {
     if (colour === undefined) return;
 
     const duration =
-      this.options.duration ?? readNumber(cell, '--grid-flash-duration') ?? DEFAULT_DURATION;
+      this.options.duration ?? readNumber(cell, tokens.flashDuration) ?? DEFAULT_DURATION;
 
     const animation = cell.animate(
       [{ backgroundColor: colour }, { backgroundColor: 'transparent' }],
@@ -137,21 +139,27 @@ export class CellFlashModule<TData = unknown> implements GridModule<TData> {
    * whose whole claim is that a component's appearance comes from its tokens.
    */
   private colourFor(cell: HTMLElement, direction: FlashDirection): string | undefined {
-    const variable =
+    const token =
       direction === 'up'
-        ? '--grid-flash-up'
+        ? tokens.flashUp
         : direction === 'down'
-          ? '--grid-flash-down'
-          : '--grid-flash-neutral';
+          ? tokens.flashDown
+          : tokens.flashNeutral;
 
-    const value = getComputedStyle(cell).getPropertyValue(variable).trim();
+    const value = readToken(cell, token);
     return value === '' ? undefined : value;
   }
 }
 
-/** Reads a CSS time custom property as milliseconds. */
-function readNumber(element: HTMLElement, variable: string): number | undefined {
-  const raw = getComputedStyle(element).getPropertyValue(variable).trim();
+/** What a token comes to on an element. The export is `var(--name)`, for CSS. */
+function readToken(element: HTMLElement, token: CSSResult): string {
+  const property = token.cssText.slice('var('.length, -1);
+  return getComputedStyle(element).getPropertyValue(property).trim();
+}
+
+/** Reads a token holding a CSS time as milliseconds. */
+function readNumber(element: HTMLElement, token: CSSResult): number | undefined {
+  const raw = readToken(element, token);
   if (raw === '') return undefined;
 
   const parsed = Number.parseFloat(raw);

@@ -62,9 +62,8 @@ for (const file of files) {
   const source = readFileSync(file, 'utf8');
   // Three ways a property is reached: through the generated module, as a raw
   // `var()` for the internal geometry that has no token, and as a quoted name
-  // where a component writes or reads one at runtime — the flash colours and
-  // the measured widths arrive that way.
-  const patterns = /\$\{tokens\.([A-Za-z]+)\}|var\((--grid-[a-z0-9-]+)|'(--grid-[a-z0-9-]+)'/g;
+  // where a component writes one at runtime, as it does the measured widths.
+  const patterns = /\btokens\.([A-Za-z]+)|var\((--grid-[a-z0-9-]+)|'(--grid-[a-z0-9-]+)'/g;
   for (const match of source.matchAll(patterns)) {
     const [, tokenName, cssVar, quoted] = match;
     const property = tokenName === undefined ? (cssVar ?? quoted) : nameToProperty.get(tokenName);
@@ -80,6 +79,23 @@ describe('theme coverage', () => {
     );
 
     expect(undeclared, `undeclared custom properties: ${undeclared.join(', ')}`).toEqual([]);
+  });
+
+  it('reads tokens through their exports, never by name', () => {
+    // A name typed by hand keeps working until the token is renamed, and then
+    // fails silently. An export that has gone is a compile error.
+    const offenders = files.flatMap((file) =>
+      [
+        ...readFileSync(file, 'utf8').matchAll(
+          /var\((--grid-[a-z0-9-]+)|getPropertyValue\('(--[^']+)/g,
+        ),
+      ]
+        .map((match) => match[1] ?? match[2]!)
+        .filter((property) => declaredProperties.has(property))
+        .map((property) => `${file}: ${property}`),
+    );
+
+    expect(offenders).toEqual([]);
   });
 
   it('declares every token in the design system, and nothing else', () => {
