@@ -4,6 +4,7 @@ import type { DisplayRow, ViewportMetrics } from '../../layout/types.js';
 import { GridPipeline } from '../../pipeline/grid-pipeline.js';
 import { ModuleRegistry } from '../module-registry.js';
 import { TreeModule, type TreeModuleOptions } from './tree-module.js';
+import { withOptions } from '../../testing/with-options.js';
 
 interface Bond {
   id: string;
@@ -32,7 +33,7 @@ let tree: TreeModule<Bond>;
 const setup = (data: Bond[], options: Partial<TreeModuleOptions<Bond>> = {}) => {
   pipeline = new GridPipeline<Bond>({ getRowId: (d) => d.id });
   pipeline.store.setRowData(data);
-  tree = new TreeModule<Bond>({ getParentId: (d) => d.parentId, ...options });
+  tree = withOptions(new TreeModule<Bond>(), { getParentId: (d) => d.parentId, ...options });
   registry = new ModuleRegistry<Bond>({
     pipeline,
     getColumns: () => [
@@ -227,7 +228,7 @@ describe('TreeModule', () => {
       // depth-0 root with no children — no hierarchy, no expanders, no repeated
       // group headings.
       const p = new GridPipeline<Bond>({ getRowId: (d) => d.id });
-      const module = new TreeModule<Bond>({
+      const module = withOptions(new TreeModule<Bond>(), {
         getParentId: (d) => d.parentId,
         defaultExpanded: (d) => d.parentId === null,
       });
@@ -319,7 +320,7 @@ describe('TreeModule', () => {
     const withColumns = (columns: { colId: string; providedBy?: string }[]) => {
       const p = new GridPipeline<Bond>({ getRowId: (d) => d.id });
       p.store.setRowData([...group('g1', 2)]);
-      const module = new TreeModule<Bond>({ getParentId: (d) => d.parentId });
+      const module = withOptions(new TreeModule<Bond>(), { getParentId: (d) => d.parentId });
       const reg = new ModuleRegistry<Bond>({
         pipeline: p,
         getColumns: () =>
@@ -359,7 +360,7 @@ describe('TreeModule', () => {
     it('honours an explicit treeColumn over both', () => {
       const p = new GridPipeline<Bond>({ getRowId: (d) => d.id });
       p.store.setRowData([...group('g1', 2)]);
-      const module = new TreeModule<Bond>({
+      const module = withOptions(new TreeModule<Bond>(), {
         getParentId: (d) => d.parentId,
         treeColumn: 'price',
       });
@@ -406,7 +407,7 @@ describe('TreeModule', () => {
         { id: 'i', hierarchy: ['g'] },
         { id: 'o', hierarchy: ['g', 'i'] },
       ]);
-      const module = new TreeModule<Pathed>({ getHierarchy: (d) => d.hierarchy });
+      const module = withOptions(new TreeModule<Pathed>(), { getHierarchy: (d) => d.hierarchy });
       const reg = new ModuleRegistry<Pathed>({
         pipeline: p,
         getColumns: () => [],

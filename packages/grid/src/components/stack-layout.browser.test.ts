@@ -226,7 +226,10 @@ describe('the pinned group band and focus', () => {
 
   const mountGrouped = () =>
     mount(
-      { modules: [new TreeModule<Row>({ getParentId: (d) => d.parentId, defaultExpanded: true })] },
+      {
+        modules: [new TreeModule<Row>()],
+        tree: { getParentId: (row) => row.parentId, defaultExpanded: true },
+      },
       rows,
     );
 

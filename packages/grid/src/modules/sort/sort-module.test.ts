@@ -6,6 +6,7 @@ import { ModuleRegistry } from '../module-registry.js';
 import { TreeModule } from '../tree/tree-module.js';
 import { SortModule, type SortModuleOptions, compareValues } from './sort-module.js';
 import './index.js';
+import { withOptions } from '../../testing/with-options.js';
 
 interface Quote {
   id: string;
@@ -35,7 +36,7 @@ const setup = (
 ) => {
   const pipeline = new GridPipeline<Quote>({ getRowId: (d) => d.id });
   pipeline.store.setRowData(data);
-  const sort = new SortModule<Quote>(options);
+  const sort = withOptions(new SortModule<Quote>(), options);
   const dispatch = vi.fn();
   const registry = new ModuleRegistry<Quote>({
     pipeline,
@@ -195,7 +196,7 @@ describe('SortModule', () => {
 
     it('does not add when multiSort is off', () => {
       const pipeline = new GridPipeline<Quote>({ getRowId: (d) => d.id });
-      const sort = new SortModule<Quote>({ multiSort: false });
+      const sort = withOptions(new SortModule<Quote>(), { multiSort: false });
       const registry = new ModuleRegistry<Quote>({
         pipeline,
         getColumns: () => resolveColumns<Quote>(columns),
@@ -293,7 +294,7 @@ describe('SortModule', () => {
         { id: 'c3', parentId: 'g', instrument: 'B', price: 2 },
       ]);
       const sort = new SortModule<Quote>();
-      const tree = new TreeModule<Quote>({
+      const tree = withOptions(new TreeModule<Quote>(), {
         getParentId: (d) => d.parentId,
         defaultExpanded: true,
       });

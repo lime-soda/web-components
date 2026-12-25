@@ -40,10 +40,11 @@ const options: GridOptions<Instrument> = {
   rowHeight: 32,
   headerHeight: 40,
   modules: [
-    new TreeModule<Instrument>({ getParentId: (bond) => bond.parentId, defaultExpanded: true }),
+    new TreeModule<Instrument>(),
     new SortModule<Instrument>(),
-    new SelectionModule<Instrument>({ mode: 'multi', checkboxColumn: true }),
+    new SelectionModule<Instrument>(),
   ],
+  tree: { getParentId: (row) => row.parentId, defaultExpanded: true },
 };
 
 /** Renders the grid under a page stylesheet, as a consumer would write one. */

@@ -19,17 +19,15 @@ import { type Instrument, grouped, mountGrid, testStoryParameters } from './fixt
  * heading at the top so a reader arriving mid-group knows what they are in.
  */
 
-const withTree = (options: { defaultExpanded?: boolean } = {}) => [
-  new TreeModule<Instrument>({
-    getParentId: (row) => row.parentId,
-    defaultExpanded: options.defaultExpanded ?? true,
-  }),
-];
+const withTree = () => ({
+  modules: [new TreeModule<Instrument>()],
+  tree: { getParentId: (row: Instrument) => row.parentId, defaultExpanded: true },
+});
 
 const meta: Meta = {
   title: 'Grid/Tests/Tree',
   parameters: testStoryParameters,
-  render: () => mountGrid({ data: grouped(1, 4), height: 300, options: { modules: withTree() } }),
+  render: () => mountGrid({ data: grouped(1, 4), height: 300, options: withTree() }),
 };
 
 export default meta;
@@ -85,7 +83,7 @@ export const AContinuedGroupRedrawsItsHeadingOutOfReach: Story = {
     mountGrid({
       data: grouped(1, 40),
       height: 300,
-      options: { modules: withTree() },
+      options: withTree(),
     }),
   play: async ({ canvasElement }) => {
     // The redrawn heading is context, not a second row: hidden from the reading

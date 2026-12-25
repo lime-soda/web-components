@@ -248,9 +248,8 @@ export const ArrowingStepsOverARepeatedHeading: Story = {
     mountGrid({
       data: grouped(1, 40),
       options: {
-        modules: [
-          new TreeModule<Instrument>({ getParentId: (row) => row.parentId, defaultExpanded: true }),
-        ],
+        modules: [new TreeModule<Instrument>()],
+        tree: { getParentId: (row) => row.parentId, defaultExpanded: true },
       },
       after: html`<button id="after">After the grid</button>`,
     }),

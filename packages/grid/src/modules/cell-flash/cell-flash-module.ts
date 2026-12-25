@@ -31,24 +31,23 @@ const DEFAULT_DURATION = 600;
  */
 export class CellFlashModule<TData = unknown> implements GridModule<TData> {
   readonly id = 'cell-flash';
+  readonly optionKey = 'cellFlash';
 
+  private options: CellFlashModuleOptions = {};
   private context?: ModuleContext<TData>;
   private readonly previous = new Map<string, unknown>();
   private readonly running = new Map<string, Animation>();
 
-  constructor(private options: CellFlashModuleOptions = {}) {}
-
-  /**
-   * Replaces some or all of this module's options.
-   *
-   * Options given to the constructor are otherwise fixed for the life of the
-   * grid: the grid's own options are reactive, but a module's are not reachable
-   * through them, and reassigning `modules` does not re-register anything. This
-   * is how a preference toggle reaches a module without rebuilding the grid.
-   */
-  setOptions(next: Partial<CellFlashModuleOptions>): void {
-    this.options = { ...this.options, ...next };
+  configure(options: CellFlashModuleOptions | undefined): void {
+    this.options = options ?? {};
     this.context?.invalidate();
+  }
+
+  apiExtension(): Record<string, unknown> {
+    return {
+      getCellFlash: () => this.options,
+      setCellFlash: (options: CellFlashModuleOptions) => this.configure(options),
+    };
   }
 
   init(context: ModuleContext<TData>): void {

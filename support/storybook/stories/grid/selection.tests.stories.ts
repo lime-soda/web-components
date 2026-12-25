@@ -29,10 +29,8 @@ const withSelection = (mode: 'single' | 'multi' = 'multi', checkboxColumn = true
     data,
     options: {
       layout: 'stack',
-      modules: [
-        new SelectionModule<Instrument>({ mode, checkboxColumn }),
-        new KeyboardModule<Instrument>(),
-      ],
+      modules: [new SelectionModule<Instrument>(), new KeyboardModule<Instrument>()],
+      selection: { mode, checkboxColumn },
     },
     width: 500,
     height: 236,

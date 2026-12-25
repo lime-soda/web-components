@@ -81,8 +81,10 @@ interface StoreHierarchy {
  */
 export class TreeSelectionModule<TData = unknown> implements GridModule<TData> {
   readonly id = 'selection-tree';
+  readonly optionKey = 'treeSelection';
   readonly dependsOn = ['selection'];
 
+  private options: Partial<TreeSelectionModuleOptions<TData>> = {};
   private context?: ModuleContext<TData>;
   private selection?: SelectionModule<TData>;
 
@@ -100,18 +102,28 @@ export class TreeSelectionModule<TData = unknown> implements GridModule<TData> {
   private cachedProjection: readonly DisplayRow[] | undefined;
   private cachedMeta: Map<string, Readonly<Record<string, unknown>>> | undefined;
 
-  constructor(private options: TreeSelectionModuleOptions<TData>) {}
-
-  setOptions(next: Partial<TreeSelectionModuleOptions<TData>>): void {
-    this.options = { ...this.options, ...next };
+  configure(options: TreeSelectionModuleOptions<TData> | undefined): void {
+    this.options = options ?? {};
     // The hierarchy is derived from the options, so it must not survive them.
     this.cachedStoreRows = undefined;
     this.cachedHierarchy = undefined;
     this.context?.invalidate();
   }
 
+  apiExtension(): Record<string, unknown> {
+    return {
+      getTreeSelection: () => this.options,
+      setTreeSelection: (options: TreeSelectionModuleOptions<TData>) => this.configure(options),
+    };
+  }
+
   init(context: ModuleContext<TData>): void {
     this.context = context;
+    if (!this.options.getParentId) {
+      throw new Error(
+        'The tree selection module needs to know how rows relate. Set getParentId under `treeSelection` in the grid options.',
+      );
+    }
     const selection = context.getModule<SelectionModule<TData>>('selection');
     // `dependsOn` is asserted by the registry, so this is a type narrowing
     // rather than a real possibility.
@@ -238,7 +250,7 @@ export class TreeSelectionModule<TData = unknown> implements GridModule<TData> {
     const children = new Map<string, string[]>();
 
     for (const row of rows) {
-      const parentId = this.options.getParentId(row.data, row.id);
+      const parentId = this.options.getParentId?.(row.data, row.id);
       if (parentId === null || parentId === undefined) continue;
       parents.set(row.id, parentId);
       const siblings = children.get(parentId);

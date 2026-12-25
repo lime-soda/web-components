@@ -102,13 +102,13 @@ const DEFAULT_EXCLUDED = ['ls-grid-selection'];
  */
 export class ClipboardModule<TData = unknown> implements GridModule<TData> {
   readonly id = 'clipboard';
+  readonly optionKey = 'clipboard';
 
+  private options: ClipboardModuleOptions = {};
   private context?: ModuleContext<TData>;
 
-  constructor(private options: ClipboardModuleOptions = {}) {}
-
-  setOptions(next: Partial<ClipboardModuleOptions>): void {
-    this.options = { ...this.options, ...next };
+  configure(options: ClipboardModuleOptions | undefined): void {
+    this.options = options ?? {};
   }
 
   init(context: ModuleContext<TData>): void {
@@ -175,6 +175,8 @@ export class ClipboardModule<TData = unknown> implements GridModule<TData> {
 
   apiExtension(): Record<string, unknown> {
     return {
+      getClipboard: () => this.options,
+      setClipboard: (options: ClipboardModuleOptions) => this.configure(options),
       getDataAsCsv: (options?: ExportOptions) =>
         this.toDelimitedText({ delimiter: ',', ...options }),
       getDataAsTsv: (options?: ExportOptions) =>

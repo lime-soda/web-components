@@ -41,17 +41,19 @@ import { type Instrument, grouped, mountGrid, testStoryParameters } from './fixt
 
 const data = grouped(2, 4);
 
+const getParentId = (row: Instrument) => row.parentId;
+
 const everything = () => [
-  new TreeModule<Instrument>({ getParentId: (row) => row.parentId, defaultExpanded: true }),
+  new TreeModule<Instrument>(),
   new SortModule<Instrument>(),
   new FilterModule<Instrument>(),
-  new SelectionModule<Instrument>({ mode: 'multi', checkboxColumn: true }),
-  new TreeSelectionModule<Instrument>({ getParentId: (row) => row.parentId }),
+  new SelectionModule<Instrument>(),
+  new TreeSelectionModule<Instrument>(),
   new CellFlashModule<Instrument>(),
   new KeyboardModule<Instrument>(),
   // Editing and the clipboard were missing from "every module at once", which
   // is the one fixture whose job is to find collisions. Both bind keys.
-  new EditModule<Instrument>({ editable: true }),
+  new EditModule<Instrument>(),
   new ClipboardModule<Instrument>(),
 ];
 
@@ -63,7 +65,13 @@ const meta: Meta = {
       data,
       height: 400,
       width: 620,
-      options: { layout: 'stack', modules: everything() },
+      options: {
+        layout: 'stack',
+        modules: everything(),
+        tree: { getParentId, defaultExpanded: true },
+        treeSelection: { getParentId },
+        edit: { editable: true },
+      },
     }),
 };
 

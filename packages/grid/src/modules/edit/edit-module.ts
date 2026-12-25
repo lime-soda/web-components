@@ -96,8 +96,10 @@ const DEFAULT_EDITORS: Record<ColumnValueType, string> = {
  */
 export class EditModule<TData = unknown> implements GridModule<TData> {
   readonly id = 'edit';
+  readonly optionKey = 'edit';
   readonly parts = ['cell-editor'];
 
+  private options: EditModuleOptions = {};
   private ctx: ModuleContext<TData> | undefined;
   private editing: EditingCell | null = null;
   /** What the editor has reported. Undefined until it reports anything at all. */
@@ -131,20 +133,11 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
    */
   private readonly wired = new WeakSet<Element>();
 
-  constructor(private options: EditModuleOptions = {}) {}
-
-  /**
-   * Changes the module's options after it is registered.
-   *
-   * A grid keeps the modules it was given, so a consumer that rebuilds one to
-   * change a setting finds the new instance is not the one in use. Every other
-   * module offers this for the same reason.
-   */
-  setOptions(next: Partial<EditModuleOptions>): void {
-    this.options = { ...this.options, ...next };
-    // An open edit was opened under the old rules; a column that is no longer
-    // editable should not stay open because it was.
-    if (this.editing) this.stopEditing(false);
+  configure(options: EditModuleOptions | undefined): void {
+    this.options = options ?? {};
+    // An open edit was opened under the old rules. It stays open unless the new
+    // ones say its cell cannot be edited.
+    if (this.editing && !this.canStillEdit(this.editing)) this.stopEditing(false);
     this.ctx?.requestRender();
   }
 
@@ -293,6 +286,8 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
 
   apiExtension(): Record<string, unknown> {
     return {
+      getEdit: () => this.options,
+      setEdit: (options: EditModuleOptions) => this.configure(options),
       startEditingCell: (rowId: string, colId: string) => this.startEditing(rowId, colId),
       stopEditing: (commit = true) => this.stopEditing(commit),
       getEditingCell: () => this.getEditingCell(),
@@ -422,9 +417,11 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
   }
 
   private wireDoubleClick(cell: HTMLElement, rowId: string, colId: string): void {
-    if ((this.options.editOnDoubleClick ?? true) === false || this.wired.has(cell)) return;
+    if (this.wired.has(cell)) return;
     this.wired.add(cell);
-    cell.addEventListener('dblclick', () => this.startEditing(rowId, colId));
+    cell.addEventListener('dblclick', () => {
+      if (this.options.editOnDoubleClick ?? true) this.startEditing(rowId, colId);
+    });
   }
 
   /**
@@ -436,6 +433,12 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
   private acceptsTyping(colId: string): boolean {
     const column = this.columnById(colId);
     return column?.cellEditor !== undefined || column?.valueType !== 'date';
+  }
+
+  private canStillEdit({ rowId, colId }: EditingCell): boolean {
+    const column = this.columnById(colId);
+    const node = this.ctx?.pipeline.store.getRowNode(rowId);
+    return column !== undefined && node !== undefined && this.isEditable(column, node);
   }
 
   private isEditable(column: ResolvedColumn<TData>, node: RowNode<TData>): boolean {

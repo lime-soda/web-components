@@ -4,6 +4,7 @@ import { GridPipeline } from '../../pipeline/grid-pipeline.js';
 import { ModuleRegistry } from '../module-registry.js';
 import { SelectionModule, type SelectionModuleOptions } from './selection-module.js';
 import { RowRangeModule } from './row-range/row-range-module.js';
+import { withOptions } from '../../testing/with-options.js';
 
 /**
  * Mode, checkboxes and click-to-select are three independent choices.
@@ -23,7 +24,7 @@ const setup = (options: SelectionModuleOptions = {}) => {
     { id: 'a', name: 'A' },
     { id: 'b', name: 'B' },
   ]);
-  const selection = new SelectionModule<Row>(options);
+  const selection = withOptions(new SelectionModule<Row>(), options);
   const registry = new ModuleRegistry<Row>({
     pipeline,
     getColumns: () => resolveColumns<Row>([{ field: 'name' }]),

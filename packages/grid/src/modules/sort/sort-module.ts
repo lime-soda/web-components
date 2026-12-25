@@ -59,25 +59,17 @@ const DEFAULT_CYCLE: readonly (SortDirection | null)[] = ['asc', 'desc', null];
  */
 export class SortModule<TData = unknown> implements GridModule<TData, SortModelEntry[]> {
   readonly id = 'sort';
+  readonly optionKey = 'sort';
 
   /** Forwarded across every shadow boundary, so page CSS can reach these. */
   readonly parts = ['sort-indicator'];
 
+  private options: SortModuleOptions = {};
   private context?: ModuleContext<TData>;
   private model: SortModelEntry[] = [];
 
-  constructor(private options: SortModuleOptions = {}) {}
-
-  /**
-   * Replaces some or all of this module's options.
-   *
-   * Options given to the constructor are otherwise fixed for the life of the
-   * grid: the grid's own options are reactive, but a module's are not reachable
-   * through them, and reassigning `modules` does not re-register anything. This
-   * is how a preference toggle reaches a module without rebuilding the grid.
-   */
-  setOptions(next: Partial<SortModuleOptions>): void {
-    this.options = { ...this.options, ...next };
+  configure(options: SortModuleOptions | undefined): void {
+    this.options = options ?? {};
     this.context?.invalidate();
   }
 
@@ -186,6 +178,8 @@ export class SortModule<TData = unknown> implements GridModule<TData, SortModelE
 
   apiExtension(): Record<string, unknown> {
     return {
+      getSort: () => this.options,
+      setSort: (options: SortModuleOptions) => this.configure(options),
       getSortModel: () => this.getSortModel(),
       setSortModel: (model: readonly SortModelEntry[]) => this.setSortModel(model),
       clearSort: () => this.clearSort(),

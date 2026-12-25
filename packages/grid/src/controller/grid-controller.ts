@@ -12,7 +12,8 @@ import type { RowTransaction, TransactionResult } from '../store/types.js';
 
 export type LayoutMode = 'flow' | 'stack';
 
-export interface GridOptions<TData = unknown> extends ColumnResolutionOptions<TData> {
+/** The options core reads. Each module adds a key of its own to `GridOptions`. */
+export interface CoreGridOptions<TData = unknown> extends ColumnResolutionOptions<TData> {
   columns: ColumnDefs<TData>;
   getRowId?: (data: TData) => string;
   modules?: readonly GridModule<TData>[];
@@ -26,6 +27,24 @@ export interface GridOptions<TData = unknown> extends ColumnResolutionOptions<TD
   maxInstances?: number;
   ariaLabel?: string;
 }
+
+/** What a grid is given. Installing a module adds the option it reads. */
+export interface GridOptions<TData = unknown> extends CoreGridOptions<TData> {}
+
+/** Every key core reads, so that any other has to belong to a module. */
+const CORE_OPTIONS: Readonly<Record<keyof CoreGridOptions, true>> = {
+  columns: true,
+  defaultColDef: true,
+  columnTypes: true,
+  getRowId: true,
+  modules: true,
+  layout: true,
+  rowHeight: true,
+  headerHeight: true,
+  instanceGap: true,
+  maxInstances: true,
+  ariaLabel: true,
+};
 
 /** The sizes the layout is worked out from. */
 export interface GridSizes {
@@ -88,6 +107,7 @@ export class GridController<TData = unknown> {
     });
 
     for (const module of options.modules ?? []) this.registry.register(module);
+    this.assertOptionsHaveOwners(options);
     this.registry.configure(asRecord(options));
     this.registry.start();
 
@@ -105,11 +125,27 @@ export class GridController<TData = unknown> {
   }
 
   setOptions(next: Partial<GridOptions<TData>>): void {
+    this.assertOptionsHaveOwners(next);
     const merged = { ...this.optionsSignal.get(), ...next };
     this.optionsSignal.set(merged);
     this.registry.configure(asRecord(next));
     if (next.layout !== undefined) this.pipeline.setEngine(engineFor(next.layout));
     this.syncViewport();
+  }
+
+  /**
+   * Refuses a key that nothing reads.
+   *
+   * Setting `sort` without the sort module would otherwise do nothing at all,
+   * and look the same as a setting that does not work.
+   */
+  private assertOptionsHaveOwners(options: Partial<GridOptions<TData>>): void {
+    for (const [key, value] of Object.entries(options)) {
+      if (value === undefined || key in CORE_OPTIONS || this.registry.takesOption(key)) continue;
+      throw new Error(
+        `The grid option "${key}" is set, but nothing uses it. Add the module it belongs to, or check the spelling.`,
+      );
+    }
   }
 
   /** Called by the host's ResizeObserver. */

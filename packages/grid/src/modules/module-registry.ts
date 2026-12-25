@@ -77,6 +77,11 @@ export class ModuleRegistry<TData = unknown> {
     if (this.modules.has(module.id)) {
       throw new Error(`Module "${module.id}" is already registered.`);
     }
+    if (module.optionKey !== undefined && this.takesOption(module.optionKey)) {
+      throw new Error(
+        `Module "${module.id}" uses the grid option "${module.optionKey}", which another module already does.`,
+      );
+    }
     this.modules.set(module.id, module);
     this.cachedModuleParts = undefined;
 
@@ -93,17 +98,24 @@ export class ModuleRegistry<TData = unknown> {
     return this.modules.get(id) as T | undefined;
   }
 
+  /** Whether an installed module is configured by this key. */
+  takesOption(key: string): boolean {
+    return [...this.modules.values()].some((module) => module.optionKey === key);
+  }
+
   /**
    * Hands each module its part of the config.
    *
    * Only where the value differs from the one last given, so replacing the
-   * config to change a row height does not undo a sort the reader has made.
+   * config to change a row height does not undo what the api has changed since.
+   * Compared by content, because a config is often written out afresh each time.
    */
   configure(options: Readonly<Record<string, unknown>>): void {
     for (const module of this.modules.values()) {
       const key = module.optionKey;
       if (key === undefined || !(key in options)) continue;
-      if (this.configured.has(key) && Object.is(this.configured.get(key), options[key])) continue;
+      if (this.configured.has(key) && sameSettings(this.configured.get(key), options[key]))
+        continue;
       this.configured.set(key, options[key]);
       module.configure?.(options[key]);
     }
@@ -328,6 +340,23 @@ export class ModuleRegistry<TData = unknown> {
     }
     return results;
   }
+}
+
+/** Whether two values are the same, or are plain objects with the same contents. */
+function sameSettings(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  if (!isPlainObject(a) || !isPlainObject(b)) return false;
+  const keys = Object.keys(a);
+  return (
+    keys.length === Object.keys(b).length &&
+    keys.every((key) => key in b && Object.is(a[key], b[key]))
+  );
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return (
+    typeof value === 'object' && value !== null && Object.getPrototypeOf(value) === Object.prototype
+  );
 }
 
 /** Lit's CSSResultGroup is arbitrarily nested; adoptedStyleSheets wants a flat list. */

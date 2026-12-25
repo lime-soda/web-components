@@ -5,6 +5,7 @@ import { GridPipeline } from '../../pipeline/grid-pipeline.js';
 import { ModuleRegistry } from '../module-registry.js';
 import { SortModule, type SortModuleOptions } from './sort-module.js';
 import './index.js';
+import { withOptions } from '../../testing/with-options.js';
 
 /**
  * What a sorted grid does while its values tick.
@@ -33,7 +34,7 @@ const setup = (options: SortModuleOptions = {}) => {
     { id: 'b', instrument: 'B', price: 2 },
     { id: 'c', instrument: 'C', price: 3 },
   ]);
-  const sort = new SortModule<Quote>(options);
+  const sort = withOptions(new SortModule<Quote>(), options);
   const registry = new ModuleRegistry<Quote>({
     pipeline,
     getColumns: () => resolveColumns<Quote>(columns),
@@ -181,13 +182,13 @@ describe('sort under a live feed', () => {
       tickAToTheTop(pipeline);
       expect(order(pipeline)).toEqual(['a', 'b', 'c']);
 
-      sort.setOptions({ resortOnValueChange: true });
+      sort.configure({ resortOnValueChange: true });
       expect(order(pipeline)).toEqual(['b', 'c', 'a']);
 
       // Changing an option invalidates the projection, so read once to settle
       // it: a tick arriving before that read would be folded into the pending
       // recompute and look like a re-sort that the option no longer asks for.
-      sort.setOptions({ resortOnValueChange: false });
+      sort.configure({ resortOnValueChange: false });
       expect(order(pipeline)).toEqual(['b', 'c', 'a']);
 
       pipeline.store.applyTransaction({ update: [{ id: 'c', instrument: 'C', price: 0 }] });

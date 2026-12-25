@@ -355,12 +355,42 @@ import { SelectionModule } from '@lime-soda/grid/selection';
 
 grid.gridOptions = {
   columns,
-  modules: [
-    new TreeModule<Quote>({ getParentId: (quote) => quote.groupId, defaultExpanded: true }),
-    new SelectionModule<Quote>({ mode: 'multi' }),
-  ],
+  modules: [new TreeModule<Quote>(), new SelectionModule<Quote>()],
+  tree: { getParentId: (quote) => quote.groupId, defaultExpanded: true },
+  selection: { clickToSelect: true },
 };
 ```
+
+Every module is set the same two ways: under its own key in the options, and with
+a method on the api that takes the same value.
+
+| Module                | Option          | Api                                       |
+| --------------------- | --------------- | ----------------------------------------- |
+| `TreeModule`          | `tree`          | `getTree()` `setTree()`                   |
+| `SortModule`          | `sort`          | `getSort()` `setSort()`                   |
+| `FilterModule`        | `filter`        | `getFilter()` `setFilter()`               |
+| `SelectionModule`     | `selection`     | `getSelection()` `setSelection()`         |
+| `TreeSelectionModule` | `treeSelection` | `getTreeSelection()` `setTreeSelection()` |
+| `CellFlashModule`     | `cellFlash`     | `getCellFlash()` `setCellFlash()`         |
+| `KeyboardModule`      | `keyboard`      | `getKeyboard()` `setKeyboard()`           |
+| `ClipboardModule`     | `clipboard`     | `getClipboard()` `setClipboard()`         |
+| `EditModule`          | `edit`          | `getEdit()` `setEdit()`                   |
+
+Both replace the settings and do not add to them. To change one and keep the
+rest, spread what is there:
+
+```ts
+grid.api.setSelection({ ...grid.api.getSelection(), mode: 'single' });
+```
+
+What the api has set stays until the option itself changes, so giving the grid
+new options to change its row height does not undo it. An option counts as changed
+when any setting in it is different. A function written inline is a new one each
+time, so keep functions such as `getParentId` outside the code that builds the
+options.
+
+An option whose module is not installed is an error, as is one the grid does not
+know.
 
 Each module is a separate entry point, so an app pays only for what it imports.
 Measured with esbuild, minified and gzipped:
@@ -411,12 +441,10 @@ The order is recomputed against current values at each of those points, so it is
 never far behind, and an application can offer a re-sort explicitly:
 
 ```ts
-new SortModule<Quote>({ resortOnValueChange: false }); // the default
-
 grid.api.refreshSort(); // re-order now, leaving the sort model alone
 ```
 
-Set `resortOnValueChange: true` for data that changes rarely, where an order
+Set `sort: { resortOnValueChange: true }` in the options for data that changes rarely, where an order
 drifting out of date is more surprising than one that moves.
 
 ## Saving and restoring state
@@ -518,9 +546,9 @@ Arrow keys can pass over rows entirely — group headings, separators, whatever 
 particular grid treats as scenery:
 
 ```ts
-new KeyboardModule<Quote>({
-  skipRow: ({ meta }) => meta['hasChildren'] === true,
-});
+const skipRow = ({ meta }: SkipRowParams<Quote>) => meta['hasChildren'] === true;
+
+grid.gridOptions = { columns, modules: [new KeyboardModule<Quote>()], keyboard: { skipRow } };
 ```
 
 The predicate always comes from the consumer. There is deliberately no
@@ -554,11 +582,17 @@ import { SelectionModule } from '@lime-soda/grid/selection';
 import { TreeSelectionModule } from '@lime-soda/grid/selection/tree';
 import { RowRangeModule } from '@lime-soda/grid/selection/row-range';
 
-modules: [
-  new SelectionModule<Quote>({ mode: 'multi' }),
-  new TreeSelectionModule<Quote>(), // ticking a group ticks its rows
-  new RowRangeModule<Quote>(), // shift-click selects a span
-];
+const getParentId = (quote: Quote) => quote.groupId;
+
+grid.gridOptions = {
+  columns,
+  modules: [
+    new SelectionModule<Quote>(),
+    new TreeSelectionModule<Quote>(), // ticking a group ticks its rows
+    new RowRangeModule<Quote>(), // shift-click selects a span
+  ],
+  treeSelection: { getParentId },
+};
 ```
 
 **`TreeSelectionModule`** makes a parent stand for the rows beneath it. Ticking
@@ -618,14 +652,14 @@ Core answers both questions itself when nothing provides them: every row stands
 for itself, and shift is an unmodified click.
 
 ```ts
-new SelectionModule<Quote>({
+selection: {
   mode: 'multi', // or 'single'
   checkboxColumn: true, // default, in either mode
   checkboxColumnWidth: 28,
   clickToSelect: false, // select by clicking anywhere in the row
   selectionWithoutKeys: false, // plain click adds instead of replacing, for touch
   isSelectable: (rowId, meta) => true,
-});
+}
 ```
 
 With `clickToSelect`, row clicks follow the desktop conventions: a plain click
@@ -654,10 +688,10 @@ A group row can stand for three different things, set by `scope`:
 | `filteredChildren` _(default)_ | only those the filter left visible    |
 
 ```ts
-new TreeSelectionModule<Quote>({
+treeSelection: {
   scope: 'filteredChildren', // the default
-  getParentId: (quote) => quote.groupId,
-});
+  getParentId,
+}
 ```
 
 `getParentId` is required, and is the module's only source of hierarchy. It was

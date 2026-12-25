@@ -69,12 +69,13 @@ async function mount(): Promise<{ grid: Grid<Bond>; data: Bond[] }> {
     rowHeight: 28,
     headerHeight: 28,
     modules: [
-      new TreeModule<Bond>({ getParentId: (d) => d.parentId, defaultExpanded: true }),
+      new TreeModule<Bond>(),
       new SortModule<Bond>(),
       new FilterModule<Bond>(),
-      new SelectionModule<Bond>({ mode: 'multi' }),
+      new SelectionModule<Bond>(),
       new CellFlashModule<Bond>(),
     ],
+    tree: { getParentId: (bond) => bond.parentId, defaultExpanded: true },
   };
   grid.gridOptions = options;
   grid.rowData = data;

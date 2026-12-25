@@ -5,6 +5,7 @@ import '../../layouts.js';
 import { SortModule } from '../sort/index.js';
 import { TreeModule } from '../tree/index.js';
 import { FilterModule } from './index.js';
+import { withOptions } from '../../testing/with-options.js';
 
 interface Quote {
   id: string;
@@ -102,7 +103,7 @@ describe('FilterModule', () => {
   });
 
   it('keeps the ancestors of a row it kept', () => {
-    const tree = new TreeModule<Quote>({
+    const tree = withOptions(new TreeModule<Quote>(), {
       getParentId: (row) => row.parentId,
       defaultExpanded: true,
     });

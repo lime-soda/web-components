@@ -5,6 +5,7 @@ import { GridPipeline } from '../../pipeline/grid-pipeline.js';
 import { ModuleRegistry } from '../module-registry.js';
 import type { GridModule } from '../types.js';
 import { EditModule, type EditModuleOptions } from './edit-module.js';
+import { withOptions } from '../../testing/with-options.js';
 
 /**
  * What an edit decides, without a browser.
@@ -46,7 +47,7 @@ const setup = (
   pipeline.store.setRowData(data);
 
   const events: { type: string; detail: unknown }[] = [];
-  const edit = new EditModule<Bond>(options);
+  const edit = withOptions(new EditModule<Bond>(), options);
   const registry = new ModuleRegistry<Bond>({
     pipeline,
     getColumns: () => resolveColumns<Bond>(defs),

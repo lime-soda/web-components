@@ -7,6 +7,7 @@ import type { SelectionMembership } from '../membership.js';
 import { TreeModule } from '../../tree/tree-module.js';
 import { SelectionModule } from '../selection-module.js';
 import { TreeSelectionModule } from './tree-selection-module.js';
+import { withOptions } from '../../../testing/with-options.js';
 
 /**
  * The seam between flat selection and hierarchy.
@@ -32,14 +33,16 @@ const setup = (withGroup: boolean) => {
   const pipeline = new GridPipeline<Bond>({ getRowId: (d) => d.id });
   pipeline.store.setRowData(data);
   const selection = new SelectionModule<Bond>();
-  const treeSelection = new TreeSelectionModule<Bond>({ getParentId: (bond) => bond.parentId });
+  const treeSelection = withOptions(new TreeSelectionModule<Bond>(), {
+    getParentId: (bond) => bond.parentId,
+  });
   const registry = new ModuleRegistry<Bond>({
     pipeline,
     getColumns: () => resolveColumns<Bond>([{ field: 'name' }]),
     dispatch: vi.fn(),
   });
   registry.register(
-    new TreeModule<Bond>({ getParentId: (d) => d.parentId, defaultExpanded: true }),
+    withOptions(new TreeModule<Bond>(), { getParentId: (d) => d.parentId, defaultExpanded: true }),
   );
   registry.register(selection);
   if (withGroup) registry.register(treeSelection);
@@ -101,7 +104,9 @@ describe('selection with the tree module', () => {
   });
 
   it('declares its dependency, so the registry can order and check it', () => {
-    const treeSelection = new TreeSelectionModule<Bond>({ getParentId: (bond) => bond.parentId });
+    const treeSelection = withOptions(new TreeSelectionModule<Bond>(), {
+      getParentId: (bond) => bond.parentId,
+    });
 
     expect(treeSelection.dependsOn).toEqual(['selection']);
   });
@@ -113,7 +118,9 @@ describe('selection with the tree module', () => {
       getColumns: () => resolveColumns<Bond>([{ field: 'name' }]),
       dispatch: vi.fn(),
     });
-    registry.register(new TreeSelectionModule<Bond>({ getParentId: (bond) => bond.parentId }));
+    registry.register(
+      withOptions(new TreeSelectionModule<Bond>(), { getParentId: (bond) => bond.parentId }),
+    );
 
     expect(() => registry.start()).toThrow(/selection/);
   });
@@ -163,7 +170,7 @@ describe('selection with the tree module', () => {
     it('refuses two membership providers, naming both', () => {
       const registry = registryWith(
         new SelectionModule<Bond>(),
-        new TreeSelectionModule<Bond>({ getParentId: (bond) => bond.parentId }),
+        withOptions(new TreeSelectionModule<Bond>(), { getParentId: (bond) => bond.parentId }),
         rival('selection-group') as unknown as GridModule<Bond>,
       );
 
@@ -173,7 +180,7 @@ describe('selection with the tree module', () => {
     it('is happy with exactly one', () => {
       const registry = registryWith(
         new SelectionModule<Bond>(),
-        new TreeSelectionModule<Bond>({ getParentId: (bond) => bond.parentId }),
+        withOptions(new TreeSelectionModule<Bond>(), { getParentId: (bond) => bond.parentId }),
       );
 
       expect(() => registry.start()).not.toThrow();

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { expect, userEvent } from 'storybook/test';
 import '@lime-soda/grid';
 import '@lime-soda/grid/layouts';
-import { ClipboardModule } from '@lime-soda/grid/clipboard';
+import { ClipboardModule, type ClipboardModuleOptions } from '@lime-soda/grid/clipboard';
 import { EditModule } from '@lime-soda/grid/edit';
 import { cellsOf, dataRows, tabInto, gridReady, pressKey } from './shadow-queries.js';
 import { type Instrument, instruments, mountGrid, testStoryParameters } from './fixtures.js';
@@ -23,10 +23,10 @@ import { type Instrument, instruments, mountGrid, testStoryParameters } from './
 
 const data = instruments(5);
 
-const withClipboard = (options: ConstructorParameters<typeof ClipboardModule>[0] = {}) =>
+const withClipboard = (clipboard: ClipboardModuleOptions = {}) =>
   mountGrid({
     data,
-    options: { layout: 'stack', modules: [new ClipboardModule<Instrument>(options)] },
+    options: { layout: 'stack', modules: [new ClipboardModule<Instrument>()], clipboard },
     width: 500,
     height: 236,
   });
@@ -77,10 +77,8 @@ export const CopyingInsideACellEditorIsLeftAlone: Story = {
       data,
       options: {
         layout: 'stack',
-        modules: [
-          new ClipboardModule<Instrument>(),
-          new EditModule<Instrument>({ editable: true }),
-        ],
+        modules: [new ClipboardModule<Instrument>(), new EditModule<Instrument>()],
+        edit: { editable: true },
       },
       width: 500,
       height: 236,

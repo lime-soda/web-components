@@ -137,5 +137,7 @@ function normaliseParentAccessor<TData>(
     };
   }
 
-  throw new Error('The tree module needs either a getParentId or a getHierarchy option.');
+  throw new Error(
+    'The tree module needs to know how rows relate. Set getParentId or getHierarchy under `tree` in the grid options.',
+  );
 }

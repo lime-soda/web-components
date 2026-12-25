@@ -2,6 +2,7 @@ import { LitElement, html } from 'lit';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { userEvent } from 'vite-plus/test/browser';
 import '../../layouts.js';
+import type { GridOptions } from '../../controller/grid-controller.js';
 import type { ColumnDef } from '../../columns/types.js';
 import type { Grid } from '../../components/grid.js';
 import type { GridModule } from '../types.js';
@@ -50,6 +51,7 @@ async function mount(
   column: ColumnDef<Trade>,
   row: Partial<Trade> = {},
   before: GridModule<Trade>[] = [],
+  options: Partial<GridOptions<Trade>> = {},
 ): Promise<void> {
   const created = document.createElement('ls-grid') as Grid<Trade>;
   grid = created;
@@ -58,6 +60,7 @@ async function mount(
     layout: 'stack',
     columns: [{ width: 200, editable: true, ...column }],
     modules: [...before, new EditModule<Trade>()],
+    ...options,
   };
   created.rowData = [{ id: 'a', name: 'UKT', price: 100, traded: undefined, ...row }];
   document.body.append(created);
@@ -132,7 +135,9 @@ describe('an open editor', () => {
 
   it('keeps its keys from modules registered before it', async () => {
     // Selection claims Space, and is offered a key before the edit module is.
-    await mount({ field: 'name' }, {}, [new SelectionModule<Trade>({ checkboxColumn: false })]);
+    await mount({ field: 'name' }, {}, [new SelectionModule<Trade>()], {
+      selection: { checkboxColumn: false },
+    });
     await press('{F2}');
 
     await press('UKT 2030{Enter}');

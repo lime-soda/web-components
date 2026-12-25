@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { expect } from 'storybook/test';
+import type { GridModule, GridOptions } from '@lime-soda/grid';
 import '@lime-soda/grid';
 import '@lime-soda/grid/layouts';
 import { TreeModule } from '@lime-soda/grid/tree';
@@ -33,12 +34,12 @@ import {
 const flat = instruments(200);
 const tree = grouped(6, 20);
 
-const stack = (data: Instrument[], modules: Instrument extends never ? never : object[] = []) =>
+const stack = (data: Instrument[], options: Partial<GridOptions<Instrument>> = {}) =>
   mountGrid({
     data,
     height: 320,
     width: 560,
-    options: { layout: 'stack', modules: modules as never },
+    options: { layout: 'stack', ...options },
   });
 
 const meta: Meta = {
@@ -153,9 +154,10 @@ export const TheScrollbarDescribesTheWholeDataSet: Story = {
 
 // --- the sticky group band --------------------------------------------------
 
-const withTree = () => [
-  new TreeModule<Instrument>({ getParentId: (row) => row.parentId, defaultExpanded: true }),
-];
+const withTree = (extra: GridModule<Instrument>[] = []): Partial<GridOptions<Instrument>> => ({
+  modules: [new TreeModule<Instrument>(), ...extra],
+  tree: { getParentId: (row) => row.parentId, defaultExpanded: true },
+});
 
 export const TheGroupBandSitsOverItsOwnHeadingAtTheTop: Story = {
   render: () => stack(tree, withTree()),
@@ -217,7 +219,7 @@ export const NothingIsPinnedWithoutATree: Story = {
 };
 
 export const TheHeaderStaysPinnedWithModulesInstalled: Story = {
-  render: () => stack(tree, [...withTree(), new SortModule<Instrument>()]),
+  render: () => stack(tree, withTree([new SortModule<Instrument>()])),
   play: async ({ canvasElement }) => {
     // Modules add markup to the header. None of it may push the header into the
     // scroller or the whole split comes apart.

@@ -11,7 +11,7 @@ import { SelectionModule } from '@lime-soda/grid/selection';
 import { TreeSelectionModule } from '@lime-soda/grid/selection/tree';
 import { RowRangeModule } from '@lime-soda/grid/selection/row-range';
 import { CellFlashModule } from '@lime-soda/grid/cell-flash';
-import { KeyboardModule } from '@lime-soda/grid/keyboard';
+import { KeyboardModule, type SkipRowParams } from '@lime-soda/grid/keyboard';
 import { EditModule } from '@lime-soda/grid/edit';
 import { ClipboardModule } from '@lime-soda/grid/clipboard';
 import '@lime-soda/button';
@@ -105,49 +105,17 @@ interface Args {
 }
 
 /**
- * The selection module for the bond market story.
- *
- * Held outside `render` so the controls can drive it: the grid registers the
- * modules it is given once, so an instance created per render would never be
- * the one in use.
+ * Held outside `render`, because the grid keeps the modules it started with and
+ * the control for expansion has to reach the one in use. `defaultExpanded` only
+ * says how a row starts, so changing it later expands nothing by itself.
  */
-const bondMarketSelection = new SelectionModule<Bond>({ mode: 'multi' });
-
-/**
- * Hierarchy and spans are separate modules now, so the bond market installs
- * all three. Held outside `render` for the same reason as the others.
- */
-const bondMarketTreeSelection = new TreeSelectionModule<Bond>({
-  // `children` has to reach instruments the filter has hidden, and those are
-  // not in the projection at all — so the hierarchy comes from the data.
-  getParentId: (bond) => bond.parentId,
-});
-const bondMarketRowRange = new RowRangeModule<Bond>();
-
-/** Held outside `render` for the same reason as the selection module. */
-const bondMarketSort = new SortModule<Bond>();
-
-/**
- * Hoisted for the same reason as the others, and with a wrinkle: `defaultExpanded`
- * seeds expansion at init and says nothing afterwards, so the control applies it
- * by expanding or collapsing when it changes rather than by rebuilding the module.
- */
-const bondMarketTree = new TreeModule<Bond>({
-  getParentId: (bond) => bond.parentId,
-  defaultExpanded: (bond) => bond.parentId === null,
-});
+const bondMarketTree = new TreeModule<Bond>();
 let lastExpandByDefault: boolean | undefined;
-const bondMarketKeyboard = new KeyboardModule<Bond>();
 
-/**
- * Held outside `render` like the rest, and driven by `setOptions`.
- *
- * Editing is off in the args by default: this story ticks fifty rows a frame,
- * and a book writing itself while someone types into it is a poor first
- * impression of an editor. Turn it on, then stop the ticking if a value moving
- * under the caret is distracting.
- */
-const bondMarketEdit = new EditModule<Bond>();
+const getParentId = (bond: Bond) => bond.parentId;
+const isTopLevel = (bond: Bond) => bond.parentId === null;
+/** The predicate is the application's: the module does not know what a parent is. */
+const isParentRow = ({ meta }: SkipRowParams<Bond>) => meta['hasChildren'] === true;
 
 /**
  * The one story with controls.
@@ -290,45 +258,12 @@ export const Demo: StoryObj<Args> = {
     // `.api` off a detached grid, which throws once the options are gone.
     let counterFrame = 0;
 
-    // Reused across renders. Storybook re-runs render on every control change,
-    // and a fresh module would never be registered — the grid keeps the modules
-    // it started with — so the controls would appear to do nothing.
-    // Two halves, because expansion is seeded once and then is state.
-    // `defaultExpanded` is read when the module initialises, which happens after
-    // this render — so the first mount needs the option set...
-    bondMarketTree.setOptions({
-      defaultExpanded: args.expandByDefault ? (bond: Bond) => bond.parentId === null : false,
-    });
-    // ...and every later change needs saying out loud, since nothing re-reads it.
-    // Only on change, so it does not fight rows the reader expanded by hand.
-    if (lastExpandByDefault !== args.expandByDefault) {
-      lastExpandByDefault = args.expandByDefault;
+    if (lastExpandByDefault !== undefined && lastExpandByDefault !== args.expandByDefault) {
       if (args.expandByDefault) bondMarketTree.expandAll();
       else bondMarketTree.collapseAll();
     }
+    lastExpandByDefault = args.expandByDefault;
 
-    bondMarketSort.setOptions({ resortOnValueChange: args.resortOnValueChange });
-    // `editable: false` on the module leaves the columns' own `editable` in
-    // charge, so the switch has to say the columns are off rather than merely
-    // not say they are on.
-    bondMarketEdit.setOptions({
-      editable: args.editable,
-      editOnTyping: args.editOnTyping,
-      editOnDoubleClick: args.editOnDoubleClick,
-    });
-    // The predicate is the application's: the module has no idea what a parent row is.
-    bondMarketKeyboard.setOptions({
-      skipRow: args.skipParentRows ? ({ meta }) => meta['hasChildren'] === true : undefined,
-    });
-
-    const selection = bondMarketSelection;
-    selection.setOptions({
-      mode: args.selectionMode,
-      checkboxColumn: args.checkboxColumn,
-      clickToSelect: args.clickToSelect,
-    });
-    // Group behaviour belongs to the module that supplies it.
-    bondMarketTreeSelection.setOptions({ scope: args.treeSelectionScope });
     const data = generateBonds(args.groups, args.instruments);
     let frame: number | null = null;
 
@@ -340,20 +275,36 @@ export const Demo: StoryObj<Args> = {
       ariaLabel: `Bond market: ${args.instruments} instruments across ${args.groups} groups`,
       modules: [
         bondMarketTree,
-        bondMarketSort,
+        new SortModule<Bond>(),
         new FilterModule<Bond>(),
         new ClipboardModule<Bond>(),
         new CellFlashModule<Bond>(),
-        bondMarketKeyboard,
-        bondMarketEdit,
+        new KeyboardModule<Bond>(),
+        new EditModule<Bond>(),
         // Row selection is flat on its own. The tree selection module is what makes
         // ticking a category select the instruments beneath it, respecting the
         // current filter and showing indeterminate while only some are; the
         // row-range module is what makes shift-click select a span.
-        selection,
-        bondMarketTreeSelection,
-        bondMarketRowRange,
+        new SelectionModule<Bond>(),
+        new TreeSelectionModule<Bond>(),
+        new RowRangeModule<Bond>(),
       ],
+      tree: { getParentId, defaultExpanded: args.expandByDefault ? isTopLevel : false },
+      treeSelection: { getParentId, scope: args.treeSelectionScope },
+      sort: { resortOnValueChange: args.resortOnValueChange },
+      keyboard: args.skipParentRows ? { skipRow: isParentRow } : {},
+      selection: {
+        mode: args.selectionMode,
+        checkboxColumn: args.checkboxColumn,
+        clickToSelect: args.clickToSelect,
+      },
+      // Off in the args to begin with: this story ticks fifty rows a frame, and a
+      // book writing itself while someone types is a poor first impression.
+      edit: {
+        editable: args.editable,
+        editOnTyping: args.editOnTyping,
+        editOnDoubleClick: args.editOnDoubleClick,
+      },
     };
 
     const toggleTicking = (event: Event) => {

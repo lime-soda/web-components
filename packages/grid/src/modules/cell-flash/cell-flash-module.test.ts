@@ -7,6 +7,7 @@ import { ModuleRegistry } from '../module-registry.js';
 import type { CellContext } from '../types.js';
 import { CellFlashModule, type CellFlashModuleOptions } from './cell-flash-module.js';
 import './index.js';
+import { withOptions } from '../../testing/with-options.js';
 
 interface Quote {
   id: string;
@@ -18,7 +19,7 @@ const columns: ColumnDef<Quote>[] = [{ field: 'price' }, { field: 'label' }];
 
 const setup = (options: CellFlashModuleOptions = {}, defs = columns) => {
   const pipeline = new GridPipeline<Quote>({ getRowId: (d) => d.id });
-  const flash = new CellFlashModule<Quote>(options);
+  const flash = withOptions(new CellFlashModule<Quote>(), options);
   const registry = new ModuleRegistry<Quote>({
     pipeline,
     getColumns: () => resolveColumns<Quote>(defs),

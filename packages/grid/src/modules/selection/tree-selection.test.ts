@@ -5,6 +5,7 @@ import { ModuleRegistry } from '../module-registry.js';
 import { TreeModule } from '../tree/tree-module.js';
 import { SelectionModule, type SelectionModuleOptions } from './selection-module.js';
 import { TreeSelectionModule } from './tree/tree-selection-module.js';
+import { withOptions } from '../../testing/with-options.js';
 
 interface Bond {
   id: string;
@@ -36,14 +37,17 @@ const setup = (
   const { groupSelectsChildren, ...selectionOptions } = options;
   const pipeline = new GridPipeline<Bond>({ getRowId: (d) => d.id });
   pipeline.store.setRowData(rows);
-  const selection = new SelectionModule<Bond>(selectionOptions);
-  const treeSelection = new TreeSelectionModule<Bond>({
+  const selection = withOptions(new SelectionModule<Bond>(), selectionOptions);
+  const treeSelection = withOptions(new TreeSelectionModule<Bond>(), {
     getParentId: (row) => row.parentId,
     ...(groupSelectsChildren === undefined
       ? {}
       : { scope: groupSelectsChildren ? ('filteredChildren' as const) : ('self' as const) }),
   });
-  const tree = new TreeModule<Bond>({ getParentId: (d) => d.parentId, defaultExpanded: true });
+  const tree = withOptions(new TreeModule<Bond>(), {
+    getParentId: (d) => d.parentId,
+    defaultExpanded: true,
+  });
   const registry = new ModuleRegistry<Bond>({
     pipeline,
     getColumns: () => resolveColumns<Bond>([{ field: 'instrument' }]),
@@ -192,8 +196,10 @@ describe('tree selection', () => {
       const pipeline = new GridPipeline<Bond>({ getRowId: (d) => d.id });
       pipeline.store.setRowData(data);
       const selection = new SelectionModule<Bond>();
-      const treeSelection = new TreeSelectionModule<Bond>({ getParentId: (bond) => bond.parentId });
-      const tree = new TreeModule<Bond>({ getParentId: (d) => d.parentId });
+      const treeSelection = withOptions(new TreeSelectionModule<Bond>(), {
+        getParentId: (bond) => bond.parentId,
+      });
+      const tree = withOptions(new TreeModule<Bond>(), { getParentId: (d) => d.parentId });
       const registry = new ModuleRegistry<Bond>({
         pipeline,
         getColumns: () => resolveColumns<Bond>([{ field: 'instrument' }]),
@@ -217,8 +223,10 @@ describe('tree selection', () => {
       const pipeline = new GridPipeline<Bond>({ getRowId: (d) => d.id });
       pipeline.store.setRowData(data);
       const selection = new SelectionModule<Bond>();
-      const treeSelection = new TreeSelectionModule<Bond>({ getParentId: (bond) => bond.parentId });
-      const tree = new TreeModule<Bond>({ getParentId: (d) => d.parentId });
+      const treeSelection = withOptions(new TreeSelectionModule<Bond>(), {
+        getParentId: (bond) => bond.parentId,
+      });
+      const tree = withOptions(new TreeModule<Bond>(), { getParentId: (d) => d.parentId });
       const registry = new ModuleRegistry<Bond>({
         pipeline,
         getColumns: () => resolveColumns<Bond>([{ field: 'instrument' }]),
@@ -507,7 +515,9 @@ describe('tree selection', () => {
       const pipeline = new GridPipeline<Bond>({ getRowId: (d) => d.id });
       pipeline.store.setRowData([bond('a'), bond('b')]);
       const selection = new SelectionModule<Bond>();
-      const treeSelection = new TreeSelectionModule<Bond>({ getParentId: (bond) => bond.parentId });
+      const treeSelection = withOptions(new TreeSelectionModule<Bond>(), {
+        getParentId: (bond) => bond.parentId,
+      });
       const registry = new ModuleRegistry<Bond>({
         pipeline,
         getColumns: () => [],

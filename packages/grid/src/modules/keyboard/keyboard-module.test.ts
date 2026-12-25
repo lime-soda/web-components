@@ -3,6 +3,7 @@ import { resolveColumns } from '../../columns/resolve-columns.js';
 import { GridPipeline } from '../../pipeline/grid-pipeline.js';
 import { ModuleRegistry } from '../module-registry.js';
 import { KeyboardModule, type KeyboardModuleOptions } from './keyboard-module.js';
+import { withOptions } from '../../testing/with-options.js';
 
 interface Row {
   id: string;
@@ -22,7 +23,7 @@ const setup = (options: KeyboardModuleOptions = {}) => {
   });
   pipeline.store.setRowData(Array.from({ length: 25 }, (_, i) => ({ id: `r${i}` })));
 
-  const keyboard = new KeyboardModule<Row>(options);
+  const keyboard = withOptions(new KeyboardModule<Row>(), options);
   const registry = new ModuleRegistry<Row>({
     pipeline,
     getColumns: () => resolveColumns<Row>([{ field: 'id' }, { colId: 'b' }, { colId: 'c' }]),

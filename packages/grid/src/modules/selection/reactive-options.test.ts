@@ -5,13 +5,13 @@ import { ModuleRegistry } from '../module-registry.js';
 import { TreeModule } from '../tree/tree-module.js';
 import { SelectionModule } from './selection-module.js';
 import { TreeSelectionModule } from './tree/tree-selection-module.js';
+import { withOptions } from '../../testing/with-options.js';
 
 /**
  * Module options are reactive.
  *
- * The grid's own options flow through a signal, but a module's are handed to its
- * constructor and reassigning `modules` re-registers nothing — so without this a
- * preference toggle could only be applied by rebuilding the whole grid.
+ * A preference toggle has to take effect on the grid already on screen, whether it
+ * arrives through the config or the api. Both end in `configure`.
  */
 
 interface Row {
@@ -32,14 +32,17 @@ const setup = (options: Record<string, unknown> = {}) => {
   };
   const pipeline = new GridPipeline<Row>({ getRowId: (d) => d.id });
   pipeline.store.setRowData(data);
-  const selection = new SelectionModule<Row>(selectionOptions);
-  const treeSelection = new TreeSelectionModule<Row>({
+  const selection = withOptions(new SelectionModule<Row>(), selectionOptions);
+  const treeSelection = withOptions(new TreeSelectionModule<Row>(), {
     getParentId: (row) => row.parentId,
     ...(groupSelectsChildren === undefined
       ? {}
       : { scope: groupSelectsChildren ? ('filteredChildren' as const) : ('self' as const) }),
   });
-  const tree = new TreeModule<Row>({ getParentId: (d) => d.parentId, defaultExpanded: true });
+  const tree = withOptions(new TreeModule<Row>(), {
+    getParentId: (d) => d.parentId,
+    defaultExpanded: true,
+  });
   const registry = new ModuleRegistry<Row>({
     pipeline,
     getColumns: () => resolveColumns<Row>([{ field: 'name' }]),
@@ -59,7 +62,7 @@ describe('module options are reactive', () => {
     selection.setRowSelected('g', true);
     expect(selection.getSelectedRows()).toEqual(['a', 'b']);
 
-    treeSelection.setOptions({ scope: 'self' });
+    treeSelection.configure({ getParentId: (row) => row.parentId, scope: 'self' });
     selection.clearSelection();
     selection.setRowSelected('g', true);
 
@@ -72,7 +75,7 @@ describe('module options are reactive', () => {
     selection.setRowSelected('g', true);
     expect(selection.getSelectedRows()).toEqual(['g']);
 
-    treeSelection.setOptions({ scope: 'filteredChildren' });
+    treeSelection.configure({ getParentId: (row) => row.parentId, scope: 'filteredChildren' });
     selection.clearSelection();
     selection.setRowSelected('g', true);
 
@@ -86,7 +89,7 @@ describe('module options are reactive', () => {
     // switch are legitimately still selected after it.
     const { selection, treeSelection } = setup();
 
-    treeSelection.setOptions({ scope: 'self' });
+    treeSelection.configure({ getParentId: (row) => row.parentId, scope: 'self' });
 
     expect(selection.getRowState('g')).toBe('unchecked');
     selection.setRowSelected('g', true);
@@ -98,7 +101,7 @@ describe('module options are reactive', () => {
     const { selection, treeSelection } = setup();
     selection.setRowSelected('a', true);
 
-    treeSelection.setOptions({ scope: 'self' });
+    treeSelection.configure({ getParentId: (row) => row.parentId, scope: 'self' });
 
     expect(selection.getRowState('a')).toBe('checked');
   });
@@ -107,7 +110,7 @@ describe('module options are reactive', () => {
     const { selection, registry } = setup();
     expect(registry.provideColumns().map((c) => c.colId)).toEqual(['ls-grid-selection']);
 
-    selection.setOptions({ checkboxColumn: false });
+    selection.configure({ checkboxColumn: false });
 
     expect(registry.provideColumns()).toEqual([]);
   });
@@ -118,7 +121,7 @@ describe('module options are reactive', () => {
     selection.setRowSelected('b', true);
     expect(selection.getSelectedCount()).toBe(2);
 
-    selection.setOptions({ mode: 'single' });
+    selection.configure({ mode: 'single' });
     selection.clearSelection();
     selection.setRowSelected('a', true);
     selection.setRowSelected('b', true);

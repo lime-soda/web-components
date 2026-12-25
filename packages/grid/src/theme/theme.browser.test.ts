@@ -64,11 +64,8 @@ async function mount(overrides: Partial<GridOptions<Row>> = {}, style = ''): Pro
   grid.style.cssText = style;
   grid.gridOptions = {
     columns,
-    modules: [
-      new TreeModule<Row>({ getParentId: (d) => d.parentId, defaultExpanded: true }),
-      new SortModule<Row>(),
-      new SelectionModule<Row>({ mode: 'multi' }),
-    ],
+    modules: [new TreeModule<Row>(), new SortModule<Row>(), new SelectionModule<Row>()],
+    tree: { getParentId: (row) => row.parentId, defaultExpanded: true },
     ...overrides,
   };
   grid.rowData = data;

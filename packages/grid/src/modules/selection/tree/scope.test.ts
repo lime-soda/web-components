@@ -6,6 +6,7 @@ import { ModuleRegistry } from '../../module-registry.js';
 import { TreeModule } from '../../tree/tree-module.js';
 import { SelectionModule } from '../selection-module.js';
 import { TreeSelectionModule, type TreeSelectionScope } from './tree-selection-module.js';
+import { withOptions } from '../../../testing/with-options.js';
 
 /**
  * What a group row stands for.
@@ -34,7 +35,7 @@ const setup = (scope: TreeSelectionScope) => {
   pipeline.store.setRowData(data);
 
   const selection = new SelectionModule<Bond>();
-  const group = new TreeSelectionModule<Bond>({
+  const group = withOptions(new TreeSelectionModule<Bond>(), {
     scope,
     getParentId: (bond) => bond.parentId,
   });
@@ -45,7 +46,7 @@ const setup = (scope: TreeSelectionScope) => {
     dispatch: vi.fn(),
   });
   registry.register(
-    new TreeModule<Bond>({ getParentId: (d) => d.parentId, defaultExpanded: true }),
+    withOptions(new TreeModule<Bond>(), { getParentId: (d) => d.parentId, defaultExpanded: true }),
   );
   registry.register(selection);
   registry.register(group);
@@ -93,10 +94,15 @@ describe('tree selection scope', () => {
       dispatch: vi.fn(),
     });
     registry.register(
-      new TreeModule<Bond>({ getParentId: (d) => d.parentId, defaultExpanded: true }),
+      withOptions(new TreeModule<Bond>(), {
+        getParentId: (d) => d.parentId,
+        defaultExpanded: true,
+      }),
     );
     registry.register(selection);
-    registry.register(new TreeSelectionModule<Bond>({ getParentId: (b) => b.parentId }));
+    registry.register(
+      withOptions(new TreeSelectionModule<Bond>(), { getParentId: (b) => b.parentId }),
+    );
     registry.register(filter);
     registry.start();
     pipeline.projector.rows.get();
@@ -153,7 +159,10 @@ describe('tree selection scope', () => {
       });
       registry.register(selection);
       registry.register(
-        new TreeSelectionModule<Bond>({ scope: 'children', getParentId: (b) => b.parentId }),
+        withOptions(new TreeSelectionModule<Bond>(), {
+          scope: 'children',
+          getParentId: (b) => b.parentId,
+        }),
       );
       registry.start();
       pipeline.projector.rows.get();
@@ -168,7 +177,7 @@ describe('tree selection scope', () => {
     selection.setRowSelected('g', true);
     expect([...selection.getSelectedRows()].sort()).toEqual(['keep-1', 'keep-2']);
 
-    group.setOptions({ scope: 'children' });
+    group.configure({ getParentId: (bond) => bond.parentId, scope: 'children' });
     selection.clearSelection();
     selection.setRowSelected('g', true);
 
@@ -200,10 +209,15 @@ describe('tree selection scope', () => {
       });
       // Never expanded: nothing has ever seen what is inside.
       registry.register(
-        new TreeModule<Bond>({ getParentId: (d) => d.parentId, defaultExpanded: false }),
+        withOptions(new TreeModule<Bond>(), {
+          getParentId: (d) => d.parentId,
+          defaultExpanded: false,
+        }),
       );
       registry.register(selection);
-      registry.register(new TreeSelectionModule<Bond>({ getParentId: (bond) => bond.parentId }));
+      registry.register(
+        withOptions(new TreeSelectionModule<Bond>(), { getParentId: (bond) => bond.parentId }),
+      );
       registry.register(filter);
       registry.start();
       pipeline.projector.rows.get();
@@ -277,11 +291,17 @@ describe('tree selection scope', () => {
         dispatch: vi.fn(),
       });
       registry.register(
-        new TreeModule<Node>({ getParentId: (d) => d.parentId, defaultExpanded: true }),
+        withOptions(new TreeModule<Node>(), {
+          getParentId: (d) => d.parentId,
+          defaultExpanded: true,
+        }),
       );
       registry.register(selection);
       registry.register(
-        new TreeSelectionModule<Node>({ scope, getParentId: (node) => node.parentId }),
+        withOptions(new TreeSelectionModule<Node>(), {
+          scope,
+          getParentId: (node) => node.parentId,
+        }),
       );
       registry.start();
       pipeline.projector.rows.get();

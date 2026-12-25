@@ -1,4 +1,4 @@
-import type { SelectionState } from './selection-module.js';
+import type { SelectionModuleOptions, SelectionState } from './selection-module.js';
 
 export { SelectionModule } from './selection-module.js';
 export type { SelectionMode, SelectionModuleOptions, SelectionState } from './selection-module.js';
@@ -13,6 +13,9 @@ declare module '../../api/types.js' {
   }
 
   interface GridApi<TData> {
+    getSelection(): Readonly<SelectionModuleOptions>;
+    /** Replaces the settings, as `selection` in the grid options does. */
+    setSelection(options: SelectionModuleOptions): void;
     /** True only when every id the row stands for is selected. */
     isRowSelected(rowId: string): boolean;
     /**
@@ -40,4 +43,11 @@ export interface SelectionChangedDetail {
   selected: readonly string[];
   /** How many, so a listener need not measure the array to show a count. */
   count: number;
+}
+
+declare module '../../controller/grid-controller.js' {
+  interface GridOptions<TData> {
+    /** How rows are selected. Which rows are is set with `setRowSelected`. */
+    selection?: SelectionModuleOptions;
+  }
 }

@@ -82,10 +82,12 @@ export interface SelectionModuleOptions {
  */
 export class SelectionModule<TData = unknown> implements GridModule<TData, string[]> {
   readonly id = 'selection';
+  readonly optionKey = 'selection';
 
   /** Forwarded across every shadow boundary, so page CSS can reach these. */
   readonly parts = ['selection-checkbox'];
 
+  private options: SelectionModuleOptions = {};
   private context?: ModuleContext<TData>;
   private readonly selected = new Set<string>();
 
@@ -109,18 +111,8 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
   private resolvedMembership: SelectionMembership | undefined;
   private resolvedRange: RangeHandler | undefined;
 
-  constructor(private options: SelectionModuleOptions = {}) {}
-
-  /**
-   * Replaces some or all of this module's options.
-   *
-   * Options given to the constructor are otherwise fixed for the life of the
-   * grid: the grid's own options are reactive, but a module's are not reachable
-   * through them, and reassigning `modules` does not re-register anything. This
-   * is how a preference toggle reaches a module without rebuilding the grid.
-   */
-  setOptions(next: Partial<SelectionModuleOptions>): void {
-    this.options = { ...this.options, ...next };
+  configure(options: SelectionModuleOptions | undefined): void {
+    this.options = options ?? {};
     this.context?.invalidate();
   }
 
@@ -258,7 +250,7 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
    */
   /** Multi mode is exactly the case `aria-multiselectable` describes. */
   provideMultiSelection(): boolean {
-    return (this.options.mode ?? 'single') === 'multi';
+    return this.mode === 'multi';
   }
 
   provideSelectedRowIds(): readonly string[] {
@@ -372,6 +364,8 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
 
   apiExtension(): Record<string, unknown> {
     return {
+      getSelection: () => this.options,
+      setSelection: (options: SelectionModuleOptions) => this.configure(options),
       isRowSelected: (rowId: string) => this.isSelected(rowId),
       getRowSelectionState: (rowId: string) => this.getRowState(rowId),
       getSelectedRows: () => this.getSelectedRows(),

@@ -16,6 +16,7 @@ import type {
   CellEditDetail,
   CellEditStoppedDetail,
   CellValueChangedDetail,
+  EditModuleOptions,
   EditableParams,
   EditingCell,
   ValueSetterParams,
@@ -47,6 +48,9 @@ declare module '../../columns/types.js' {
 
 declare module '../../api/types.js' {
   interface GridApi<TData> {
+    getEdit(): Readonly<EditModuleOptions>;
+    /** Replaces the settings, as `edit` in the grid options does. */
+    setEdit(options: EditModuleOptions): void;
     /** Opens an editor. Returns false when the cell is not editable. */
     startEditingCell(rowId: string, colId: string): boolean;
     /** Closes the open editor, writing its value unless `commit` is false. */
@@ -60,5 +64,12 @@ declare module '../../api/events.js' {
     [EDIT_EVENTS.EDIT_STARTED]: CustomEvent<CellEditDetail>;
     [EDIT_EVENTS.EDIT_STOPPED]: CustomEvent<CellEditStoppedDetail>;
     [EDIT_EVENTS.VALUE_CHANGED]: CustomEvent<CellValueChangedDetail>;
+  }
+}
+
+declare module '../../controller/grid-controller.js' {
+  interface GridOptions<TData> {
+    /** Which cells can be edited, and what opens an editor. */
+    edit?: EditModuleOptions;
   }
 }

@@ -9,6 +9,7 @@ import { TreeModule } from '../tree/tree-module.js';
 import { ClipboardModule } from './clipboard-module.js';
 import type { ColumnDefs } from '../../columns/types.js';
 import type { GridModule } from '../types.js';
+import { withOptions } from '../../testing/with-options.js';
 
 /**
  * Getting data out, as text.
@@ -165,7 +166,10 @@ describe('ClipboardModule', () => {
     // Collapsing is a way of looking at the data, not a statement about which
     // rows exist. An export that respected it would hand back the headings of a
     // mostly-collapsed tree and none of its contents.
-    const tree = new TreeModule<Bond>({ getParentId: () => null, defaultExpanded: false });
+    const tree = withOptions(new TreeModule<Bond>(), {
+      getParentId: () => null,
+      defaultExpanded: false,
+    });
     const { clipboard } = setup([tree]);
 
     const rows = lines(clipboard.toDelimitedText({ rows: 'filtered', includeHeaders: false }));

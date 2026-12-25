@@ -35,28 +35,24 @@ export interface TreeModuleOptions<TData = unknown> extends TreeIndexOptions<TDa
  */
 export class TreeModule<TData = unknown> implements GridModule<TData, string[]> {
   readonly id = 'tree';
+  readonly optionKey = 'tree';
 
   /** Forwarded across every shadow boundary, so page CSS can reach these. */
   readonly parts = ['tree-expander'];
 
+  private options: TreeModuleOptions<TData> = {};
   private context?: ModuleContext<TData>;
   private index?: TreeIndex<TData>;
   private readonly expanded = new Set<string>();
   private readonly seeded = new Set<string>();
 
-  constructor(private options: TreeModuleOptions<TData>) {}
-
-  /**
-   * Replaces some or all of this module's options.
-   *
-   * Options given to the constructor are otherwise fixed for the life of the
-   * grid: the grid's own options are reactive, but a module's are not reachable
-   * through them, and reassigning `modules` does not re-register anything. This
-   * is how a preference toggle reaches a module without rebuilding the grid.
-   */
-  setOptions(next: Partial<TreeModuleOptions<TData>>): void {
-    this.options = { ...this.options, ...next };
-    this.context?.invalidate();
+  configure(options: TreeModuleOptions<TData> | undefined): void {
+    this.options = options ?? {};
+    if (!this.context) return;
+    // Who a row's parent is may have changed, and the index was built on that.
+    this.index = new TreeIndex(this.context.pipeline.store, this.options);
+    this.seedExpansion();
+    this.context.invalidate();
   }
 
   init(context: ModuleContext<TData>): void {
@@ -123,6 +119,8 @@ export class TreeModule<TData = unknown> implements GridModule<TData, string[]> 
 
   apiExtension(): Record<string, unknown> {
     return {
+      getTree: () => this.options,
+      setTree: (options: TreeModuleOptions<TData>) => this.configure(options),
       isExpanded: (id: string) => this.isExpanded(id),
       setExpanded: (id: string, expanded: boolean) => this.setExpanded(id, expanded),
       toggleExpanded: (id: string) => this.toggleExpanded(id),

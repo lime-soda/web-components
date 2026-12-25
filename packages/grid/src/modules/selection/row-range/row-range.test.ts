@@ -4,6 +4,7 @@ import { GridPipeline } from '../../../pipeline/grid-pipeline.js';
 import { ModuleRegistry } from '../../module-registry.js';
 import { SelectionModule, type SelectionModuleOptions } from '../selection-module.js';
 import { RowRangeModule } from './row-range-module.js';
+import { withOptions } from '../../../testing/with-options.js';
 
 /**
  * Shift-click spans, which core selection deliberately cannot do on its own.
@@ -21,7 +22,7 @@ const setup = (count = 5, options: SelectionModuleOptions = {}, withRange = true
   const dispatch = vi.fn();
   const pipeline = new GridPipeline<Row>({ getRowId: (d) => d.id });
   pipeline.store.setRowData(rows(count));
-  const selection = new SelectionModule<Row>(options);
+  const selection = withOptions(new SelectionModule<Row>(), options);
   const range = new RowRangeModule<Row>();
   const registry = new ModuleRegistry<Row>({
     pipeline,

@@ -70,12 +70,14 @@ const data: Bond[] = ['a', 'b', 'c'].flatMap((group, g) => [
 
 let host: HTMLDivElement | undefined;
 
+const getParentId = (bond: Bond) => bond.parentId;
+
 const allModules = () => [
-  new TreeModule<Bond>({ getParentId: (d) => d.parentId, defaultExpanded: true }),
+  new TreeModule<Bond>(),
   new SortModule<Bond>(),
   new FilterModule<Bond>(),
-  new SelectionModule<Bond>({ mode: 'multi' }),
-  new TreeSelectionModule<Bond>({ getParentId: (bond) => bond.parentId }),
+  new SelectionModule<Bond>(),
+  new TreeSelectionModule<Bond>(),
   new RowRangeModule<Bond>(),
   new CellFlashModule<Bond>(),
   new KeyboardModule<Bond>(),
@@ -92,6 +94,8 @@ async function mount(overrides: Partial<GridOptions<Bond>> = {}): Promise<Grid<B
     rowHeight: 32,
     headerHeight: 32,
     modules: allModules(),
+    tree: { getParentId, defaultExpanded: true },
+    treeSelection: { getParentId },
     ...overrides,
   };
   grid.rowData = data;

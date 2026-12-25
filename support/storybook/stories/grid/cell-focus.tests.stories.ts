@@ -43,10 +43,7 @@ const meta: Meta = {
       data,
       options: {
         layout: 'stack',
-        modules: [
-          new SelectionModule<Instrument>({ mode: 'multi', checkboxColumn: true }),
-          new KeyboardModule<Instrument>(),
-        ],
+        modules: [new SelectionModule<Instrument>(), new KeyboardModule<Instrument>()],
       },
       width: 500,
       height: 236,

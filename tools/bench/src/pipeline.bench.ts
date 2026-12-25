@@ -57,7 +57,7 @@ const columns = [
 
 const buildGrid = () => {
   const pipeline = new GridPipeline<Bond>({ getRowId: (d) => d.id, viewport });
-  const tree = new TreeModule<Bond>({ getParentId: (d) => d.parentId, defaultExpanded: true });
+  const tree = new TreeModule<Bond>();
   const sort = new SortModule<Bond>();
   const filter = new FilterModule<Bond>();
   const registry = new ModuleRegistry<Bond>({
@@ -68,6 +68,9 @@ const buildGrid = () => {
   registry.register(tree);
   registry.register(sort);
   registry.register(filter);
+  registry.configure({
+    tree: { getParentId: (bond: Bond) => bond.parentId, defaultExpanded: true },
+  });
   registry.start();
   pipeline.store.setRowData(generate());
   return { pipeline, sort, filter };

@@ -4,6 +4,7 @@ import { GridPipeline } from '../../pipeline/grid-pipeline.js';
 import { ModuleRegistry } from '../module-registry.js';
 import { TreeModule } from '../tree/tree-module.js';
 import { KeyboardModule, type SkipRowParams } from './keyboard-module.js';
+import { withOptions } from '../../testing/with-options.js';
 
 /**
  * Passing over rows the consumer does not want to land on.
@@ -46,14 +47,17 @@ const setup = (
   });
   pipeline.store.setRowData(data);
 
-  const keyboard = new KeyboardModule<Row>(skipRow ? { skipRow } : {});
+  const keyboard = withOptions(new KeyboardModule<Row>(), skipRow ? { skipRow } : {});
   const registry = new ModuleRegistry<Row>({
     pipeline,
     getColumns: () => resolveColumns<Row>([{ field: 'name' }, { colId: 'b' }]),
     dispatch: vi.fn(),
   });
   registry.register(
-    new TreeModule<Row>({ getParentId: (row) => row.parentId, defaultExpanded: true }),
+    withOptions(new TreeModule<Row>(), {
+      getParentId: (row) => row.parentId,
+      defaultExpanded: true,
+    }),
   );
   registry.register(keyboard);
   registry.start();
@@ -180,7 +184,7 @@ describe('skipRow', () => {
     press(registry, 'ArrowDown');
     expect(rowAt(focus)).toBe('g0');
 
-    keyboard.setOptions({ skipRow: isGroup });
+    keyboard.configure({ skipRow: isGroup });
     press(registry, 'ArrowDown');
 
     expect(rowAt(focus)).toBe('g0-i0');

@@ -37,7 +37,7 @@ import {
  * accepts an edit cannot show that opting in is what does it.
  */
 
-const editable = (options: EditModuleOptions = {}) =>
+const editable = (edit: EditModuleOptions = {}) =>
   mountGrid({
     data: instruments(5),
     width: 500,
@@ -55,7 +55,8 @@ const editable = (options: EditModuleOptions = {}) =>
         },
         { field: 'size', headerName: 'Size', width: COLUMN_WIDTHS.size },
       ],
-      modules: [new EditModule<Instrument>(options)],
+      modules: [new EditModule<Instrument>()],
+      edit,
     },
   });
 

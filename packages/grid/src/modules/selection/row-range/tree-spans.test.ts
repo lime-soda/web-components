@@ -6,6 +6,7 @@ import { TreeModule } from '../../tree/tree-module.js';
 import { TreeSelectionModule } from '../tree/tree-selection-module.js';
 import { SelectionModule } from '../selection-module.js';
 import { RowRangeModule } from './row-range-module.js';
+import { withOptions } from '../../../testing/with-options.js';
 
 /**
  * What a span means when it meets a group.
@@ -36,7 +37,7 @@ const setup = (expanded = true) => {
 
   const selection = new SelectionModule<Bond>();
   const range = new RowRangeModule<Bond>();
-  const tree = new TreeModule<Bond>({
+  const tree = withOptions(new TreeModule<Bond>(), {
     getParentId: (bond) => bond.parentId,
     defaultExpanded: expanded,
   });
@@ -47,7 +48,9 @@ const setup = (expanded = true) => {
   });
   registry.register(tree);
   registry.register(selection);
-  registry.register(new TreeSelectionModule<Bond>({ getParentId: (bond) => bond.parentId }));
+  registry.register(
+    withOptions(new TreeSelectionModule<Bond>(), { getParentId: (bond) => bond.parentId }),
+  );
   registry.register(range);
   registry.start();
   pipeline.projector.rows.get();

@@ -3,6 +3,7 @@ import { resolveColumns } from '../../columns/resolve-columns.js';
 import { GridPipeline } from '../../pipeline/grid-pipeline.js';
 import { ModuleRegistry } from '../module-registry.js';
 import { SelectionModule, type SelectionModuleOptions } from './selection-module.js';
+import { withOptions } from '../../testing/with-options.js';
 
 interface Quote {
   id: string;
@@ -21,7 +22,7 @@ const quote = (id: string, parentId: string | null = null): Quote => ({
 const setup = (data: Quote[] = [], options: SelectionModuleOptions = {}) => {
   const pipeline = new GridPipeline<Quote>({ getRowId: (d) => d.id });
   pipeline.store.setRowData(data);
-  const selection = new SelectionModule<Quote>(options);
+  const selection = withOptions(new SelectionModule<Quote>(), options);
   const dispatch = vi.fn();
   const registry = new ModuleRegistry<Quote>({
     pipeline,

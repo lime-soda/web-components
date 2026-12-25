@@ -36,10 +36,6 @@ export interface KeyboardModuleOptions<TData = unknown> {
    * not reach would be a row no keyboard could reach.
    *
    * With every candidate skipped, the movement is refused and focus stays put.
-   *
-   * Explicitly allows `undefined` so `setOptions({ skipRow: undefined })` puts
-   * it back: an option that can be set at runtime should be one that can be
-   * unset.
    */
   skipRow?: ((params: SkipRowParams<TData>) => boolean) | undefined;
 }
@@ -58,22 +54,21 @@ export interface KeyboardModuleOptions<TData = unknown> {
  */
 export class KeyboardModule<TData = unknown> implements GridModule<TData> {
   readonly id = 'keyboard';
+  readonly optionKey = 'keyboard';
 
+  private options: KeyboardModuleOptions<TData> = {};
   private context?: ModuleContext<TData>;
 
-  constructor(private options: KeyboardModuleOptions<TData> = {}) {}
-
-  /**
-   * Replaces some or all of this module's options.
-   *
-   * Options given to the constructor are otherwise fixed for the life of the
-   * grid: the grid's own options are reactive, but a module's are not reachable
-   * through them, and reassigning `modules` does not re-register anything. This
-   * is how a preference toggle reaches a module without rebuilding the grid.
-   */
-  setOptions(next: Partial<KeyboardModuleOptions<TData>>): void {
-    this.options = { ...this.options, ...next };
+  configure(options: KeyboardModuleOptions<TData> | undefined): void {
+    this.options = options ?? {};
     this.context?.invalidate();
+  }
+
+  apiExtension(): Record<string, unknown> {
+    return {
+      getKeyboard: () => this.options,
+      setKeyboard: (options: KeyboardModuleOptions<TData>) => this.configure(options),
+    };
   }
 
   init(context: ModuleContext<TData>): void {

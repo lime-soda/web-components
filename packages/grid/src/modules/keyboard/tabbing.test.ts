@@ -3,6 +3,7 @@ import { resolveColumns } from '../../columns/resolve-columns.js';
 import { GridPipeline } from '../../pipeline/grid-pipeline.js';
 import { ModuleRegistry } from '../module-registry.js';
 import { KeyboardModule, type SkipRowParams } from './keyboard-module.js';
+import { withOptions } from '../../testing/with-options.js';
 
 /**
  * Tab through the grid.
@@ -30,7 +31,7 @@ const setup = (rowCount = 25, skipRow?: (params: SkipRowParams<Row>) => boolean)
   });
   pipeline.store.setRowData(Array.from({ length: rowCount }, (_, i) => ({ id: `r${i}` })));
 
-  const keyboard = new KeyboardModule<Row>(skipRow ? { skipRow } : {});
+  const keyboard = withOptions(new KeyboardModule<Row>(), skipRow ? { skipRow } : {});
   const registry = new ModuleRegistry<Row>({
     pipeline,
     getColumns: () => resolveColumns<Row>([{ field: 'id' }, { colId: 'b' }, { colId: 'c' }]),

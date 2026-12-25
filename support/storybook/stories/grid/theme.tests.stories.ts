@@ -106,10 +106,11 @@ const gridWith = (className: string, sizes: Partial<GridOptions<Instrument>> = S
     getRowId: (row) => row.id,
     layout: 'stack',
     modules: [
-      new TreeModule<Instrument>({ getParentId: (bond) => bond.parentId, defaultExpanded: true }),
+      new TreeModule<Instrument>(),
       new SortModule<Instrument>(),
-      new SelectionModule<Instrument>({ mode: 'multi', checkboxColumn: true }),
+      new SelectionModule<Instrument>(),
     ],
+    tree: { getParentId: (row) => row.parentId, defaultExpanded: true },
     ...sizes,
   };
   // Sized to the content: a snapshot that is mostly empty canvas hides the
