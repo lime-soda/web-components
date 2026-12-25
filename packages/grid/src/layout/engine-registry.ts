@@ -22,7 +22,7 @@ export function createLayoutEngine(mode: LayoutMode): LayoutEngine {
   const create = engines.get(mode);
   if (!create) {
     throw new Error(
-      `Layout "${mode}" is not available. Import '@lime-soda/grid' for both layouts, ` +
+      `Layout "${mode}" is not available. Import '@lime-soda/grid/layouts' for both layouts, ` +
         `or '@lime-soda/grid/${mode}' for this one alone.`,
     );
   }
