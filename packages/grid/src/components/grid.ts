@@ -51,6 +51,12 @@ import { InstanceVirtualizer } from '../virtualize/instance-virtualizer.js';
  * @fires ls-grid-filter-changed - The filter model changed (filter module)
  * @fires ls-grid-expansion-changed - A row was expanded or collapsed (tree module)
  * @fires ls-grid-selection-changed - The selection changed (selection module)
+ * @fires ls-grid-column-resized - A column was given a new width (columns module)
+ * @fires ls-grid-column-moved - A column was moved to a new position (columns module)
+ * @fires ls-grid-cell-edit-started - An editor was opened (edit module)
+ * @fires ls-grid-cell-edit-stopped - An editor was closed, committed or not (edit module)
+ * @fires ls-grid-cell-value-changed - A cell's value was written: by an edit, a paste or a fill (edit module)
+ * @fires ls-grid-cell-range-changed - The cell range changed, or was cleared (range module)
  *
  * @customElement ls-grid
  */
@@ -623,6 +629,9 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
       this.scrollToRow((detail as { id: string }).id);
       return;
     }
+    // Hidden from the manifest analyser, which reads the variable as the name
+    // and documents an event called `type`. The names are in `@fires` above.
+    /** @ignore */
     this.dispatchEvent(new CustomEvent(type, { detail, bubbles: true, composed: true }));
   }
 

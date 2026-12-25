@@ -124,7 +124,7 @@ Asking for a layout an entry point did not provide throws, and names the import
 that would:
 
 ```
-Layout "stack" is not available. Import '@lime-soda/grid' for both layouts,
+Layout "stack" is not available. Import '@lime-soda/grid/layouts' for both layouts,
 or '@lime-soda/grid/stack' for this one alone.
 ```
 
@@ -133,8 +133,6 @@ else. The grid element's own stack chrome is a branch inside a class rather than
 a separate module, so it stays either way; excluding that would mean splitting
 the element itself. The reason to reach for `@lime-soda/grid/flow` is that it says
 what the application does, not that it saves much.
-
-## Getting data out
 
 ## What a column holds
 
@@ -200,9 +198,11 @@ viewport, so there is nothing for a pinned one to stay in front of. Rather than
 gather it to the edge and fail to hold it there, flow ignores the request
 outright: the column stays exactly where it was declared.
 
+## Getting data out
+
 `@lime-soda/grid/clipboard` copies to the system clipboard and serialises to CSV
-or TSV. Ctrl-C — Cmd-C on macOS — copies the selection, or the whole projection
-when nothing is selected.
+or TSV. Ctrl-C — Cmd-C on macOS — copies the cell range if there is one, then the
+selected rows, then every row the filter kept.
 
 ```ts
 import { ClipboardModule } from '@lime-soda/grid/clipboard';
@@ -220,15 +220,19 @@ await grid.api.copyToClipboard();
 
 `rows` says which set to take, and the distinction is deliberate:
 
-|            |                                                                                    |
-| ---------- | ---------------------------------------------------------------------------------- |
-| `visible`  | The projection — filtered, sorted, collapsed groups closed. What is on the screen. |
-| `all`      | Every row in the store, in the order it was given. What the grid was handed.       |
-| `selected` | The selection, in projection order.                                                |
+|            |                                                                        |
+| ---------- | ---------------------------------------------------------------------- |
+| `filtered` | The rows the filter kept, in sorted order.                             |
+| `all`      | Every row in the store, in sorted order, filter ignored.               |
+| `selected` | The selected rows.                                                     |
+| `range`    | The [cell range](#cell-ranges), which also narrows the columns to its. |
 
-Left unset it copies the selection if there is one and the visible rows if there
-is not, so Ctrl-C does the obvious thing either way. Neither `visible` nor `all`
-needs anything selected.
+`filtered` and `all` both include the children of a collapsed group: collapsing
+is a way of looking at the data, not a statement about which rows there are.
+
+Left unset it takes the most specific thing the user has marked: a cell range,
+then a row selection, then the filtered rows. So Ctrl-C does the obvious thing,
+and neither `filtered` nor `all` needs anything selected.
 
 Each cell goes through its own `valueFormatter`, so a price copies with the
 decimals it was displayed with rather than as a float. A field containing the
@@ -242,7 +246,119 @@ because copying fewer rows than the user picked loses data silently.
 
 It composes with selection without depending on it: a selection module declares
 what is selected, and the clipboard module asks whoever provides that. With no
-selection module installed it copies the projection and nothing breaks.
+selection module installed it copies the filtered rows and nothing breaks.
+
+## Editing cells
+
+`@lime-soda/grid/edit` edits a cell in place. A column opts in:
+
+```ts
+import { EditModule } from '@lime-soda/grid/edit';
+
+grid.gridOptions = {
+  columns: [
+    { field: 'instrument' },
+    { field: 'price', valueType: 'number', editable: true },
+    { field: 'size', valueType: 'number', editable: ({ data }) => !data.isGroup },
+  ],
+  modules: [new EditModule<Quote>()],
+};
+
+grid.addEventListener('ls-grid-cell-value-changed', ({ detail }) => {
+  save(detail.rowId, detail.colId, detail.newValue);
+});
+```
+
+Enter, F2 or a double click opens the editor on the current value. Typing over a
+focused cell opens it too, and replaces what was there.
+
+| Key while editing | Does                             |
+| ----------------- | -------------------------------- |
+| Enter             | Commits, and moves down a row    |
+| Tab, Shift-Tab    | Commits, and moves across a cell |
+| Escape            | Discards                         |
+
+Clicking elsewhere commits. Losing a half-typed value to a stray click is what
+people report as a bug, and Escape is there to discard on purpose.
+
+The grid writes an updated copy of the row to its store and sends
+`ls-grid-cell-value-changed`, once for each cell whose value is different. A
+column with a `valueGetter` has no field to write to, so it needs a
+`valueSetter`, which returns the updated row, or `undefined` to refuse:
+
+```ts
+{
+  colId: 'spread',
+  editable: true,
+  valueGetter: ({ data }) => data.offer - data.bid,
+  valueSetter: ({ data, value }) => ({ ...data, offer: data.bid + Number(value) }),
+}
+```
+
+`number` columns get a number editor and everything else a text one. For another,
+extend `CellEditorElement` and give the column its tag name as `cellEditor`.
+
+### Filling down
+
+Ctrl-D — Cmd-D on macOS — copies the top row of the [cell range](#cell-ranges)
+down through the rest of it, or fills the focused cell from the row above when
+there is no range. `api.fillDown()` does the same. The key is left to the browser
+when there is nothing to fill, and `fillDownOnKeyboard: false` turns it off.
+
+## Cell ranges
+
+`@lime-soda/grid/range` selects a rectangle of cells, by dragging, with
+Shift-click or with Shift and the arrow keys.
+
+```ts
+import { RangeModule } from '@lime-soda/grid/range';
+
+modules: [new RangeModule<Quote>()];
+
+grid.api.getCellRange(); // { rowIds, colIds }, or null
+grid.api.clearCellRange();
+```
+
+It is separate from row selection, and the two work side by side: one says which
+instruments have been picked, the other which block of numbers is about to be
+copied. Moving focus out of the rectangle clears it. `ls-grid-cell-range-changed`
+is sent as it changes, and `dragToSelect: false` leaves dragging to the page.
+
+### Pasting
+
+The clipboard module pastes into the grid as well as copying from it, when asked
+to and when `EditModule` is installed to write the cells:
+
+```ts
+modules: [
+  new EditModule<Quote>(),
+  new RangeModule<Quote>(),
+  new ClipboardModule<Quote>({ pasteOnKeyboard: true }),
+];
+```
+
+It is off by default because a paste writes and a copy does not. Text goes in
+from the top-left of the cell range, or from the focused cell without one, and is
+cut off at the grid's edges. A single value fills the whole range.
+
+Each value is converted to its column's `valueType`, and cells that are not
+editable are passed over. `api.pasteText(text)` pastes text from anywhere and
+returns how many cells changed.
+
+## Filtering from the header
+
+`floatingFilter` puts a row of filter boxes beneath the column headings:
+
+```ts
+import { FilterModule } from '@lime-soda/grid/filter';
+
+modules: [new FilterModule<Quote>({ floatingFilter: true })];
+```
+
+It costs about a row of height, which `floatingFilterHeight` sets, so it is off
+by default. `headerUi` puts the boxes beside the headings instead, which only
+suits wide columns. A column sets `filterType: 'number'` to match a number
+exactly rather than text, and `filterable: false` to have no box.
 
 ## Spanning columns
 
@@ -273,14 +389,16 @@ Every feature beyond the core is an additive module with its own entry point.
 | ------------------------------------- | ----------------------------------------------------------- |
 | `@lime-soda/grid/tree`                | Hierarchy, expand/collapse, and the repeated group headings |
 | `@lime-soda/grid/sort`                | Multi-column sort, comparators, header indicators           |
-| `@lime-soda/grid/filter`              | Quick filter and per-column filters                         |
+| `@lime-soda/grid/filter`              | Quick filter, per-column filters and a floating filter row  |
 | `@lime-soda/grid/selection`           | Row selection, checkbox column, click and modifier handling |
 | `@lime-soda/grid/selection/tree`      | Makes a parent stand for the rows beneath it, for tree data |
 | `@lime-soda/grid/selection/row-range` | Shift-click spans over contiguous rows                      |
 | `@lime-soda/grid/cell-flash`          | Directional flash on value change                           |
 | `@lime-soda/grid/keyboard`            | Home/End, page keys, instance jumps, skipping rows          |
-| `@lime-soda/grid/clipboard`           | Copy to the clipboard, and CSV or TSV export                |
+| `@lime-soda/grid/clipboard`           | Copy, paste, and CSV or TSV export                          |
 | `@lime-soda/grid/columns`             | Resize, reorder and pin columns                             |
+| `@lime-soda/grid/edit`                | Edit cells in place, and fill down                          |
+| `@lime-soda/grid/range`               | Select a rectangle of cells                                 |
 
 ```ts
 import { TreeModule } from '@lime-soda/grid/tree';
@@ -300,17 +418,20 @@ Measured with esbuild, minified and gzipped:
 
 | Imports               | Wire size |
 | --------------------- | --------- |
-| core only             | 30.2 kB   |
-| + selection/row-range | +0.4 kB   |
+| core only             | 32.8 kB   |
+| + selection/row-range | +0.3 kB   |
 | + keyboard            | +0.6 kB   |
 | + cell-flash          | +0.7 kB   |
 | + selection/tree      | +0.9 kB   |
-| + sort                | +1.2 kB   |
-| + filter              | +1.5 kB   |
-| + tree                | +1.9 kB   |
-| + selection           | +2.4 kB   |
-| + clipboard           | +0.7 kB   |
-| everything            | 39.3 kB   |
+| + sort                | +1.3 kB   |
+| + clipboard           | +1.7 kB   |
+| + range               | +2.0 kB   |
+| + tree                | +2.0 kB   |
+| + columns             | +2.4 kB   |
+| + selection           | +2.7 kB   |
+| + filter              | +3.0 kB   |
+| + edit                | +4.8 kB   |
+| everything            | 52.2 kB   |
 
 A bundle-composition check in CI asserts that an unimported module leaves no
 trace in the output, so this cannot quietly regress.
@@ -706,8 +827,9 @@ Only declared tokens are accepted — an unknown key throws rather than being
 silently dropped, so a typo in a saved workspace surfaces immediately. A partial
 theme is fine; anything unset falls back to the stylesheet.
 
-Or set the properties directly, on the grid or any ancestor. They inherit through
-every shadow root:
+Or set the properties directly, on the grid itself. They inherit from there
+through every shadow root, but the grid declares its own defaults, so a value on
+an ancestor does not reach it:
 
 ```css
 ls-grid {
@@ -749,17 +871,17 @@ zero is for instrument codes, where `0` and `O` sit next to each other.
 Every token maps to one property by the same rule — `selectionBackground` is
 `--grid-selection-background`:
 
-| Group      | Tokens                                                                                                                                                                            |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Typography | `font` `fontSize` `headerFontSize` `headerFontWeight`                                                                                                                             |
-| Metrics    | `rowHeight` `headerHeight` `cellPaddingX` `instanceGap` `radius` `treeIndent`                                                                                                     |
-| Surfaces   | `surface` `background` `headerBackground` `placeholderBackground`                                                                                                                 |
-| Text       | `text` `textMuted` `headerText`                                                                                                                                                   |
-| Lines      | `border` `borderSubtle`                                                                                                                                                           |
-| State      | `focus` `focusWidth` `accent` `selectionBackground` `hoverBackground`                                                                                                             |
-| Flash      | `flashUp` `flashDown` `flashNeutral` `flashDuration`                                                                                                                              |
-| Figures    | `numericVariant`                                                                                                                                                                  |
-| Controls   | `instanceBorderWidth` `disabledOpacity` `treeExpanderSize` `treeExpanderFontSize` `sortIndicatorFontSize` `sortOrderFontSize` `filterInputWidth` `filterFontSize` `filterPadding` |
+| Group      | Tokens                                                                                                                                                            |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Typography | `font` `fontSize` `headerFontSize` `headerFontWeight`                                                                                                             |
+| Metrics    | `rowHeight` `headerHeight` `cellPaddingX` `gapSmall` `gapMedium` `gapLarge` `instanceGap` `radius` `treeIndent`                                                   |
+| Surfaces   | `surface` `background` `headerBackground` `placeholderBackground`                                                                                                 |
+| Text       | `text` `textMuted` `headerText`                                                                                                                                   |
+| Lines      | `border` `borderSubtle`                                                                                                                                           |
+| State      | `focus` `focusWidth` `accent` `selectionBackground` `hoverBackground`                                                                                             |
+| Flash      | `flashUp` `flashDown` `flashNeutral` `flashDuration`                                                                                                              |
+| Figures    | `numericVariant`                                                                                                                                                  |
+| Controls   | `instanceBorderWidth` `disabledOpacity` `treeExpanderSize` `treeExpanderFontSize` `sortIndicatorFontSize` `sortOrderFontSize` `filterInputWidth` `filterFontSize` |
 
 `rowHeight` is the one token the grid overrides: the layout engine has already
 used it to decide how many rows fit an instance, so CSS must lay them out at
@@ -798,9 +920,23 @@ grid.api.getState(); // everything worth persisting, typed per module
 grid.api.setState(state);
 ```
 
-Events are typed `CustomEvent`s on the host: `ls-grid-ready`, `ls-grid-data-changed`,
-plus `ls-grid-sort-changed`, `ls-grid-filter-changed`, `ls-grid-selection-changed` and
-`ls-grid-expansion-changed` from their modules.
+Events are typed `CustomEvent`s on the host:
+
+| Event                        | From        | Sent when                                |
+| ---------------------------- | ----------- | ---------------------------------------- |
+| `ls-grid-ready`              | core        | The api can be used                      |
+| `ls-grid-data-changed`       | core        | A transaction was applied                |
+| `ls-grid-layout-changed`     | core        | The instances were laid out again        |
+| `ls-grid-sort-changed`       | `sort`      | The sort changed                         |
+| `ls-grid-filter-changed`     | `filter`    | A filter changed                         |
+| `ls-grid-expansion-changed`  | `tree`      | A row was expanded or collapsed          |
+| `ls-grid-selection-changed`  | `selection` | The selected rows changed                |
+| `ls-grid-column-resized`     | `columns`   | A column was resized                     |
+| `ls-grid-column-moved`       | `columns`   | A column was moved                       |
+| `ls-grid-cell-edit-started`  | `edit`      | An editor opened                         |
+| `ls-grid-cell-edit-stopped`  | `edit`      | An editor closed, committed or not       |
+| `ls-grid-cell-value-changed` | `edit`      | A value was written: edit, paste or fill |
+| `ls-grid-cell-range-changed` | `range`     | The cell range changed, or was cleared   |
 
 ## Writing a module
 
