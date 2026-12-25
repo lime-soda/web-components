@@ -22,11 +22,11 @@
     "@lime-soda/tokens": "workspace:*",
     "@lime-soda/tsconfig": "workspace:*",
     "@types/minimist": "^1.2.5",
-    "@vitest/browser-playwright": "4.1.11",
+    "@vitest/browser-playwright": "4.1.12",
     "axe-core": "^4.14.0",
     "lit": "^3.3.3",
     "playwright": "^1.64.1",
     "typescript": "~7.0.2",
-    "vitest": "4.1.11"
+    "vitest": "4.1.12"
   }
 }
