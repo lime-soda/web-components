@@ -1,5 +1,54 @@
 # @lime-soda/tokens
 
+## 0.3.0
+
+### Minor Changes
+
+- 93bdbb4: Give the grid's cells and headings one `padding` token each, as the button and
+  input have, in place of a horizontal one: `--grid-cell-padding` and
+  `--grid-header-padding`.
+
+  Add tokens for the values that were still fixed: the easing of the grid's flash,
+  the line style of the focus ring on every component, and the line style of the
+  input's border. The defaults look the same as before.
+
+- 232a0c1: Remove what a trading grid does not need, ahead of v1.
+
+  - **Filtering is a function.** Set `filter` in the grid's options or call
+    `api.setFilter(fn)`. The filter model, its operators, the quick filter, both
+    sets of filter boxes, `filterable`, `filterType` and the `filterInputWidth` and
+    `filterFontSize` tokens are gone. The filter is no longer part of `getState()`.
+  - **`@lime-soda/grid/columns` is gone**, with resizing, moving and pinning. Set
+    order and width with `api.setColumnDefs()`.
+  - **`@lime-soda/grid/range` is gone**, and with it pasting, filling down and
+    copying a range. Editing a cell and copying rows are unchanged.
+  - **The strip under the headings is gone**, with `provideHeaderBandHeight`,
+    `renderHeaderBand` and the `header-band-cell` part. A module can still add
+    controls to a heading with `headerSlot`.
+  - **`enableScrollJacking` is gone.**
+
+  A module, built in or your own, can now be configured by a key in the grid's
+  options, through `optionKey` and `configure`.
+
+- 0e09175: Name the grid's tokens after the part they style, as the button's are, and make
+  CSS the one way to set them.
+
+  - **Tokens are grouped by part.** `--grid-border-subtle` is now
+    `--grid-cell-border` and `--grid-header-border`, `--grid-selection-background`
+    is `--grid-row-background-selected`, and so on. The README lists them all.
+  - **A border is a single token** holding its width, style and colour.
+  - **The size tokens work.** `--grid-row-height`, `--grid-header-height` and
+    `--grid-instance-gap` had no effect. They now set the layout wherever
+    `gridOptions` leaves the size unset, so rows and headings default to 24px
+    instead of 32px and the gap between instances to 8px instead of 16px.
+  - **The `theme` option is gone**, with `GridTheme` and its helpers, as are the
+    tree's `indentSize` and the cell flash's `duration`. Set the tokens in CSS.
+  - Properties the grid sets for itself start with `--_grid-`, so every `--grid-`
+    property is a token you can set.
+
+  Each exported token is typed as the single CSS value it is, so it can be used
+  outside a stylesheet.
+
 ## 0.2.1
 
 ### Patch Changes
