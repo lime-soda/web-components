@@ -1,5 +1,90 @@
 # @lime-soda/grid
 
+## 0.9.0
+
+### Minor Changes
+
+- 232a0c1: Remove what a trading grid does not need, ahead of v1.
+
+  - **Filtering is a function.** Set `filter` in the grid's options or call
+    `api.setFilter(fn)`. The filter model, its operators, the quick filter, both
+    sets of filter boxes, `filterable`, `filterType` and the `filterInputWidth` and
+    `filterFontSize` tokens are gone. The filter is no longer part of `getState()`.
+  - **`@lime-soda/grid/columns` is gone**, with resizing, moving and pinning. Set
+    order and width with `api.setColumnDefs()`.
+  - **`@lime-soda/grid/range` is gone**, and with it pasting, filling down and
+    copying a range. Editing a cell and copying rows are unchanged.
+  - **The strip under the headings is gone**, with `provideHeaderBandHeight`,
+    `renderHeaderBand` and the `header-band-cell` part. A module can still add
+    controls to a heading with `headerSlot`.
+  - **`enableScrollJacking` is gone.**
+
+  A module, built in or your own, can now be configured by a key in the grid's
+  options, through `optionKey` and `configure`.
+
+- 0e09175: Name the grid's tokens after the part they style, as the button's are, and make
+  CSS the one way to set them.
+
+  - **Tokens are grouped by part.** `--grid-border-subtle` is now
+    `--grid-cell-border` and `--grid-header-border`, `--grid-selection-background`
+    is `--grid-row-background-selected`, and so on. The README lists them all.
+  - **A border is a single token** holding its width, style and colour.
+  - **The size tokens work.** `--grid-row-height`, `--grid-header-height` and
+    `--grid-instance-gap` had no effect. They now set the layout wherever
+    `gridOptions` leaves the size unset, so rows and headings default to 24px
+    instead of 32px and the gap between instances to 8px instead of 16px.
+  - **The `theme` option is gone**, with `GridTheme` and its helpers, as are the
+    tree's `indentSize` and the cell flash's `duration`. Set the tokens in CSS.
+  - Properties the grid sets for itself start with `--_grid-`, so every `--grid-`
+    property is a token you can set.
+
+  Each exported token is typed as the single CSS value it is, so it can be used
+  outside a stylesheet.
+
+- 6fe49f2: Fix cell editors, which ignored the keyboard: every key typed into one was
+  cancelled before it arrived. The character that opens an editor is also kept
+  now, and a value that ticks during an edit no longer replaces what is being
+  typed.
+
+  Number and date columns are edited with native number and date inputs. Text that
+  is not a number or a date is never saved, where a number used to keep whatever
+  had parsed so far, and either can be emptied. A date column keeps the kind of
+  value it holds, where editing used to turn it into text. `cellEditor` still
+  overrides the editor for a column.
+
+  A day written as `2026-03-05` is read as that day everywhere. It used to show as
+  the day before west of Greenwich.
+
+  Custom editors have a `rejectValue` callback, for when what they hold is not a
+  value.
+
+### Patch Changes
+
+- aa54e38: Document the edit, cell range and column events in the custom elements manifest,
+  and remove an event called `type` that never existed. The README now covers
+  editing, cell ranges, pasting, filling down and the floating filter row.
+
+  The error for a layout that was not imported now recommends
+  `@lime-soda/grid/layouts` rather than the root entry, which registers nothing.
+
+- 512d287: Draw the first row of each instance in the flow layout. It had no height unless a
+  module put controls under the headings.
+- 93bdbb4: Give the grid's cells and headings one `padding` token each, as the button and
+  input have, in place of a horizontal one: `--grid-cell-padding` and
+  `--grid-header-padding`.
+
+  Add tokens for the values that were still fixed: the easing of the grid's flash,
+  the line style of the focus ring on every component, and the line style of the
+  input's border. The defaults look the same as before.
+
+- Updated dependencies [82a19fc]
+- Updated dependencies [6fe49f2]
+- Updated dependencies [93bdbb4]
+- Updated dependencies [232a0c1]
+- Updated dependencies [0e09175]
+  - @lime-soda/input@0.2.0
+  - @lime-soda/tokens@0.3.0
+
 ## 0.8.1
 
 ### Patch Changes

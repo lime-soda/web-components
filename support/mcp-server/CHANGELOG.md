@@ -1,5 +1,18 @@
 # @lime-soda/mcp-server
 
+## 0.1.4
+
+### Patch Changes
+
+- 91e4683: Fix the component tools, which fail in 0.1.2: the package was published without
+  the manifest they read. The server also no longer prints startup
+  text to stdout, which MCP reserves for messages, and reports each component's
+  path relative to the repository.
+- Updated dependencies [93bdbb4]
+- Updated dependencies [232a0c1]
+- Updated dependencies [0e09175]
+  - @lime-soda/tokens@0.3.0
+
 ## 0.1.3
 
 ### Patch Changes
