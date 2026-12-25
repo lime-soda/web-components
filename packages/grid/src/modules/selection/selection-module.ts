@@ -414,7 +414,7 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
 
     .ls-grid-checkbox:focus-visible {
       outline: ${tokens.focusWidth} solid ${tokens.focus};
-      outline-offset: 1px;
+      outline-offset: ${tokens.focusOffset};
     }
   `;
 

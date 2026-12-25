@@ -34,8 +34,8 @@ export class GridCell extends SignalWatcher(LitElement) {
       box-sizing: border-box;
       overflow: hidden;
       padding: 0 ${tokens.cellPaddingX};
-      border-right: 1px solid ${tokens.borderSubtle};
-      border-bottom: 1px solid ${tokens.borderSubtle};
+      border-right: ${tokens.separatorWidth} solid ${tokens.borderSubtle};
+      border-bottom: ${tokens.separatorWidth} solid ${tokens.borderSubtle};
       color: ${tokens.text};
       font-variant-numeric: ${tokens.numericVariant};
     }

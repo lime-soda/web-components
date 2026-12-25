@@ -66,6 +66,8 @@ export interface GridTheme {
   focus?: string;
   /** Focus ring width. */
   focusWidth?: string;
+  /** Space between a control and its focus ring. */
+  focusOffset?: string;
   /**
    * Colour of a ticked selection checkbox. Separate from `focus`, which the
    * checkbox used to borrow — a focus ring says "the keyboard is here" and an
@@ -93,12 +95,18 @@ export interface GridTheme {
   // part of the grid's appearance the design system could not reach.
   /** Border around an instance. Also read when sizing the slot an instance fills. */
   instanceBorderWidth?: string;
+  /** Lines between cells, rows and headings. */
+  separatorWidth?: string;
+  /** Line between the headings and the rows. */
+  headerSeparatorWidth?: string;
   /** Opacity of a disabled control, such as a checkbox on an unselectable row. */
   disabledOpacity?: string;
   /** Hit area of the tree expander. */
   treeExpanderSize?: string;
   /** Size of the expander's triangle. */
   treeExpanderFontSize?: string;
+  /** How long the expander takes to turn, as a CSS time. */
+  treeExpanderDuration?: string;
   /** Size of the sort direction arrow in a header. */
   sortIndicatorFontSize?: string;
   /** Size of the sort position badge, shown when more than one column is sorted. */
@@ -138,6 +146,7 @@ export const THEME_TOKENS = [
   'borderSubtle',
   'focus',
   'focusWidth',
+  'focusOffset',
   'accent',
   'selectionBackground',
   'hoverBackground',
@@ -146,9 +155,12 @@ export const THEME_TOKENS = [
   'flashNeutral',
   'flashDuration',
   'instanceBorderWidth',
+  'separatorWidth',
+  'headerSeparatorWidth',
   'disabledOpacity',
   'treeExpanderSize',
   'treeExpanderFontSize',
+  'treeExpanderDuration',
   'sortIndicatorFontSize',
   'sortOrderFontSize',
   'numericVariant',

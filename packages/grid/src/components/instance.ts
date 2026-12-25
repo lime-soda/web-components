@@ -80,13 +80,13 @@ export class GridInstance extends SignalWatcher(LitElement) {
 
     .grid {
       display: grid;
-      grid-template-columns: var(--grid-column-template);
+      grid-template-columns: var(--_grid-column-template);
       /*
        * The headings, then the module band. The band track is zero when nobody
        * asked for one, which costs nothing and saves the template having to be
        * written two ways.
        */
-      grid-template-rows: ${tokens.headerHeight} var(--grid-header-band-height, 0px);
+      grid-template-rows: ${tokens.headerHeight} var(--_grid-header-band-height, 0px);
       grid-auto-rows: ${tokens.rowHeight};
       width: 100%;
     }
@@ -115,9 +115,9 @@ export class GridInstance extends SignalWatcher(LitElement) {
       display: grid;
       grid-column: 1 / -1;
       grid-template-columns: subgrid;
-      height: var(--grid-header-band-height, 0);
+      height: var(--_grid-header-band-height, 0);
       background: ${tokens.headerBackground};
-      border-bottom: 1px solid ${tokens.border};
+      border-bottom: ${tokens.separatorWidth} solid ${tokens.border};
     }
 
     .header-band-cell {
@@ -126,7 +126,7 @@ export class GridInstance extends SignalWatcher(LitElement) {
       min-width: 0;
       padding: 0 ${tokens.cellPaddingX};
       box-sizing: border-box;
-      border-right: 1px solid ${tokens.borderSubtle};
+      border-right: ${tokens.separatorWidth} solid ${tokens.borderSubtle};
     }
 
     .header-band-cell:last-of-type {
@@ -280,7 +280,7 @@ export class GridInstance extends SignalWatcher(LitElement) {
       <div
         class="grid"
         part="instance-grid"
-        style=${styleMap({ '--grid-column-template': template })}
+        style=${styleMap({ '--_grid-column-template': template })}
       >
         ${
           /*

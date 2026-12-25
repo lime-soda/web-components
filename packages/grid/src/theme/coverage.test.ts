@@ -30,29 +30,6 @@ function sourceFiles(dir: string, out: string[] = []): string[] {
 const files = sourceFiles(SRC);
 const declaredProperties = new Set(THEME_TOKENS.map(customPropertyFor));
 
-/**
- * Properties that are internal plumbing rather than theme tokens: a component
- * writes them and a component reads them, and a consumer has no business setting
- * them. Each is either measured geometry or a per-cell value.
- */
-const INTERNAL = new Set([
-  '--grid-instance-width',
-  '--grid-instance-height',
-  '--grid-spacer-height',
-  '--grid-column-template',
-  '--grid-tree-depth',
-  // Height of the pinned group band, so it can be lifted out of the flow.
-  '--grid-sticky-height',
-  // Body scroll offset and scrollbar width, so the static header can follow the
-  // body sideways and reserve the gutter it occupies.
-  '--grid-scroll-left',
-  '--grid-scrollbar-width',
-  // Height of the band a module adds beneath the headings. The module declares
-  // it — a consumer wanting it taller sets the module's own option, since the
-  // layout engine has to be told the same number.
-  '--grid-header-band-height',
-]);
-
 const nameToProperty = new Map<string, string>(
   THEME_TOKENS.map((token) => [token, customPropertyFor(token)]),
 );
@@ -60,9 +37,8 @@ const nameToProperty = new Map<string, string>(
 const usages = new Map<string, string[]>();
 for (const file of files) {
   const source = readFileSync(file, 'utf8');
-  // Three ways a property is reached: through the generated module, as a raw
-  // `var()` for the internal geometry that has no token, and as a quoted name
-  // where a component writes one at runtime, as it does the measured widths.
+  // Through the generated module, as a raw `var()`, or as a quoted name where a
+  // component writes one at runtime, as it does the row height.
   const patterns = /\btokens\.([A-Za-z]+)|var\((--grid-[a-z0-9-]+)|'(--grid-[a-z0-9-]+)'/g;
   for (const match of source.matchAll(patterns)) {
     const [, tokenName, cssVar, quoted] = match;
@@ -73,10 +49,10 @@ for (const file of files) {
 }
 
 describe('theme coverage', () => {
-  it('reads only properties that are declared tokens or explicitly internal', () => {
-    const undeclared = [...usages.keys()].filter(
-      (property) => !declaredProperties.has(property) && !INTERNAL.has(property),
-    );
+  it('uses the --grid- prefix for declared tokens alone', () => {
+    // What the grid measures and passes to its own stylesheets is `--_grid-`,
+    // so that a name says whether a consumer may set it.
+    const undeclared = [...usages.keys()].filter((property) => !declaredProperties.has(property));
 
     expect(undeclared, `undeclared custom properties: ${undeclared.join(', ')}`).toEqual([]);
   });
@@ -93,6 +69,16 @@ describe('theme coverage', () => {
         .map((match) => match[1] ?? match[2]!)
         .filter((property) => declaredProperties.has(property))
         .map((property) => `${file}: ${property}`),
+    );
+
+    expect(offenders).toEqual([]);
+  });
+
+  it('has no literal border, outline offset or duration', () => {
+    const literal =
+      /(?:border[a-z-]*|outline(?:-offset)?|transition|animation):[^;$]*?\b[1-9][\d.]*(?:px|r?em|m?s)\b/g;
+    const offenders = files.flatMap((file) =>
+      [...readFileSync(file, 'utf8').matchAll(literal)].map((match) => `${file}: ${match[0]}`),
     );
 
     expect(offenders).toEqual([]);

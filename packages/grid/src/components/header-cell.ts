@@ -31,8 +31,8 @@ export class GridHeaderCell extends SignalWatcher(LitElement) {
       padding: 0 ${tokens.cellPaddingX};
       height: 100%;
       background: ${tokens.headerBackground};
-      border-bottom: 2px solid ${tokens.border};
-      border-right: 1px solid ${tokens.borderSubtle};
+      border-bottom: ${tokens.headerSeparatorWidth} solid ${tokens.border};
+      border-right: ${tokens.separatorWidth} solid ${tokens.borderSubtle};
       color: ${tokens.headerText};
       font-weight: ${tokens.headerFontWeight};
       font-size: ${tokens.headerFontSize};

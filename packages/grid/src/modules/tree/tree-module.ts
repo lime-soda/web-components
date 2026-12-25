@@ -164,7 +164,7 @@ export class TreeModule<TData = unknown> implements GridModule<TData, string[]> 
       display: inline-block;
       flex: 0 0 auto;
       /* Set per cell by the decoration; falls back to no indent. */
-      width: calc(var(--grid-tree-depth, 0) * ${tokens.treeIndent});
+      width: calc(var(--_grid-tree-depth, 0) * ${tokens.treeIndent});
     }
 
     .ls-grid-tree-spacer {
@@ -186,7 +186,7 @@ export class TreeModule<TData = unknown> implements GridModule<TData, string[]> 
       font-size: ${tokens.treeExpanderFontSize};
       line-height: 1;
       color: ${tokens.textMuted};
-      transition: transform 150ms ease-out;
+      transition: transform ${tokens.treeExpanderDuration} ease-out;
       transform: rotate(0deg);
     }
 
@@ -244,7 +244,7 @@ export class TreeModule<TData = unknown> implements GridModule<TData, string[]> 
       // Depth drives the indent width through CSS rather than a computed pixel
       // value, so a consumer can change --grid-tree-indent and every level follows.
       customProperties: {
-        '--grid-tree-depth': String(depth),
+        '--_grid-tree-depth': String(depth),
         ...(this.options.indentSize === undefined
           ? {}
           : { '--grid-tree-indent': `${this.options.indentSize}px` }),

@@ -102,12 +102,12 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
         flex: 0 0 auto;
         overflow: hidden;
         /* Matches the width the body's scrollbar takes, so columns stay in line. */
-        padding-right: var(--grid-scrollbar-width, 0px);
+        padding-right: var(--_grid-scrollbar-width, 0px);
         box-sizing: border-box;
       }
 
       .stack-chrome-header {
-        transform: translateX(calc(-1 * var(--grid-scroll-left, 0px)));
+        transform: translateX(calc(-1 * var(--_grid-scroll-left, 0px)));
       }
 
       .scroller[data-layout='flow'] {
@@ -120,8 +120,8 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
       .instance-slot {
         flex: 0 0 auto;
         box-sizing: border-box;
-        width: var(--grid-instance-width, auto);
-        height: var(--grid-instance-height, auto);
+        width: var(--_grid-instance-width, auto);
+        height: var(--_grid-instance-height, auto);
       }
 
       /* Offscreen instances keep their exact footprint so the scrollbar never jumps. */
@@ -130,13 +130,13 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
         width: 100%;
         height: 100%;
         background: ${tokens.placeholderBackground};
-        border: 1px solid ${tokens.border};
+        border: ${tokens.instanceBorderWidth} solid ${tokens.border};
         border-radius: ${tokens.radius};
       }
 
       .stack-spacer {
         width: 100%;
-        height: var(--grid-spacer-height, 0);
+        height: var(--_grid-spacer-height, 0);
       }
 
       /*
@@ -154,7 +154,7 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
         position: sticky;
         top: 0;
         z-index: 1;
-        margin-bottom: calc(-1 * var(--grid-sticky-height, 0px));
+        margin-bottom: calc(-1 * var(--_grid-sticky-height, 0px));
 
         /*
          * The band's own bottom edge would be a second line.
@@ -390,10 +390,10 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
        * height as well, or the header is charged for it twice.
        */
       '--grid-header-height': `${viewport.headerHeight - bandHeight}px`,
-      '--grid-header-band-height': `${bandHeight}px`,
+      '--_grid-header-band-height': `${bandHeight}px`,
       '--grid-instance-gap': `${viewport.instanceGap}px`,
-      '--grid-scroll-left': `${this.bodyScrollLeft}px`,
-      '--grid-scrollbar-width': `${this.scrollbarWidth}px`,
+      '--_grid-scroll-left': `${this.bodyScrollLeft}px`,
+      '--_grid-scrollbar-width': `${this.scrollbarWidth}px`,
     };
   }
 
@@ -412,8 +412,8 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
             // *content*. The border is chrome around that, so it is added here
             // — with it inside, the last column overflowed the padding box and
             // was clipped, taking the focus ring's right edge with it.
-            '--grid-instance-width': `calc(${instance.width}px + 2 * ${tokens.instanceBorderWidth.cssText})`,
-            '--grid-instance-height': `${height}px`,
+            '--_grid-instance-width': `calc(${instance.width}px + 2 * ${tokens.instanceBorderWidth.cssText})`,
+            '--_grid-instance-height': `${height}px`,
           })}
           ${ref((element) => this.observeSlot(element))}
         >
@@ -465,14 +465,14 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
               exportparts=${forwardedParts(INSTANCE_PARTS, this.moduleParts())}
               .instance=${stickyInstance}
               style=${styleMap({
-                '--grid-sticky-height': `${stickyRows.length * rowHeight}px`,
+                '--_grid-sticky-height': `${stickyRows.length * rowHeight}px`,
               })}
             ></ls-grid-instance>`
       }
       <div
         class="stack-spacer"
         role="presentation"
-        style=${styleMap({ '--grid-spacer-height': `${instance.offset}px` })}
+        style=${styleMap({ '--_grid-spacer-height': `${instance.offset}px` })}
       ></div>
       <ls-grid-instance
         part="instance"
@@ -483,7 +483,7 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
       <div
         class="stack-spacer"
         role="presentation"
-        style=${styleMap({ '--grid-spacer-height': `${below}px` })}
+        style=${styleMap({ '--_grid-spacer-height': `${below}px` })}
       ></div>
     `;
   }

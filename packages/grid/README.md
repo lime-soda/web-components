@@ -817,17 +817,17 @@ zero is for instrument codes, where `0` and `O` sit next to each other.
 Every token maps to one property by the same rule — `selectionBackground` is
 `--grid-selection-background`:
 
-| Group      | Tokens                                                                                                                        |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Typography | `font` `fontSize` `headerFontSize` `headerFontWeight`                                                                         |
-| Metrics    | `rowHeight` `headerHeight` `cellPaddingX` `gapSmall` `gapMedium` `gapLarge` `instanceGap` `radius` `treeIndent`               |
-| Surfaces   | `surface` `background` `headerBackground` `placeholderBackground`                                                             |
-| Text       | `text` `textMuted` `headerText`                                                                                               |
-| Lines      | `border` `borderSubtle`                                                                                                       |
-| State      | `focus` `focusWidth` `accent` `selectionBackground` `hoverBackground`                                                         |
-| Flash      | `flashUp` `flashDown` `flashNeutral` `flashDuration`                                                                          |
-| Figures    | `numericVariant`                                                                                                              |
-| Controls   | `instanceBorderWidth` `disabledOpacity` `treeExpanderSize` `treeExpanderFontSize` `sortIndicatorFontSize` `sortOrderFontSize` |
+| Group      | Tokens                                                                                                                                                                                       |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Typography | `font` `fontSize` `headerFontSize` `headerFontWeight`                                                                                                                                        |
+| Metrics    | `rowHeight` `headerHeight` `cellPaddingX` `gapSmall` `gapMedium` `gapLarge` `instanceGap` `radius` `treeIndent`                                                                              |
+| Surfaces   | `surface` `background` `headerBackground` `placeholderBackground`                                                                                                                            |
+| Text       | `text` `textMuted` `headerText`                                                                                                                                                              |
+| Lines      | `border` `borderSubtle`                                                                                                                                                                      |
+| State      | `focus` `focusWidth` `focusOffset` `accent` `selectionBackground` `hoverBackground`                                                                                                          |
+| Flash      | `flashUp` `flashDown` `flashNeutral` `flashDuration`                                                                                                                                         |
+| Figures    | `numericVariant`                                                                                                                                                                             |
+| Controls   | `instanceBorderWidth` `separatorWidth` `headerSeparatorWidth` `disabledOpacity` `treeExpanderSize` `treeExpanderFontSize` `treeExpanderDuration` `sortIndicatorFontSize` `sortOrderFontSize` |
 
 `rowHeight` is the one token the grid overrides: the layout engine has already
 used it to decide how many rows fit an instance, so CSS must lay them out at
