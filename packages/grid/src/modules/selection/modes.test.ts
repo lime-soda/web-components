@@ -3,7 +3,6 @@ import { resolveColumns } from '../../columns/resolve-columns.js';
 import { GridPipeline } from '../../pipeline/grid-pipeline.js';
 import { ModuleRegistry } from '../module-registry.js';
 import { SelectionModule, type SelectionModuleOptions } from './selection-module.js';
-import { RowRangeModule } from './row-range/row-range-module.js';
 import { withOptions } from '../../testing/with-options.js';
 
 /**
@@ -33,7 +32,6 @@ const setup = (options: SelectionModuleOptions = {}) => {
   registry.register(selection);
   // Shift-extended spans are a separate module; the modifier tests below
   // exercise the whole gesture, so it has to be installed.
-  registry.register(new RowRangeModule<Row>());
   registry.start();
   pipeline.projector.rows.get();
   return { selection, pipeline };
@@ -315,13 +313,5 @@ describe('a pointer can always reach selection', () => {
     clickRow(selection, 'a');
 
     expect(selection.getSelectedRows()).toEqual(['a']);
-  });
-
-  it('keeps clickSelects meaning the plain click alone', () => {
-    // A range module reads this to decide whether it should agree with row
-    // clicks, so it must not start reporting true merely because Ctrl works.
-    expect(setup({ checkboxColumn: false }).selection.clickSelects).toBe(false);
-    expect(setup({}).selection.clickSelects).toBe(false);
-    expect(setup({ clickToSelect: true }).selection.clickSelects).toBe(true);
   });
 });

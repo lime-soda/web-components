@@ -9,9 +9,8 @@ import { SortModule } from '@lime-soda/grid/sort';
 import { FilterModule } from '@lime-soda/grid/filter';
 import { SelectionModule } from '@lime-soda/grid/selection';
 import { TreeSelectionModule } from '@lime-soda/grid/selection/tree';
-import { RowRangeModule } from '@lime-soda/grid/selection/row-range';
 import { CellFlashModule } from '@lime-soda/grid/cell-flash';
-import { KeyboardModule, type SkipRowParams } from '@lime-soda/grid/keyboard';
+import type { SkipRowParams } from '@lime-soda/grid';
 import { EditModule } from '@lime-soda/grid/edit';
 import { ClipboardModule } from '@lime-soda/grid/clipboard';
 import '@lime-soda/button';
@@ -279,15 +278,12 @@ export const Demo: StoryObj<Args> = {
         new FilterModule<Bond>(),
         new ClipboardModule<Bond>(),
         new CellFlashModule<Bond>(),
-        new KeyboardModule<Bond>(),
         new EditModule<Bond>(),
         // Row selection is flat on its own. The tree selection module is what makes
         // ticking a category select the instruments beneath it, respecting the
-        // current filter and showing indeterminate while only some are; the
-        // row-range module is what makes shift-click select a span.
+        // current filter and showing indeterminate while only some are.
         new SelectionModule<Bond>(),
         new TreeSelectionModule<Bond>(),
-        new RowRangeModule<Bond>(),
       ],
       tree: { getParentId, defaultExpanded: args.expandByDefault ? isTopLevel : false },
       treeSelection: { getParentId, scope: args.treeSelectionScope },

@@ -28,6 +28,7 @@ export {
 // Controller and options.
 export { GridController } from './controller/grid-controller.js';
 export type { GridOptions, LayoutMode } from './controller/grid-controller.js';
+export type { KeyboardOptions, SkipRowParams } from './controller/keyboard-navigation.js';
 
 // Columns.
 export { resolveColumns, getCellValue, formatCellValue } from './columns/resolve-columns.js';

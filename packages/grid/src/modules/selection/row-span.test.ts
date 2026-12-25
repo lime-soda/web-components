@@ -1,13 +1,12 @@
 import { describe, expect, it, vi } from 'vite-plus/test';
-import { resolveColumns } from '../../../columns/resolve-columns.js';
-import { GridPipeline } from '../../../pipeline/grid-pipeline.js';
-import { ModuleRegistry } from '../../module-registry.js';
-import { SelectionModule, type SelectionModuleOptions } from '../selection-module.js';
-import { RowRangeModule } from './row-range-module.js';
-import { withOptions } from '../../../testing/with-options.js';
+import { resolveColumns } from '../../columns/resolve-columns.js';
+import { GridPipeline } from '../../pipeline/grid-pipeline.js';
+import { ModuleRegistry } from '../module-registry.js';
+import { SelectionModule, type SelectionModuleOptions } from './selection-module.js';
+import { withOptions } from '../../testing/with-options.js';
 
 /**
- * Shift-click spans, which core selection deliberately cannot do on its own.
+ * Shift-click selects every row between the last one acted on and this one.
  */
 
 interface Row {
@@ -18,26 +17,24 @@ interface Row {
 const rows = (count: number): Row[] =>
   Array.from({ length: count }, (_, index) => ({ id: `r${index}`, name: `R${index}` }));
 
-const setup = (count = 5, options: SelectionModuleOptions = {}, withRange = true) => {
+const setup = (count = 5, options: SelectionModuleOptions = {}) => {
   const dispatch = vi.fn();
   const pipeline = new GridPipeline<Row>({ getRowId: (d) => d.id });
   pipeline.store.setRowData(rows(count));
   const selection = withOptions(new SelectionModule<Row>(), options);
-  const range = new RowRangeModule<Row>();
   const registry = new ModuleRegistry<Row>({
     pipeline,
     getColumns: () => resolveColumns<Row>([{ field: 'name' }]),
     dispatch,
   });
   registry.register(selection);
-  if (withRange) registry.register(range);
   registry.start();
   pipeline.projector.rows.get();
-  return { selection, range, pipeline, registry, dispatch };
+  return { selection, pipeline, registry, dispatch };
 };
 
 /** Shift-clicking the row's checkbox, the other way into a range. */
-const shiftClickCheckbox = (selection: SelectionModule<Row>, rowId: string) => {
+const shiftClick = (selection: SelectionModule<Row>, rowId: string) => {
   selection.handleCheckbox(rowId, true, true);
 };
 
@@ -47,38 +44,38 @@ const shiftClickRow = (selection: SelectionModule<Row>, rowId: string) => {
     ?.onActivate?.({ shiftKey: true, ctrlKey: false, metaKey: false } as unknown as Event);
 };
 
-describe('RowRangeModule', () => {
+describe('shift-click spans', () => {
   it('selects the span between the anchor and the target', () => {
-    const { selection, range } = setup();
+    const { selection } = setup();
     selection.setRowSelected('r1', true);
 
-    range.selectRange('r3');
+    shiftClick(selection, 'r3');
 
     expect(selection.getSelectedRows()).toEqual(['r1', 'r2', 'r3']);
   });
 
   it('works backwards', () => {
-    const { selection, range } = setup();
+    const { selection } = setup();
     selection.setRowSelected('r3', true);
 
-    range.selectRange('r1');
+    shiftClick(selection, 'r1');
 
     expect([...selection.getSelectedRows()].sort()).toEqual(['r1', 'r2', 'r3']);
   });
 
   it('falls back to a single selection with no anchor', () => {
-    const { selection, range } = setup(3);
+    const { selection } = setup(3);
 
-    range.selectRange('r1');
+    shiftClick(selection, 'r1');
 
     expect(selection.getSelectedRows()).toEqual(['r1']);
   });
 
   it('falls back when an end is missing from the projection', () => {
-    const { selection, range } = setup(3);
+    const { selection } = setup(3);
     selection.setRowSelected('r0', true);
 
-    range.selectRange('nowhere');
+    shiftClick(selection, 'nowhere');
 
     expect(selection.getSelectedRows()).toEqual(['r0', 'nowhere']);
   });
@@ -95,16 +92,16 @@ describe('RowRangeModule', () => {
   });
 
   it('keeps the anchor so a second shift-click re-extends from it', () => {
-    const { selection, range } = setup();
+    const { selection } = setup();
     selection.setRowSelected('r0', true);
 
-    range.selectRange('r4');
+    shiftClick(selection, 'r4');
     expect(selection.getSelectedCount()).toBe(5);
 
     // Re-extending has to measure from r0, not from r4.
     selection.clearSelection();
     selection.setRowSelected('r0', true);
-    range.selectRange('r2');
+    shiftClick(selection, 'r2');
 
     expect(selection.getSelectedRows()).toEqual(['r0', 'r1', 'r2']);
   });
@@ -119,11 +116,8 @@ describe('RowRangeModule', () => {
       expect(selection.getSelectedRows()).toEqual(['r1', 'r2', 'r3']);
     });
 
-    it('is a plain click when the module is absent', () => {
-      // Core selection has no notion of a span, so shift means nothing to it
-      // and the click does what an unmodified one would.
-      const { selection } = setup(5, { clickToSelect: true }, false);
-      selection.setRowSelected('r1', true);
+    it('is a plain click when no row has been acted on yet', () => {
+      const { selection } = setup(5, { clickToSelect: true });
 
       shiftClickRow(selection, 'r3');
 
@@ -132,10 +126,10 @@ describe('RowRangeModule', () => {
   });
 
   it('selects a single row in single mode, since a span cannot be shown', () => {
-    const { selection, range } = setup(5, { mode: 'single' });
+    const { selection } = setup(5, { mode: 'single' });
     selection.setRowSelected('r1', true);
 
-    range.selectRange('r3');
+    shiftClick(selection, 'r3');
 
     expect(selection.getSelectedRows()).toEqual(['r3']);
   });
@@ -147,32 +141,32 @@ describe('RowRangeModule', () => {
      */
 
     it('shrinks when shift-clicking backwards inside the span', () => {
-      const { selection, range } = setup(8);
+      const { selection } = setup(8);
       selection.setRowSelected('r1', true);
 
-      range.selectRange('r6');
-      range.selectRange('r3');
+      shiftClick(selection, 'r6');
+      shiftClick(selection, 'r3');
 
       expect([...selection.getSelectedRows()].sort()).toEqual(['r1', 'r2', 'r3']);
     });
 
     it('grows again after shrinking', () => {
-      const { selection, range } = setup(8);
+      const { selection } = setup(8);
       selection.setRowSelected('r1', true);
 
-      range.selectRange('r6');
-      range.selectRange('r3');
-      range.selectRange('r5');
+      shiftClick(selection, 'r6');
+      shiftClick(selection, 'r3');
+      shiftClick(selection, 'r5');
 
       expect([...selection.getSelectedRows()].sort()).toEqual(['r1', 'r2', 'r3', 'r4', 'r5']);
     });
 
     it('flips to the other side of the anchor', () => {
-      const { selection, range } = setup(8);
+      const { selection } = setup(8);
       selection.setRowSelected('r4', true);
 
-      range.selectRange('r6');
-      range.selectRange('r2');
+      shiftClick(selection, 'r6');
+      shiftClick(selection, 'r2');
 
       expect([...selection.getSelectedRows()].sort()).toEqual(['r2', 'r3', 'r4']);
     });
@@ -180,24 +174,24 @@ describe('RowRangeModule', () => {
     it('leaves rows chosen separately alone', () => {
       // The flaw this fixes: a shift-click used to clear the whole selection,
       // so a row ticked earlier elsewhere disappeared.
-      const { selection, range } = setup(8);
+      const { selection } = setup(8);
       selection.setRowSelected('r7', true); // kept aside
       selection.setRowSelected('r1', true); // becomes the anchor
 
-      range.selectRange('r4');
-      range.selectRange('r2');
+      shiftClick(selection, 'r4');
+      shiftClick(selection, 'r2');
 
       expect([...selection.getSelectedRows()].sort()).toEqual(['r1', 'r2', 'r7']);
     });
 
     it('starts a fresh span once the anchor moves', () => {
-      const { selection, range } = setup(8);
+      const { selection } = setup(8);
       selection.setRowSelected('r1', true);
-      range.selectRange('r4');
+      shiftClick(selection, 'r4');
 
       // A new anchor: the old span is no longer the range's to withdraw.
       selection.setRowSelected('r6', true);
-      range.selectRange('r7');
+      shiftClick(selection, 'r7');
 
       expect([...selection.getSelectedRows()].sort()).toEqual(['r1', 'r2', 'r3', 'r4', 'r6', 'r7']);
     });
@@ -215,8 +209,8 @@ describe('RowRangeModule', () => {
     };
 
     it('both re-cut the span on a backwards shift-click', () => {
-      expect(spanVia(shiftClickCheckbox)).toEqual(['r1', 'r2', 'r3']);
-      expect(spanVia(shiftClickRow)).toEqual(spanVia(shiftClickCheckbox));
+      expect(spanVia(shiftClick)).toEqual(['r1', 'r2', 'r3']);
+      expect(spanVia(shiftClickRow)).toEqual(spanVia(shiftClick));
     });
 
     it('a shift-click on a ticked checkbox still means the range', () => {

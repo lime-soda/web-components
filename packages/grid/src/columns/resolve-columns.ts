@@ -64,12 +64,10 @@ export function asDate(value: unknown): Date | undefined {
 }
 
 /**
- * Merges each column definition over its column types and the grid defaults, then
- * fills in the values every renderer needs: a stable id, a header name and a
+ * Merges each column definition over the grid defaults, then fills in the values every renderer needs: a stable id, a header name and a
  * concrete width.
  *
- * Precedence, weakest first: `defaultColDef` → each entry of `type` in order →
- * the column's own definition.
+ * The column's own definition wins over `defaultColDef`.
  */
 export function resolveColumns<TData = unknown>(
   defs: ColumnDefs<TData>,
@@ -140,12 +138,7 @@ function mergeDefinition<TData>(
   def: ColumnDef<TData>,
   options: ColumnResolutionOptions<TData>,
 ): ColumnDef<TData> {
-  const typeNames = def.type === undefined ? [] : Array.isArray(def.type) ? def.type : [def.type];
-  const types = typeNames
-    .map((name) => options.columnTypes?.[name as string])
-    .filter((type): type is ColumnDef<TData> => type !== undefined);
-
-  return Object.assign({}, options.defaultColDef, ...types, def) as ColumnDef<TData>;
+  return Object.assign({}, options.defaultColDef, def) as ColumnDef<TData>;
 }
 
 function baseId<TData>(def: ColumnDef<TData>, index: number): string {

@@ -26,4 +26,3 @@ grid.api.setSort({ multiSort: false });
 Changing `getParentId` now rebuilds the tree. Changing the edit settings no longer
 closes an open editor whose cell can still be edited. A grid with no selection
 mode set now announces that several rows can be selected, as they can.
-`SkipRowParams` is exported.

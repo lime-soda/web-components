@@ -4,7 +4,6 @@ import { expect, userEvent } from 'storybook/test';
 import '@lime-soda/grid';
 import '@lime-soda/grid/layouts';
 import { SelectionModule } from '@lime-soda/grid/selection';
-import { KeyboardModule } from '@lime-soda/grid/keyboard';
 import {
   activeElement,
   cellsOf,
@@ -43,7 +42,7 @@ const meta: Meta = {
       data,
       options: {
         layout: 'stack',
-        modules: [new SelectionModule<Instrument>(), new KeyboardModule<Instrument>()],
+        modules: [new SelectionModule<Instrument>()],
       },
       width: 500,
       height: 236,

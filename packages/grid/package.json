@@ -75,14 +75,6 @@
         "types": "./dist/modules/selection/tree/index.d.ts",
         "default": "./dist/modules/selection/tree/index.js"
       },
-      "./selection/row-range": {
-        "types": "./dist/modules/selection/row-range/index.d.ts",
-        "default": "./dist/modules/selection/row-range/index.js"
-      },
-      "./keyboard": {
-        "types": "./dist/modules/keyboard/index.d.ts",
-        "default": "./dist/modules/keyboard/index.js"
-      },
       "./cell-flash": {
         "types": "./dist/modules/cell-flash/index.d.ts",
         "default": "./dist/modules/cell-flash/index.js"
@@ -149,16 +141,6 @@
       "types": "./dist/modules/selection/tree/index.d.ts",
       "development": "./src/modules/selection/tree/index.ts",
       "default": "./dist/modules/selection/tree/index.js"
-    },
-    "./selection/row-range": {
-      "types": "./dist/modules/selection/row-range/index.d.ts",
-      "development": "./src/modules/selection/row-range/index.ts",
-      "default": "./dist/modules/selection/row-range/index.js"
-    },
-    "./keyboard": {
-      "types": "./dist/modules/keyboard/index.d.ts",
-      "development": "./src/modules/keyboard/index.ts",
-      "default": "./dist/modules/keyboard/index.js"
     },
     "./cell-flash": {
       "types": "./dist/modules/cell-flash/index.d.ts",

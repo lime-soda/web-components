@@ -64,7 +64,7 @@ describe('resolveColumns', () => {
     });
   });
 
-  describe('defaultColDef and columnTypes', () => {
+  describe('defaultColDef', () => {
     it('applies defaultColDef beneath the column definition', () => {
       const columns = resolve([{ field: 'price' }], { defaultColDef: { width: 150 } });
 
@@ -75,27 +75,6 @@ describe('resolveColumns', () => {
       const columns = resolve([{ field: 'price', width: 60 }], { defaultColDef: { width: 150 } });
 
       expect(columns[0]!.width).toBe(60);
-    });
-
-    it('applies a named column type between defaults and the definition', () => {
-      const columns = resolve([{ field: 'price', type: 'numeric' }], {
-        defaultColDef: { width: 100 },
-        columnTypes: { numeric: { width: 80, cellClass: 'align-right' } },
-      });
-
-      expect(columns[0]).toMatchObject({ width: 80, cellClass: 'align-right' });
-    });
-
-    it('applies several column types left to right', () => {
-      const columns = resolve([{ field: 'price', type: ['numeric', 'money'] }], {
-        columnTypes: { numeric: { width: 80 }, money: { width: 120 } },
-      });
-
-      expect(columns[0]!.width).toBe(120);
-    });
-
-    it('ignores an unknown column type rather than throwing', () => {
-      expect(() => resolve([{ field: 'price', type: 'nope' }])).not.toThrow();
     });
   });
 });

@@ -3,7 +3,6 @@ import { expect, userEvent } from 'storybook/test';
 import '@lime-soda/grid';
 import '@lime-soda/grid/layouts';
 import { SelectionModule } from '@lime-soda/grid/selection';
-import { KeyboardModule } from '@lime-soda/grid/keyboard';
 import { cellsOf, dataRows, getAllByRole, gridReady, pressKey } from './shadow-queries.js';
 import { type Instrument, instruments, mountGrid, testStoryParameters } from './fixtures.js';
 
@@ -29,7 +28,7 @@ const withSelection = (mode: 'single' | 'multi' = 'multi', checkboxColumn = true
     data,
     options: {
       layout: 'stack',
-      modules: [new SelectionModule<Instrument>(), new KeyboardModule<Instrument>()],
+      modules: [new SelectionModule<Instrument>()],
       selection: { mode, checkboxColumn },
     },
     width: 500,

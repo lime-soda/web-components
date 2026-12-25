@@ -4,13 +4,11 @@ import { defineElement } from '../../define-elements.js';
 import { GridSelectionCheckbox } from './selection-checkbox.js';
 import {
   FlatMembership,
-  type RangeHandler,
   type SelectionMembership,
   type SelectionMembershipProvider,
-  type SelectionRangeProvider,
   providesMembership,
-  providesRange,
 } from './membership.js';
+import { RowSpan } from './row-span.js';
 import type { ColumnDef } from '../../columns/types.js';
 import type { DisplayRow } from '../../layout/types.js';
 import type {
@@ -69,11 +67,10 @@ export interface SelectionModuleOptions {
  *
  * Deliberately flat. Every row stands for itself, the set holds exactly what was
  * selected, and nothing here reads `meta.depth` or `repeatOnBreak`. A grid that
- * groups rows installs `GroupSelectionModule`, which supplies a
- * {@link SelectionMembership} making a group stand for the rows beneath it; a
- * grid that wants shift-click spans installs `RowRangeModule`, which supplies a
- * {@link RangeHandler}. Both are seams rather than flags, so the cost of each
- * falls only on the grids that ask for it.
+ * groups rows installs `TreeSelectionModule`, which supplies a
+ * {@link SelectionMembership} making a group stand for the rows beneath it. That
+ * is a seam rather than a flag, so its cost falls only on the grids that ask
+ * for it.
  *
  * Contributes its own checkbox column rather than making the application compose
  * one — the prototype required callers to build `createSelectionColumn(plugin)`
@@ -92,11 +89,7 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
   private readonly selected = new Set<string>();
 
   /**
-   * The last row acted on, from which a range extends.
-   *
-   * Held here rather than in the range module because it is simply the last row
-   * touched — every path that changes the selection knows it, and a range
-   * module installed later would have no way to have been watching.
+   * The last row acted on, from which a shift-click extends.
    */
   private anchor: string | null = null;
 
@@ -106,10 +99,10 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
     (rowId, meta) => this.canSelect(rowId, meta),
   );
 
+  private readonly span = new RowSpan(this);
+
   private membershipProvider: SelectionMembershipProvider | undefined;
-  private rangeProvider: SelectionRangeProvider | undefined;
   private resolvedMembership: SelectionMembership | undefined;
-  private resolvedRange: RangeHandler | undefined;
 
   configure(options: SelectionModuleOptions | undefined): void {
     this.options = options ?? {};
@@ -141,9 +134,7 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
    */
   destroy(): void {
     this.membershipProvider = undefined;
-    this.rangeProvider = undefined;
     this.resolvedMembership = undefined;
-    this.resolvedRange = undefined;
   }
 
   // -- Extension seams --------------------------------------------------------
@@ -165,12 +156,6 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
     return this.resolvedMembership;
   }
 
-  private get range(): RangeHandler | undefined {
-    if (!this.rangeProvider) return undefined;
-    this.resolvedRange ??= this.rangeProvider.provideSelectionRange();
-    return this.resolvedRange;
-  }
-
   /**
    * Finds the modules providing each seam, and refuses a second.
    *
@@ -182,28 +167,10 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
     const modules = context.getModules().filter((module) => module !== this);
 
     const membership = modules.filter(providesMembership);
-    const range = modules.filter(providesRange);
     assertAtMostOne('membership', membership);
-    assertAtMostOne('range handling', range);
 
     this.membershipProvider = membership[0];
-    this.rangeProvider = range[0];
     this.resolvedMembership = undefined;
-    this.resolvedRange = undefined;
-  }
-
-  /** The row a range extends from: the last one acted on. */
-  getAnchor(): string | null {
-    return this.anchor;
-  }
-
-  /** True when a plain row click selects, which a range module needs in order to agree. */
-  get clickSelects(): boolean {
-    return this.options.clickToSelect ?? false;
-  }
-
-  get selectionMode(): SelectionMode {
-    return this.mode;
   }
 
   private get mode(): SelectionMode {
@@ -302,8 +269,8 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
   /**
    * Selects or deselects several rows as one change.
    *
-   * One change event and one repaint rather than one per row, which is what
-   * makes a range module cheap: it names the span and core applies it.
+   * One change event and one repaint rather than one per row, so a
+   * shift-click over a thousand rows costs what one row does.
    */
   setRowsSelected(rowIds: readonly string[], selected: boolean): void {
     if (rowIds.length === 0) return;
@@ -497,10 +464,12 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
    * `selectionWithoutKeys` restores the accumulating plain click, because a
    * touch device has no modifier keys and would otherwise reach one row at a time.
    *
-   * Shift falls through to a plain click unless a range module is installed —
-   * the span is that module's to define.
+   * Shift selects everything from the last row acted on to this one. With no
+   * such row, or in single mode, it is a plain click.
    */
   private activate(rowId: string, event: MouseEvent): void {
+    if (this.extendSpan(rowId, event.shiftKey)) return;
+
     const modified = event.ctrlKey || event.metaKey;
     const additive = modified || (this.options.selectionWithoutKeys ?? false);
 
@@ -508,12 +477,7 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
     // application may want it for something else entirely. A modified click is
     // unambiguous, so it selects regardless, which is what keeps selection
     // reachable by pointer when there is no checkbox column.
-    if (!this.clickSelects && !modified && !this.extendsRange(event.shiftKey)) return;
-
-    if (this.extendsRange(event.shiftKey)) {
-      this.range!(rowId);
-      return;
-    }
+    if (!(this.options.clickToSelect ?? false) && !modified) return;
 
     if (additive) {
       this.toggleRowSelected(rowId);
@@ -571,23 +535,24 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
   }
 
   /**
-   * Whether this click extends a range rather than picking out a single row.
+   * Selects the span up to this row, when the click asks for one and can have it.
    *
    * The same answer for a checkbox and for a row, so shift-clicking either
-   * re-cuts the span the same way. The range module gives back what the new
-   * span no longer covers, so nothing here needs to clear the selection —
+   * re-cuts the span the same way. The span gives back what it no
+   * longer covers, so nothing here needs to clear the selection —
    * which is what used to make a shift-click discard rows chosen separately.
    */
-  private extendsRange(shiftKey: boolean): boolean {
-    return shiftKey && this.mode === 'multi' && this.range !== undefined && this.anchor !== null;
+  private extendSpan(rowId: string, shiftKey: boolean): boolean {
+    if (!shiftKey || this.mode !== 'multi' || this.anchor === null) return false;
+    this.span.extend(this.anchor, rowId);
+    return true;
   }
 
   /** Exposed for the checkbox renderer, which lives in the same module. */
   handleCheckbox(rowId: string, checked: boolean, shiftKey: boolean): void {
     // Deliberately regardless of `checked`: shift-clicking a ticked box is
     // still a range gesture, and re-cutting the span is the answer to it.
-    if (this.extendsRange(shiftKey)) this.range!(rowId);
-    else this.setRowSelected(rowId, checked);
+    if (!this.extendSpan(rowId, shiftKey)) this.setRowSelected(rowId, checked);
   }
 
   /**

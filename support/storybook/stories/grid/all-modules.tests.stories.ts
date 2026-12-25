@@ -8,7 +8,6 @@ import { FilterModule } from '@lime-soda/grid/filter';
 import { SelectionModule } from '@lime-soda/grid/selection';
 import { TreeSelectionModule } from '@lime-soda/grid/selection/tree';
 import { CellFlashModule } from '@lime-soda/grid/cell-flash';
-import { KeyboardModule } from '@lime-soda/grid/keyboard';
 import { EditModule } from '@lime-soda/grid/edit';
 import { ClipboardModule } from '@lime-soda/grid/clipboard';
 import type { Grid } from '@lime-soda/grid';
@@ -50,7 +49,6 @@ const everything = () => [
   new SelectionModule<Instrument>(),
   new TreeSelectionModule<Instrument>(),
   new CellFlashModule<Instrument>(),
-  new KeyboardModule<Instrument>(),
   // Editing and the clipboard were missing from "every module at once", which
   // is the one fixture whose job is to find collisions. Both bind keys.
   new EditModule<Instrument>(),

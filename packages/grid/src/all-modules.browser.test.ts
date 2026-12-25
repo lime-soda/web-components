@@ -10,9 +10,7 @@ import { SortModule } from './modules/sort/index.js';
 import { FilterModule } from './modules/filter/index.js';
 import { SelectionModule } from './modules/selection/index.js';
 import { TreeSelectionModule } from './modules/selection/tree/index.js';
-import { RowRangeModule } from './modules/selection/row-range/index.js';
 import { CellFlashModule } from './modules/cell-flash/index.js';
-import { KeyboardModule } from './modules/keyboard/index.js';
 
 /**
  * What every module installed at once does that no user can see.
@@ -78,9 +76,7 @@ const allModules = () => [
   new FilterModule<Bond>(),
   new SelectionModule<Bond>(),
   new TreeSelectionModule<Bond>(),
-  new RowRangeModule<Bond>(),
   new CellFlashModule<Bond>(),
-  new KeyboardModule<Bond>(),
 ];
 
 async function mount(overrides: Partial<GridOptions<Bond>> = {}): Promise<Grid<Bond>> {
@@ -122,7 +118,7 @@ describe('all v1 modules together', () => {
   it('registers every module', async () => {
     const grid = await mount();
 
-    for (const id of ['tree', 'sort', 'filter', 'selection', 'cell-flash', 'keyboard']) {
+    for (const id of ['tree', 'sort', 'filter', 'selection', 'cell-flash']) {
       expect(grid.api.getModule(id), id).toBeDefined();
     }
   });

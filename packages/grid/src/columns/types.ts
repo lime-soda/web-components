@@ -112,8 +112,6 @@ export interface ColumnDef<TData = unknown, TValue = unknown> {
    * grid of undeclared columns fills its container evenly.
    */
   flex?: number;
-  /** Names of entries in `columnTypes` to merge in beneath this definition. */
-  type?: string | readonly string[];
   /**
    * What the column holds. Defaults to `text`, which changes nothing.
    *
@@ -151,7 +149,7 @@ export interface ColumnDef<TData = unknown, TValue = unknown> {
   colSpan?: number | ((context: CellContext<TData, TValue>) => number);
 }
 
-/** A column after defaults, column types and derived values have been applied. */
+/** A column after defaults and derived values have been applied. */
 export interface ResolvedColumn<TData = unknown, TValue = unknown> extends Omit<
   ColumnDef<TData, TValue>,
   'colId' | 'type'
@@ -179,7 +177,6 @@ export interface ResolvedColumn<TData = unknown, TValue = unknown> extends Omit<
 
 export interface ColumnResolutionOptions<TData = unknown> {
   defaultColDef?: ColumnDef<TData>;
-  columnTypes?: Record<string, ColumnDef<TData>>;
 }
 
 /**

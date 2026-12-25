@@ -1,15 +1,19 @@
 import { describe, expect, it, vi } from 'vite-plus/test';
-import { resolveColumns } from '../../columns/resolve-columns.js';
-import { GridPipeline } from '../../pipeline/grid-pipeline.js';
-import { ModuleRegistry } from '../module-registry.js';
-import { TreeModule } from '../tree/tree-module.js';
-import { KeyboardModule, type SkipRowParams } from './keyboard-module.js';
-import { withOptions } from '../../testing/with-options.js';
+import { resolveColumns } from '../columns/resolve-columns.js';
+import { GridPipeline } from '../pipeline/grid-pipeline.js';
+import { ModuleRegistry } from '../modules/module-registry.js';
+import { TreeModule } from '../modules/tree/tree-module.js';
+import {
+  KeyboardNavigation,
+  type KeyboardOptions,
+  type SkipRowParams,
+} from './keyboard-navigation.js';
+import { withOptions } from '../testing/with-options.js';
 
 /**
  * Passing over rows the consumer does not want to land on.
  *
- * The predicate always comes from the consumer. This module has no notion of a
+ * The predicate always comes from the consumer. The grid has no notion of a
  * parent row, and a `skipParentRows` flag would give it one — it would have to
  * read `meta.depth` or `meta.hasChildren`, conventions owned by whichever
  * module built the hierarchy.
@@ -47,7 +51,6 @@ const setup = (
   });
   pipeline.store.setRowData(data);
 
-  const keyboard = withOptions(new KeyboardModule<Row>(), skipRow ? { skipRow } : {});
   const registry = new ModuleRegistry<Row>({
     pipeline,
     getColumns: () => resolveColumns<Row>([{ field: 'name' }, { colId: 'b' }]),
@@ -59,17 +62,18 @@ const setup = (
       defaultExpanded: true,
     }),
   );
-  registry.register(keyboard);
   registry.start();
+  const settings: KeyboardOptions<Row> = skipRow ? { skipRow } : {};
+  const keyboard = new KeyboardNavigation<Row>(registry.focus, pipeline, () => settings);
   pipeline.projector.rows.get();
-  return { registry, keyboard, focus: registry.focus, pipeline };
+  return { settings, keyboard, focus: registry.focus, pipeline };
 };
 
 const press = (
-  registry: ModuleRegistry<Row>,
+  keyboard: KeyboardNavigation<Row>,
   key: string,
   modifiers: Partial<KeyboardEvent> = {},
-) => registry.handleKeyDown({ key, ...modifiers } as KeyboardEvent);
+) => keyboard.handle({ key, ...modifiers } as KeyboardEvent);
 
 const rowAt = (focus: ReturnType<typeof setup>['focus']) => focus.focused.get()?.rowKey ?? null;
 
@@ -83,9 +87,9 @@ const isGroup = ({ meta }: SkipRowParams<Row>) => meta['hasChildren'] === true;
 
 describe('skipRow', () => {
   it('is off unless the consumer supplies a predicate', () => {
-    const { registry, focus } = setup();
+    const { keyboard, focus } = setup();
 
-    press(registry, 'ArrowDown');
+    press(keyboard, 'ArrowDown');
 
     // The first row is a group heading, and without a predicate it is a
     // perfectly ordinary place to be.
@@ -93,19 +97,19 @@ describe('skipRow', () => {
   });
 
   it('passes over a skipped row on the way down', () => {
-    const { registry, focus } = setup(isGroup);
+    const { keyboard, focus } = setup(isGroup);
 
-    press(registry, 'ArrowDown');
+    press(keyboard, 'ArrowDown');
 
     expect(rowAt(focus)).toBe('g0-i0');
   });
 
   it('passes over a skipped row on the way up', () => {
-    const { registry, focus } = setup(isGroup);
-    for (let i = 0; i < 5; i += 1) press(registry, 'ArrowDown');
+    const { keyboard, focus } = setup(isGroup);
+    for (let i = 0; i < 5; i += 1) press(keyboard, 'ArrowDown');
     expect(rowAt(focus)).toBe('g1-i0');
 
-    press(registry, 'ArrowUp');
+    press(keyboard, 'ArrowUp');
 
     // Straight past the 'g1' heading to the last instrument above it.
     expect(rowAt(focus)).toBe('g0-i3');
@@ -113,12 +117,12 @@ describe('skipRow', () => {
 
   it('is given the row id, its meta and its data', () => {
     const seen: SkipRowParams<Row>[] = [];
-    const { registry } = setup((params) => {
+    const { keyboard } = setup((params) => {
       seen.push(params);
       return false;
     });
 
-    press(registry, 'ArrowDown');
+    press(keyboard, 'ArrowDown');
 
     expect(seen[0]).toMatchObject({ rowId: 'g0' });
     expect(seen[0]?.meta).toHaveProperty('depth');
@@ -126,52 +130,52 @@ describe('skipRow', () => {
   });
 
   it('leaves movement along a row alone, since it cannot change row', () => {
-    const { registry, focus } = setup(isGroup);
-    press(registry, 'ArrowDown');
+    const { keyboard, focus } = setup(isGroup);
+    press(keyboard, 'ArrowDown');
     const before = rowAt(focus);
 
-    expect(press(registry, 'ArrowRight')).toBe(true);
+    expect(press(keyboard, 'ArrowRight')).toBe(true);
 
     expect(rowAt(focus)).toBe(before);
   });
 
   it('never offers a header, which is not a row', () => {
     const skip = vi.fn(() => false);
-    const { registry, focus } = setup(skip);
-    press(registry, 'ArrowDown');
+    const { keyboard, focus } = setup(skip);
+    press(keyboard, 'ArrowDown');
     skip.mockClear();
 
-    press(registry, 'ArrowUp'); // into the header
+    press(keyboard, 'ArrowUp'); // into the header
     expect(focus.focused.get()?.section).toBe('header');
 
     expect(skip).not.toHaveBeenCalled();
   });
 
   it('refuses the move and stays put when everything ahead is skipped', () => {
-    const { registry, focus } = setup(() => true);
-    press(registry, 'ArrowDown');
+    const { keyboard, focus } = setup(() => true);
+    press(keyboard, 'ArrowDown');
     const before = focus.focused.get();
 
-    expect(press(registry, 'ArrowDown')).toBe(false);
+    expect(press(keyboard, 'ArrowDown')).toBe(false);
 
     // Not left halfway through the rows it rejected.
     expect(focus.focused.get()).toEqual(before);
   });
 
   it('settles onto a real row when entering the grid', () => {
-    const { registry, focus } = setup(isGroup);
+    const { keyboard, focus } = setup(isGroup);
 
-    press(registry, 'ArrowDown');
+    press(keyboard, 'ArrowDown');
 
     expect(rowAt(focus)).not.toBe('g0');
   });
 
   it('settles after an instance jump', () => {
     // Five rows per instance, so instance 1 starts on the 'g1' heading.
-    const { registry, focus } = setup(isGroup, tree, 5);
-    press(registry, 'ArrowDown');
+    const { keyboard, focus } = setup(isGroup, tree, 5);
+    press(keyboard, 'ArrowDown');
 
-    press(registry, 'PageDown');
+    press(keyboard, 'PageDown');
 
     const landed = rowAt(focus);
     expect(landed).not.toBeNull();
@@ -180,12 +184,12 @@ describe('skipRow', () => {
   });
 
   it('can be changed at runtime', () => {
-    const { registry, keyboard, focus } = setup();
-    press(registry, 'ArrowDown');
+    const { settings, keyboard, focus } = setup();
+    press(keyboard, 'ArrowDown');
     expect(rowAt(focus)).toBe('g0');
 
-    keyboard.configure({ skipRow: isGroup });
-    press(registry, 'ArrowDown');
+    settings.skipRow = isGroup;
+    press(keyboard, 'ArrowDown');
 
     expect(rowAt(focus)).toBe('g0-i0');
   });

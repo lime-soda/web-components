@@ -4,6 +4,8 @@ import type { ColumnDefs, ColumnResolutionOptions, ResolvedColumn } from '../col
 import type { FocusController } from './focus-controller.js';
 import { createLayoutEngine } from '../layout/engine-registry.js';
 import type { LayoutResult, ViewportMetrics } from '../layout/types.js';
+import { type KeyboardOptions, KeyboardNavigation } from './keyboard-navigation.js';
+import { sameSettings } from './same-settings.js';
 import { ModuleRegistry } from '../modules/module-registry.js';
 import type { GridModule } from '../modules/types.js';
 import { GridPipeline } from '../pipeline/grid-pipeline.js';
@@ -25,6 +27,8 @@ export interface CoreGridOptions<TData = unknown> extends ColumnResolutionOption
   /** Space between instances, in px. Unset, `--grid-instance-gap`. */
   instanceGap?: number;
   maxInstances?: number;
+  /** How the keyboard moves between cells. */
+  keyboard?: KeyboardOptions<TData>;
   ariaLabel?: string;
 }
 
@@ -35,7 +39,6 @@ export interface GridOptions<TData = unknown> extends CoreGridOptions<TData> {}
 const CORE_OPTIONS: Readonly<Record<keyof CoreGridOptions, true>> = {
   columns: true,
   defaultColDef: true,
-  columnTypes: true,
   getRowId: true,
   modules: true,
   layout: true,
@@ -43,6 +46,7 @@ const CORE_OPTIONS: Readonly<Record<keyof CoreGridOptions, true>> = {
   headerHeight: true,
   instanceGap: true,
   maxInstances: true,
+  keyboard: true,
   ariaLabel: true,
 };
 
@@ -71,6 +75,8 @@ export class GridController<TData = unknown> {
 
   private readonly optionsSignal: WritableSignal<GridOptions<TData>>;
   private readonly containerSignal: WritableSignal<{ width: number; height: number }>;
+  readonly keyboard: KeyboardNavigation<TData>;
+  private keyboardOptions: KeyboardOptions<TData>;
   private tokenSizes = DEFAULT_SIZES;
   private readonly dispatcher: (type: string, detail: unknown) => void;
 
@@ -100,7 +106,6 @@ export class GridController<TData = unknown> {
       const defs = [...this.registry.provideColumns(), ...current.columns];
       const resolution: ColumnResolutionOptions<TData> = {};
       if (current.defaultColDef !== undefined) resolution.defaultColDef = current.defaultColDef;
-      if (current.columnTypes !== undefined) resolution.columnTypes = current.columnTypes;
       // Modules rewrite the resolved list — order, widths, pinning — after every
       // column exists, so one that moves columns can see the ones another added.
       return this.registry.transformColumns(resolveColumns<TData>(defs, resolution));
@@ -110,6 +115,13 @@ export class GridController<TData = unknown> {
     this.assertOptionsHaveOwners(options);
     this.registry.configure(asRecord(options));
     this.registry.start();
+
+    this.keyboardOptions = options.keyboard ?? {};
+    this.keyboard = new KeyboardNavigation(
+      this.registry.focus,
+      this.pipeline,
+      () => this.keyboardOptions,
+    );
 
     this.api = this.createApi();
     this.syncViewport();
@@ -126,6 +138,10 @@ export class GridController<TData = unknown> {
 
   setOptions(next: Partial<GridOptions<TData>>): void {
     this.assertOptionsHaveOwners(next);
+    // As for a module's: only a different value replaces what the api has set.
+    if ('keyboard' in next && !sameSettings(next.keyboard, this.options.keyboard)) {
+      this.keyboardOptions = next.keyboard ?? {};
+    }
     const merged = { ...this.optionsSignal.get(), ...next };
     this.optionsSignal.set(merged);
     this.registry.configure(asRecord(next));
@@ -214,6 +230,10 @@ export class GridController<TData = unknown> {
       },
       getRow: (id) => this.pipeline.store.getRow(id),
       getRowCount: () => this.pipeline.store.size,
+      getKeyboard: () => this.keyboardOptions,
+      setKeyboard: (options) => {
+        this.keyboardOptions = options;
+      },
       setColumnDefs: (columns) => this.setOptions({ columns }),
       getColumns: () => this.columns.get(),
       getLayout: () => this.pipeline.layout.get(),

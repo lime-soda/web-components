@@ -1,12 +1,11 @@
 import { describe, expect, it, vi } from 'vite-plus/test';
-import { resolveColumns } from '../../../columns/resolve-columns.js';
-import { GridPipeline } from '../../../pipeline/grid-pipeline.js';
-import { ModuleRegistry } from '../../module-registry.js';
-import { TreeModule } from '../../tree/tree-module.js';
-import { TreeSelectionModule } from '../tree/tree-selection-module.js';
-import { SelectionModule } from '../selection-module.js';
-import { RowRangeModule } from './row-range-module.js';
-import { withOptions } from '../../../testing/with-options.js';
+import { resolveColumns } from '../../columns/resolve-columns.js';
+import { GridPipeline } from '../../pipeline/grid-pipeline.js';
+import { ModuleRegistry } from '../module-registry.js';
+import { TreeModule } from '../tree/tree-module.js';
+import { TreeSelectionModule } from './tree/tree-selection-module.js';
+import { SelectionModule } from './selection-module.js';
+import { withOptions } from '../../testing/with-options.js';
 
 /**
  * What a span means when it meets a group.
@@ -31,12 +30,17 @@ const data: Bond[] = [
   ...Array.from({ length: 4 }, (_, i) => ({ id: `g1-i${i}`, parentId: 'g1', name: `B${i}` })),
 ];
 
+/** Shift-clicking a row's checkbox, which selects the span up to it. */
+const shiftClick = (
+  selection: { handleCheckbox: SelectionModule['handleCheckbox'] },
+  rowId: string,
+) => selection.handleCheckbox(rowId, true, true);
+
 const setup = (expanded = true) => {
   const pipeline = new GridPipeline<Bond>({ getRowId: (d) => d.id });
   pipeline.store.setRowData(data);
 
   const selection = new SelectionModule<Bond>();
-  const range = new RowRangeModule<Bond>();
   const tree = withOptions(new TreeModule<Bond>(), {
     getParentId: (bond) => bond.parentId,
     defaultExpanded: expanded,
@@ -51,17 +55,16 @@ const setup = (expanded = true) => {
   registry.register(
     withOptions(new TreeSelectionModule<Bond>(), { getParentId: (bond) => bond.parentId }),
   );
-  registry.register(range);
   registry.start();
   pipeline.projector.rows.get();
 
-  return { selection, range, tree, pipeline };
+  return { selection, tree, pipeline };
 };
 
 const spanFrom = (from: string, to: string, expanded = true) => {
-  const { selection, range } = setup(expanded);
+  const { selection } = setup(expanded);
   selection.setRowSelected(from, true);
-  range.selectRange(to);
+  shiftClick(selection, to);
   return [...selection.getSelectedRows()].sort();
 };
 
@@ -94,12 +97,12 @@ describe('a span meeting a group', () => {
   it('takes the contents of a collapsed group, once those are known', () => {
     // Collapsed after being seen open, so the membership was learned. A span
     // over the headings means everything beneath them.
-    const { selection, range, tree, pipeline } = setup();
+    const { selection, tree, pipeline } = setup();
     tree.collapseAll();
     pipeline.projector.rows.get();
 
     selection.setRowSelected('g0', true);
-    range.selectRange('g1');
+    shiftClick(selection, 'g1');
 
     expect([...selection.getSelectedRows()].sort()).toEqual([
       'g0-i0',
@@ -129,19 +132,19 @@ describe('a span meeting a group', () => {
   });
 
   it('leaves the group indeterminate after a partial span', () => {
-    const { selection, range } = setup();
+    const { selection } = setup();
     selection.setRowSelected('g1-i0', true);
-    range.selectRange('g1-i1');
+    shiftClick(selection, 'g1-i1');
 
     expect(selection.getRowState('g1')).toBe('indeterminate');
   });
 
   it('shrinks back out of a group without stranding its rows', () => {
-    const { selection, range } = setup();
+    const { selection } = setup();
     selection.setRowSelected('g0-i2', true);
 
-    range.selectRange('g1-i2');
-    range.selectRange('g0-i3');
+    shiftClick(selection, 'g1-i2');
+    shiftClick(selection, 'g0-i3');
 
     expect([...selection.getSelectedRows()].sort()).toEqual(['g0-i2', 'g0-i3']);
   });
@@ -150,19 +153,17 @@ describe('a span meeting a group', () => {
     const pipeline = new GridPipeline<Bond>({ getRowId: (d) => d.id });
     pipeline.store.setRowData(data);
     const selection = new SelectionModule<Bond>();
-    const range = new RowRangeModule<Bond>();
     const registry = new ModuleRegistry<Bond>({
       pipeline,
       getColumns: () => resolveColumns<Bond>([{ field: 'name' }]),
       dispatch: vi.fn(),
     });
     registry.register(selection);
-    registry.register(range);
     registry.start();
     pipeline.projector.rows.get();
 
     selection.setRowSelected('g0-i2', true);
-    range.selectRange('g1');
+    shiftClick(selection, 'g1');
 
     // Flat: the rows between, headings included, exactly as they are listed.
     expect([...selection.getSelectedRows()].sort()).toEqual(['g0-i2', 'g0-i3', 'g1']);

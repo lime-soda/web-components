@@ -5,7 +5,6 @@ import { CellFlashModule } from './cell-flash/index.js';
 import { ClipboardModule } from './clipboard/index.js';
 import { EditModule } from './edit/index.js';
 import { FilterModule } from './filter/index.js';
-import { KeyboardModule } from './keyboard/index.js';
 import { SelectionModule } from './selection/index.js';
 import { TreeSelectionModule } from './selection/tree/index.js';
 import { SortModule } from './sort/index.js';
@@ -34,7 +33,6 @@ const everyModule = () => [
   new SelectionModule<Row>(),
   new TreeSelectionModule<Row>(),
   new CellFlashModule<Row>(),
-  new KeyboardModule<Row>(),
   new ClipboardModule<Row>(),
   new EditModule<Row>(),
 ];
@@ -95,7 +93,8 @@ describe.each(features)('%s', (key, first, second) => {
     expect(read(controller)).toEqual(second);
   });
 
-  it('is refused when its module is not installed', () => {
+  // The keyboard is core, so there is no module to leave out.
+  it.skipIf(key === 'keyboard')('is refused when its module is not installed', () => {
     expect(() =>
       create({ modules: [], tree: undefined, treeSelection: undefined, [key]: first } as never),
     ).toThrow(`The grid option "${key}" is set, but nothing uses it.`);

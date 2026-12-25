@@ -19,9 +19,9 @@ export type FocusEdge = 'rowStart' | 'rowEnd' | 'instanceStart' | 'instanceEnd';
  * Where focus is, and how it moves.
  *
  * Core owns this rather than a module because it is layout mechanics: only core
- * knows how instances and rows are arranged. A keyboard module maps key presses
- * onto these calls and nothing more, which keeps key bindings replaceable without
- * anyone reimplementing traversal.
+ * knows how instances and rows are arranged. `KeyboardNavigation` maps key
+ * presses onto these calls and nothing more, so a module can add its own bindings
+ * without reimplementing traversal.
  *
  * Movement follows the flow layout's reading order. Running off the bottom of an
  * instance continues at the top of the next one, because that is where the data

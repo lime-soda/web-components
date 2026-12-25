@@ -67,10 +67,10 @@ them ships none of their code.
 
 Keyboard navigation is the exception, and deliberately so. The grid announces
 `role="grid"`, and that role tells assistive technology the arrows move around
-it — so arrows, Tab in reading order, and Escape are core. A default grid keeps
-the promise its own role makes. The keyboard module adds what the ARIA pattern
-lists as optional: Home and End, the page keys, jumping between instances, and
-skipping rows by a predicate.
+it — so the keyboard is core, and a default grid keeps the promise its own role
+makes: arrows, Home and End, the page keys, jumps between instances with Ctrl or
+Cmd, Tab in reading order, and Escape. The `keyboard` option turns the jumps off
+and says which rows to skip.
 
 ## Why ticks are cheap
 
@@ -336,18 +336,16 @@ computes that in its own data or a `valueGetter`.
 
 Every feature beyond the core is an additive module with its own entry point.
 
-| Import                                | Adds                                                        |
-| ------------------------------------- | ----------------------------------------------------------- |
-| `@lime-soda/grid/tree`                | Hierarchy, expand/collapse, and the repeated group headings |
-| `@lime-soda/grid/sort`                | Multi-column sort, comparators, header indicators           |
-| `@lime-soda/grid/filter`              | Show the rows that pass a test                              |
-| `@lime-soda/grid/selection`           | Row selection, checkbox column, click and modifier handling |
-| `@lime-soda/grid/selection/tree`      | Makes a parent stand for the rows beneath it, for tree data |
-| `@lime-soda/grid/selection/row-range` | Shift-click spans over contiguous rows                      |
-| `@lime-soda/grid/cell-flash`          | Directional flash on value change                           |
-| `@lime-soda/grid/keyboard`            | Home/End, page keys, instance jumps, skipping rows          |
-| `@lime-soda/grid/clipboard`           | Copy, and CSV or TSV export                                 |
-| `@lime-soda/grid/edit`                | Edit cells in place                                         |
+| Import                           | Adds                                                        |
+| -------------------------------- | ----------------------------------------------------------- |
+| `@lime-soda/grid/tree`           | Hierarchy, expand/collapse, and the repeated group headings |
+| `@lime-soda/grid/sort`           | Multi-column sort, comparators, header indicators           |
+| `@lime-soda/grid/filter`         | Show the rows that pass a test                              |
+| `@lime-soda/grid/selection`      | Row selection, checkbox column, click, Ctrl and Shift-click |
+| `@lime-soda/grid/selection/tree` | Makes a parent stand for the rows beneath it, for tree data |
+| `@lime-soda/grid/cell-flash`     | Directional flash on value change                           |
+| `@lime-soda/grid/clipboard`      | Copy, and CSV or TSV export                                 |
+| `@lime-soda/grid/edit`           | Edit cells in place                                         |
 
 ```ts
 import { TreeModule } from '@lime-soda/grid/tree';
@@ -362,7 +360,8 @@ grid.gridOptions = {
 ```
 
 Every module is set the same two ways: under its own key in the options, and with
-a method on the api that takes the same value.
+a method on the api that takes the same value. The core's own `keyboard` option
+works the same way, with `getKeyboard()` and `setKeyboard()`.
 
 | Module                | Option          | Api                                       |
 | --------------------- | --------------- | ----------------------------------------- |
@@ -372,7 +371,6 @@ a method on the api that takes the same value.
 | `SelectionModule`     | `selection`     | `getSelection()` `setSelection()`         |
 | `TreeSelectionModule` | `treeSelection` | `getTreeSelection()` `setTreeSelection()` |
 | `CellFlashModule`     | `cellFlash`     | `getCellFlash()` `setCellFlash()`         |
-| `KeyboardModule`      | `keyboard`      | `getKeyboard()` `setKeyboard()`           |
 | `ClipboardModule`     | `clipboard`     | `getClipboard()` `setClipboard()`         |
 | `EditModule`          | `edit`          | `getEdit()` `setEdit()`                   |
 
@@ -395,20 +393,18 @@ know.
 Each module is a separate entry point, so an app pays only for what it imports.
 Measured with esbuild, minified and gzipped:
 
-| Imports               | Wire size |
-| --------------------- | --------- |
-| core only             | 32.2 kB   |
-| + selection/row-range | +0.4 kB   |
-| + keyboard            | +0.6 kB   |
-| + cell-flash          | +0.7 kB   |
-| + selection/tree      | +0.9 kB   |
-| + sort                | +1.3 kB   |
-| + clipboard           | +0.9 kB   |
-| + tree                | +1.9 kB   |
-| + selection           | +2.7 kB   |
-| + filter              | +0.3 kB   |
-| + edit                | +4.9 kB   |
-| everything            | 45.9 kB   |
+| Imports          | Wire size |
+| ---------------- | --------- |
+| core only        | 33.8 kB   |
+| + cell-flash     | +0.7 kB   |
+| + selection/tree | +1.0 kB   |
+| + sort           | +1.3 kB   |
+| + clipboard      | +0.9 kB   |
+| + tree           | +2.0 kB   |
+| + selection      | +2.8 kB   |
+| + filter         | +0.3 kB   |
+| + edit           | +5.0 kB   |
+| everything       | 46.9 kB   |
 
 A bundle-composition check in CI asserts that an unimported module leaves no
 trace in the output, so this cannot quietly regress.
@@ -548,14 +544,14 @@ particular grid treats as scenery:
 ```ts
 const skipRow = ({ meta }: SkipRowParams<Quote>) => meta['hasChildren'] === true;
 
-grid.gridOptions = { columns, modules: [new KeyboardModule<Quote>()], keyboard: { skipRow } };
+grid.gridOptions = { columns, keyboard: { skipRow } };
 ```
 
 The predicate always comes from the consumer. There is deliberately no
-`skipParentRows` flag: the module would have to read `meta.hasChildren` or
+`skipParentRows` flag: the grid would have to read `meta.hasChildren` or
 `meta.depth` to implement one, and those are conventions belonging to whichever
-module built the hierarchy. Keeping the predicate outside is what lets the
-keyboard module stay a mapping from keys onto movement.
+module built the hierarchy. Keeping the predicate outside is what lets
+navigation stay a mapping from keys onto movement.
 
 It applies to movement between rows — arrows, page keys, instance jumps — and
 not along one, since that never changes row. Headers are never offered to it. If
@@ -570,7 +566,7 @@ focus.
 
 ## Selection
 
-Selection is three modules, because most grids do not need all three.
+Selection is two modules, because most grids do not need both.
 
 `SelectionModule` on its own is **flat**: it holds a set of selected row ids,
 every row stands for itself, and nothing in it reads hierarchy. That is the
@@ -580,7 +576,6 @@ for.
 ```ts
 import { SelectionModule } from '@lime-soda/grid/selection';
 import { TreeSelectionModule } from '@lime-soda/grid/selection/tree';
-import { RowRangeModule } from '@lime-soda/grid/selection/row-range';
 
 const getParentId = (quote: Quote) => quote.groupId;
 
@@ -589,7 +584,6 @@ grid.gridOptions = {
   modules: [
     new SelectionModule<Quote>(),
     new TreeSelectionModule<Quote>(), // ticking a group ticks its rows
-    new RowRangeModule<Quote>(), // shift-click selects a span
   ],
   treeSelection: { getParentId },
 };
@@ -613,22 +607,19 @@ key rather than a parent. That will be a separate module.
 It does not require `TreeModule`, though it pairs with it: the hierarchy comes
 from `getParentId` on the data, never from the screen.
 
-**`RowRangeModule`** adds shift-click spans, taken from the projection so they
-follow the rows as displayed. Without it, shift is simply an unmodified click.
+**Shift-click** selects every row from the last one acted on to the one clicked,
+as the rows are displayed. It works on a row and on its checkbox. In `single`
+mode it is a plain click.
 
 A span covers rows, so crossing into a group selects the rows it crossed and no
 more. A group is only taken whole when the span covers all of it — which is the
 same set as clicking its heading — or when it is collapsed, since then the
 heading is the only representation its contents have.
 
-Both attach through published seams — a `SelectionMembership` and a
-`RangeHandler` — rather than by reaching into core selection, so removing a
-module restores the behaviour underneath rather than leaving the grid in a half
-state.
-
-Neither module installs anything. Each **declares** what it can do —
-`provideSelectionMembership()`, `provideSelectionRange()` — and selection finds
-the module that provides it:
+`TreeSelectionModule` attaches through a published seam, a `SelectionMembership`,
+rather than by reaching into selection, so removing it leaves flat selection as
+it was. It **declares** what it can do with `provideSelectionMembership()`, and
+selection finds the module that provides it:
 
 ```ts
 class TreeSelectionModule {
@@ -730,7 +721,6 @@ interface ColumnDef<TData, TValue> {
   headerName?: string; // defaults to a humanised field name
   width?: number;
   minWidth?: number;
-  type?: string | string[]; // named presets from `columnTypes`
   valueGetter?: (params) => TValue; // computed columns
   valueFormatter?: (params) => string;
   cellRenderer?: string | ((params) => TemplateResult | string);
@@ -742,8 +732,8 @@ Values resolve `valueGetter ?? field` → `valueFormatter` → `cellRenderer`. S
 filtering and cell-flash all work on the _resolved_ value, so a computed column
 sorts and flashes on what it displays rather than on some field behind it.
 
-`defaultColDef` and `columnTypes` apply beneath each definition, weakest first:
-`defaultColDef` → each `type` in order → the column itself.
+`defaultColDef` applies beneath every definition. To share settings between some
+columns only, spread an object into each: `{ ...money, field: 'price' }`.
 
 A column that needs its value type — for a comparator or a typed formatter —
 declares it, and still sits in the same array as its siblings:

@@ -3,6 +3,7 @@ import { type CSSResultGroup, type CSSResultOrNative, type TemplateResult, unsaf
 import type { ColumnDefs, ResolvedColumn } from '../columns/types.js';
 import type { GridPipeline } from '../pipeline/grid-pipeline.js';
 import { FocusController } from '../controller/focus-controller.js';
+import { sameSettings } from '../controller/same-settings.js';
 import { Version } from '../reactive/index.js';
 import type {
   CellContext,
@@ -340,23 +341,6 @@ export class ModuleRegistry<TData = unknown> {
     }
     return results;
   }
-}
-
-/** Whether two values are the same, or are plain objects with the same contents. */
-function sameSettings(a: unknown, b: unknown): boolean {
-  if (Object.is(a, b)) return true;
-  if (!isPlainObject(a) || !isPlainObject(b)) return false;
-  const keys = Object.keys(a);
-  return (
-    keys.length === Object.keys(b).length &&
-    keys.every((key) => key in b && Object.is(a[key], b[key]))
-  );
-}
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return (
-    typeof value === 'object' && value !== null && Object.getPrototypeOf(value) === Object.prototype
-  );
 }
 
 /** Lit's CSSResultGroup is arbitrarily nested; adoptedStyleSheets wants a flat list. */

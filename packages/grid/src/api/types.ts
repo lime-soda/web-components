@@ -1,3 +1,4 @@
+import type { KeyboardOptions } from '../controller/keyboard-navigation.js';
 import type { ColumnDefs, ResolvedColumn } from '../columns/types.js';
 import type { LayoutResult } from '../layout/types.js';
 import type { GridModule } from '../modules/types.js';
@@ -34,6 +35,10 @@ export interface CoreGridApi<TData = unknown> {
   setRowData(data: readonly TData[]): TransactionResult;
   getRow(id: string): TData | undefined;
   getRowCount(): number;
+
+  getKeyboard(): Readonly<KeyboardOptions<TData>>;
+  /** Replaces the settings, as `keyboard` in the grid options does. */
+  setKeyboard(options: KeyboardOptions<TData>): void;
 
   setColumnDefs(defs: ColumnDefs<TData>): void;
   getColumns(): readonly ResolvedColumn<TData>[];

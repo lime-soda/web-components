@@ -30,10 +30,6 @@ const MARKERS = {
   selection: 'ls-grid-selection-checkbox',
   // Module ids: string literals, so minification cannot rename them.
   'selection/tree': 'selection-tree',
-  'selection/row-range': 'selection-row-range',
-  // A page key, not an arrow: arrows are core now, so only the optional half of
-  // the ARIA pattern still identifies this module.
-  keyboard: 'PageDown',
   'cell-flash': 'getDirection',
   clipboard: 'toDelimitedText',
   edit: 'ls-grid-text-editor',
@@ -47,8 +43,6 @@ const ENTRIES: Record<ModuleName, string> = {
   filter: 'FilterModule',
   selection: 'SelectionModule',
   'selection/tree': 'TreeSelectionModule',
-  'selection/row-range': 'RowRangeModule',
-  keyboard: 'KeyboardModule',
   'cell-flash': 'CellFlashModule',
   clipboard: 'ClipboardModule',
   edit: 'EditModule',
