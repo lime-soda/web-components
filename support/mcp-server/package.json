@@ -41,7 +41,7 @@
     "@lime-soda/button": "workspace:*",
     "@lime-soda/grid": "workspace:*",
     "@lime-soda/input": "workspace:*",
-    "@types/node": "^24.19.2",
+    "@types/node": "^26.0.0",
     "tsx": "^4.23.15",
     "typescript": "~7.0.2",
     "vitest": "4.1.11"
