@@ -1,68 +1,42 @@
 # @lime-soda/generate
 
-Component generator for the Lime Soda design system using Plop.js.
-
-## Usage
-
-Generate a new web component interactively:
+Scaffolds a component package with [Plop](https://plopjs.com/).
 
 ```bash
 # From the root of the monorepo
 pnpm create-component
 ```
 
-This will prompt you for:
-
-- Component name (e.g., "Button", "Card", "Modal")
-- Component description
-- Whether to include example attributes/properties
-
-## What gets generated
-
-The generator creates a complete component package with:
-
-### Package Structure
+It asks for a name, in lowercase and without the `ls-` prefix, and writes:
 
 ```
-packages/your-component/
-├── README.md              # Component documentation
-├── package.json           # Package configuration
-├── tsconfig.json         # TypeScript configuration
-├── tsconfig.types.json   # Type declaration configuration
-├── eslint.config.js      # ESLint configuration
+packages/<name>/
+├── README.md
+├── package.json
+├── index.ts                        # The package's entry point
+├── global.d.ts
+├── tsconfig.json
+├── tsconfig.build.json
+├── vitest.config.ts
+├── vitest.setup.ts
 └── src/
-    └── index.ts          # Component implementation
+    ├── <Name>.ts                   # The element
+    └── <name>.browser.test.ts      # Accessibility and tokens, in Chromium
+
+support/tokens/components/<name>.json   # The component's design tokens
 ```
 
-### Generated Files
-
-- **README.md** - Component documentation template with usage examples
-- **package.json** - Configured for web component publishing with proper exports
-- **tsconfig files** - TypeScript configuration extending monorepo defaults
-- **eslint.config.js** - ESLint configuration using shared config
-- **src/index.ts** - Lit-based web component starter with TypeScript decorators
+Then add `"@lime-soda/<name>": "workspace:*"` to the `devDependencies` of
+`support/mcp-server`, which publishes every component's manifest, and run
+`pnpm install` and `pnpm build`. The tokens have to be built before the
+component compiles.
 
 ## Templates
 
-Templates are stored in `templates/` and use Handlebars syntax:
+They live in `templates/`, in Handlebars. The formatter is told to leave them
+alone: it reads `.hbs` as HTML and reflows the code inside.
 
-- `README.md.hbs` - Component documentation template
-- `package.json.hbs` - Package configuration template
-- `src/index.ts.hbs` - Component implementation template
-- Configuration files for TypeScript and ESLint
+Development dependencies are copied from `packages/button` as a component is
+generated, so there are no versions here to keep up to date.
 
-## Integration
-
-The generator integrates with the monorepo tooling:
-
-- Uses shared TypeScript configuration (`@lime-soda/tsconfig`)
-- Uses shared ESLint configuration (`@lime-soda/eslint-config`)
-- Uses shared build tool (`@lime-soda/build`)
-- Follows monorepo package naming conventions
-- Configures proper workspace dependencies
-
-## Dependencies
-
-- **plop** - Micro-generator framework for scaffolding
-- **Handlebars templates** - For dynamic file generation
-- **Interactive prompts** - For collecting component details
+`pnpm --filter @lime-soda/generate test` generates a component and compiles it.

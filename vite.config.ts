@@ -36,6 +36,8 @@ export default defineConfig({
     trailingComma: 'all',
     printWidth: 100,
     sortPackageJson: false,
-    ignorePatterns: [],
+    // Handlebars is read as HTML, so the code in a component template comes out
+    // reflowed as prose — which is how every one of them was broken.
+    ignorePatterns: ['**/*.hbs'],
   },
 });
