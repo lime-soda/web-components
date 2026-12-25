@@ -37,6 +37,26 @@ export interface MultiSelectionProvider {
 export const providesMultiSelection = <T>(module: T): module is T & MultiSelectionProvider =>
   typeof (module as Partial<MultiSelectionProvider>).provideMultiSelection === 'function';
 
+/**
+ * A module that adds a band of its own beneath the column headings.
+ *
+ * The height is declared rather than measured because the layout engine needs
+ * it before anything is drawn: it decides how many rows fit an instance from
+ * the viewport height less the header, so a band that appeared only in the DOM
+ * would push the last row of every instance out of view.
+ *
+ * Returning 0 is how a module that can contribute a band says it is not
+ * contributing one now.
+ */
+export interface HeaderBandProvider<TData = unknown> {
+  provideHeaderBandHeight(): number;
+  /** The band's content for one column. Null leaves the cell empty. */
+  renderHeaderBand(ctx: HeaderSlotContext<TData>): TemplateResult | null;
+}
+
+export const providesHeaderBand = <T, TData>(module: T): module is T & HeaderBandProvider<TData> =>
+  typeof (module as Partial<HeaderBandProvider<TData>>).provideHeaderBandHeight === 'function';
+
 /** What a module is handed at init. Its whole view of the grid. */
 export interface ModuleContext<TData = unknown> {
   readonly pipeline: GridPipeline<TData>;
@@ -208,6 +228,20 @@ export interface GridModule<TData = unknown, TState = unknown> {
 
   /** Columns the module owns, such as selection's checkbox column. */
   provideColumns?(): ColumnDefs<TData>;
+  /**
+   * Rewrites the resolved columns, after every module has contributed its own.
+   *
+   * Where `provideColumns` adds a column, this changes the ones already there:
+   * their order, their widths, whether they are pinned. It runs on the resolved
+   * list rather than the definitions so a module sees the concrete width the
+   * layout will use, not an optional one it would have to default itself.
+   *
+   * Modules run in registration order and each sees the previous one's output,
+   * so two modules rewriting the same property is last-wins rather than a
+   * conflict. Returning the input unchanged is free — the signal only
+   * recomputes when the registry version or the options change.
+   */
+  transformColumns?(columns: readonly ResolvedColumn<TData>[]): readonly ResolvedColumn<TData>[];
   headerSlot?(ctx: HeaderSlotContext<TData>): TemplateResult | null;
   headerDecorator?(ctx: HeaderSlotContext<TData>): HeaderDecoration | null;
   cellDecorator?(ctx: CellContext<TData>): CellDecoration | null;

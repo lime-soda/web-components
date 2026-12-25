@@ -899,14 +899,27 @@ export class HighlightModule implements GridModule<Quote> {
 }
 ```
 
-Available hooks: `projectionStage`, `provideColumns`, `headerSlot`,
-`headerDecorator`, `cellDecorator`, `rowDecorator`, `onKeyDown`, `configure`, `apiExtension`,
-`getState`/`setState`.
+Available hooks: `provideColumns`, `transformColumns`, `headerSlot`,
+`headerDecorator`, `cellDecorator`, `cellContent`, `rowDecorator`, `onKeyDown`,
+`configure`, `apiExtension` and `getState`/`setState`. In `init` a module can add
+a projection stage with `context.addStage`. For a strip under the headings, such
+as a row of filter boxes, give it `provideHeaderBandHeight` and
+`renderHeaderBand`.
 
 A module configured by the grid's own options names its key in `optionKey` and
 takes the value in `configure`, once before `init` and again when it changes. Its
-api setter should do the same thing. Augment `GridOptions` and `GridApi` to type
-them, as the filter module does.
+api setter should do the same thing. Declare them on the package to type them:
+
+```ts
+declare module '@lime-soda/grid' {
+  interface GridOptions<TData> {
+    columnOrder?: readonly string[];
+  }
+  interface GridApi<TData> {
+    setColumnOrder(order: readonly string[]): void;
+  }
+}
+```
 
 Projection stages run in a fixed phase order — `filter` → `sort` → `expand` →
 `decorate` — regardless of registration order. Filter and sort therefore operate

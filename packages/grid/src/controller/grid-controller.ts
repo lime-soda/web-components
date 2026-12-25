@@ -84,7 +84,9 @@ export class GridController<TData = unknown> {
       const resolution: ColumnResolutionOptions<TData> = {};
       if (current.defaultColDef !== undefined) resolution.defaultColDef = current.defaultColDef;
       if (current.columnTypes !== undefined) resolution.columnTypes = current.columnTypes;
-      return resolveColumns<TData>(defs, resolution);
+      // Modules rewrite the resolved list — order, widths, pinning — after every
+      // column exists, so one that moves columns can see the ones another added.
+      return this.registry.transformColumns(resolveColumns<TData>(defs, resolution));
     });
 
     for (const module of options.modules ?? []) this.registry.register(module);
@@ -134,7 +136,11 @@ export class GridController<TData = unknown> {
     const options = this.optionsSignal.get();
     const container = this.containerSignal.get();
     const rowHeight = options.rowHeight ?? DEFAULTS.rowHeight;
-    const headerHeight = options.headerHeight ?? DEFAULTS.headerHeight;
+    // Plus whatever a module has put beneath the headings. The engine sizes
+    // instances from this, so a band the layout did not know about would push
+    // the last row of every instance below the fold.
+    const headerHeight =
+      (options.headerHeight ?? DEFAULTS.headerHeight) + this.registry.headerBandHeight();
 
     const metrics: ViewportMetrics = {
       width: container.width,

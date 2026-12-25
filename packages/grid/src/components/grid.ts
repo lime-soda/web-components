@@ -35,6 +35,7 @@ import { InstanceVirtualizer } from '../virtualize/instance-virtualizer.js';
  * @csspart cell-content - A cell's content, inside its padding
  * @csspart header-label - A column heading's text
  * @csspart header-slots - Where modules add header controls
+ * @csspart header-band-cell - One cell of the band beneath the headings
  * @csspart tree-expander - The expand/collapse control (tree module)
  * @csspart sort-indicator - The sort direction arrow (sort module)
  * @csspart selection-checkbox - A selection checkbox (selection module)
@@ -376,10 +377,20 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
     if (!controller) return {};
 
     const viewport = controller.pipeline.viewport;
+    const bandHeight = controller.registry.headerBandHeight();
     return {
       ...themeToCustomProperties(controller.options.theme ?? {}),
       '--grid-row-height': `${viewport.rowHeight}px`,
-      '--grid-header-height': `${viewport.headerHeight}px`,
+      /*
+       * The heading row alone, not the whole header.
+       *
+       * `viewport.headerHeight` is the sum — headings plus any band a module
+       * added — because that is what the layout engine needs in order to know
+       * how many rows fit. The heading row itself must not grow by the band's
+       * height as well, or the header is charged for it twice.
+       */
+      '--grid-header-height': `${viewport.headerHeight - bandHeight}px`,
+      '--grid-header-band-height': `${bandHeight}px`,
       '--grid-instance-gap': `${viewport.instanceGap}px`,
       '--grid-scroll-left': `${this.bodyScrollLeft}px`,
       '--grid-scrollbar-width': `${this.scrollbarWidth}px`,
