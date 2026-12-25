@@ -266,21 +266,33 @@ export function pointerUpOn(target: EventTarget = globalThis): void {
  * keyup. Existing text is selected first, because that is the state opening an
  * editor leaves the box in and typing over a selection replaces it.
  *
+ * A keydown something cancels types nothing, as in a browser. Without that this
+ * went on typing into an editor whose every key the grid was cancelling, and the
+ * stories passed over an editor nobody could use.
+ *
  * The same compromise as `pressKey`, for the same reason, and the two should be
  * read together.
  */
 export async function typeInto(input: HTMLInputElement, text: string): Promise<void> {
   input.focus();
-  input.setSelectionRange(0, input.value.length);
+  input.select();
+  // A number input has no selection to read or set, so its text is kept here.
+  const selectable = input.selectionStart !== null;
+  let typed = '';
 
   for (const character of text) {
     const shared = { key: character, bubbles: true, composed: true, cancelable: true };
-    input.dispatchEvent(new KeyboardEvent('keydown', shared));
+    if (!input.dispatchEvent(new KeyboardEvent('keydown', shared))) continue;
 
-    const start = input.selectionStart ?? input.value.length;
-    const end = input.selectionEnd ?? start;
-    input.value = input.value.slice(0, start) + character + input.value.slice(end);
-    input.setSelectionRange(start + 1, start + 1);
+    if (selectable) {
+      const start = input.selectionStart ?? input.value.length;
+      const end = input.selectionEnd ?? start;
+      input.value = input.value.slice(0, start) + character + input.value.slice(end);
+      input.setSelectionRange(start + 1, start + 1);
+    } else {
+      typed += character;
+      input.value = typed;
+    }
 
     input.dispatchEvent(
       new InputEvent('input', {

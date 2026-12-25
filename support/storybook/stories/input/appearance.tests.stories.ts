@@ -25,6 +25,8 @@ const states = () => html`
     <ls-input label="Holding a value" .value=${'UKT 4% 2030'}></ls-input>
     <ls-input label="Active" .value=${'UKT'} active></ls-input>
     <ls-input label="Disabled" .value=${'UKT'} disabled></ls-input>
+    <ls-input label="Number" type="number" .value=${'101.25'}></ls-input>
+    <ls-input label="Date" type="date" .value=${'2030-01-02'}></ls-input>
   </div>
 `;
 

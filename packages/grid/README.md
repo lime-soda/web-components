@@ -295,8 +295,16 @@ column with a `valueGetter` has no field to write to, so it needs a
 }
 ```
 
-`number` columns get a number editor and everything else a text one. For another,
-extend `CellEditorElement` and give the column its tag name as `cellEditor`.
+`number` columns get a number input, `date` columns a date input and the others a
+text one. Text that is not a number or a date is never saved: the cell keeps the
+value it had. Emptying a number or a date sets it to `undefined`.
+
+A date column can hold a `Date`, an epoch or a string. Editing changes the day
+and keeps the kind of value and its time. It opens with Enter, F2 or a double
+click but not by typing, as a date input cannot be handed a first digit.
+
+To use another editor, extend `CellEditorElement` and give the column its tag
+name as `cellEditor`. That overrides the value type's.
 
 ### Filling down
 
@@ -418,9 +426,9 @@ Measured with esbuild, minified and gzipped:
 
 | Imports               | Wire size |
 | --------------------- | --------- |
-| core only             | 32.8 kB   |
-| + selection/row-range | +0.3 kB   |
-| + keyboard            | +0.6 kB   |
+| core only             | 32.9 kB   |
+| + selection/row-range | +0.4 kB   |
+| + keyboard            | +0.7 kB   |
 | + cell-flash          | +0.7 kB   |
 | + selection/tree      | +0.9 kB   |
 | + sort                | +1.3 kB   |
@@ -429,9 +437,9 @@ Measured with esbuild, minified and gzipped:
 | + tree                | +2.0 kB   |
 | + columns             | +2.4 kB   |
 | + selection           | +2.7 kB   |
-| + filter              | +3.0 kB   |
-| + edit                | +4.8 kB   |
-| everything            | 52.2 kB   |
+| + filter              | +3.4 kB   |
+| + edit                | +5.7 kB   |
+| everything            | 53.1 kB   |
 
 A bundle-composition check in CI asserts that an unimported module leaves no
 trace in the output, so this cannot quietly regress.

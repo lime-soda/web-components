@@ -118,6 +118,16 @@ export abstract class CellEditorElement<TValue = unknown> extends LitElement {
   accessor commitValue: (value: TValue) => void = () => {};
 
   /**
+   * Called by the editor when what it holds is not a value.
+   *
+   * Withdraws whatever was reported before, so committing writes nothing.
+   * Without it a half-typed value would leave the last whole one standing, and
+   * that is what would be written.
+   */
+  @property({ attribute: false })
+  accessor rejectValue: () => void = () => {};
+
+  /**
    * Puts the caret where typing should go. Called once the editor is on screen.
    *
    * Default is the first focusable thing in the shadow root, which covers an

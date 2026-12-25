@@ -20,7 +20,7 @@
   {
     "name": "input",
     "path": "packages/input/dist/index.js",
-    "limit": "2 kB",
+    "limit": "2.25 kB",
     "ignore": ["lit"]
   }
 ]

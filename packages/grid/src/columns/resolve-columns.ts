@@ -46,10 +46,18 @@ const DEFAULTS: Record<ColumnValueType, (value: unknown) => string> = {
   boolean: (value) => (value ? 'Yes' : 'No'),
 };
 
+/** A day with no time, as a date input and most data feeds write one. */
+export const WRITTEN_DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
 /** A Date, an epoch, or a string one of the two was written down as. */
-function asDate(value: unknown): Date | undefined {
+export function asDate(value: unknown): Date | undefined {
   if (value instanceof Date) return Number.isNaN(value.getTime()) ? undefined : value;
   if (typeof value !== 'number' && typeof value !== 'string') return undefined;
+
+  // Local, where the language reads it as midnight UTC — which west of Greenwich
+  // is the evening before, and so the wrong day.
+  const day = typeof value === 'string' ? WRITTEN_DAY.exec(value.trim()) : null;
+  if (day) return new Date(Number(day[1]), Number(day[2]) - 1, Number(day[3]));
 
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? undefined : date;

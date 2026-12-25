@@ -7,7 +7,7 @@ interface Args {
   label: string;
   placeholder: string;
   value: string;
-  type: 'text' | 'search';
+  type: 'text' | 'search' | 'number' | 'date';
   active: boolean;
   disabled: boolean;
   onInput: () => void;
@@ -47,9 +47,9 @@ const meta: Meta<Args> = {
     },
     type: {
       control: 'inline-radio',
-      options: ['text', 'search'],
+      options: ['text', 'search', 'number', 'date'],
       description:
-        'A search field is announced as a searchbox rather than a textbox — a real difference to a reader, so it is stated rather than fixed.',
+        'Decides what the field accepts and how it is announced: a search field is a searchbox rather than a textbox, and a number a spinbutton.',
     },
     active: {
       control: 'boolean',

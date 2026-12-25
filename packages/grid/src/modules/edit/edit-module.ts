@@ -1,7 +1,7 @@
 import type { TemplateResult } from 'lit';
 import { ref } from 'lit/directives/ref.js';
 import { literal, html as staticHtml, unsafeStatic } from 'lit/static-html.js';
-import { getCellValue } from '../../columns/resolve-columns.js';
+import { asDate, getCellValue } from '../../columns/resolve-columns.js';
 import type { ColumnValueType, ResolvedColumn } from '../../columns/types.js';
 import type { RowNode } from '../../store/types.js';
 import type { CellContext, CellDecoration, GridModule, ModuleContext } from '../types.js';
@@ -105,9 +105,8 @@ export interface EditModuleOptions {
 const DEFAULT_EDITORS: Record<ColumnValueType, string> = {
   text: 'ls-grid-text-editor',
   number: 'ls-grid-number-editor',
-  // Neither has an editor of its own yet, so both edit as raw text. Worse than
-  // a date picker, better than a cell that silently refuses.
-  date: 'ls-grid-text-editor',
+  date: 'ls-grid-date-editor',
+  // No editor of its own yet, so it edits as raw text.
   boolean: 'ls-grid-text-editor',
 };
 
@@ -132,6 +131,13 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
   /** What the editor has reported. Undefined until it reports anything at all. */
   private draft: { value: unknown } | undefined;
   private initialInput: string | undefined;
+  /**
+   * The value the open edit started from.
+   *
+   * Held rather than read again as the cell renders: a price that ticks during
+   * an edit would otherwise replace what the reader is halfway through typing.
+   */
+  private startingValue: unknown;
   /**
    * The cell waiting to be given focus, once it next renders.
    *
@@ -198,6 +204,7 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
     this.editing = { rowId, colId };
     this.draft = undefined;
     this.initialInput = initialInput;
+    this.startingValue = getCellValue(column, node);
     this.ctx?.dispatch(EDIT_EVENTS.EDIT_STARTED, { rowId, colId } satisfies CellEditDetail);
     this.ctx?.requestRender();
     return true;
@@ -212,6 +219,7 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
     const draft = this.draft;
     this.draft = undefined;
     this.initialInput = undefined;
+    this.startingValue = undefined;
 
     if (commit && draft !== undefined) this.write(editing, draft.value);
 
@@ -234,9 +242,10 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
     return staticHtml`<${tag}
       exportparts="cell-editor"
       .label=${ctx.column.headerName}
-      .value=${ctx.value}
+      .value=${this.startingValue}
       .initialInput=${this.initialInput}
       .commitValue=${this.report}
+      .rejectValue=${this.withdraw}
       ${ref(this.takeFocus)}
     ></${tag}>`;
   }
@@ -285,7 +294,11 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
       return this.startEditing(rowId, position.colId);
     }
 
-    if ((this.options.editOnTyping ?? true) && isPrintable(event)) {
+    if (
+      (this.options.editOnTyping ?? true) &&
+      isPrintable(event) &&
+      this.acceptsTyping(position.colId)
+    ) {
       return this.startEditing(rowId, position.colId, event.key);
     }
 
@@ -311,8 +324,8 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
         this.focusCurrentCell();
         return true;
       default:
-        // Everything else belongs to the editor. Arrows move the caret rather
-        // than the grid's focus for as long as one is open.
+        // Pressed on the grid with an editor open, so before it has the caret.
+        // Claimed, or an arrow would move focus away from the cell being edited.
         return true;
     }
   }
@@ -534,6 +547,26 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
     this.draft = { value };
   };
 
+  private readonly withdraw = (): void => {
+    this.draft = undefined;
+  };
+
+  /**
+   * Keys pressed in the editor stop there, except the three that end an edit.
+   *
+   * Caught at the editor rather than left to reach the grid. The grid prevents
+   * the default of a key a module says it handled, so claiming the rest to keep
+   * them from other modules also kept them from the input: nothing typed ever
+   * arrived.
+   */
+  private readonly handleEditorKeyDown = (event: KeyboardEvent): void => {
+    event.stopPropagation();
+    // Enter is also how an input method accepts what it is composing.
+    if (event.isComposing || !ENDS_AN_EDIT.has(event.key)) return;
+    event.preventDefault();
+    this.handleKeyWhileEditing(event);
+  };
+
   private readonly takeFocus = (element: Element | undefined): void => {
     // Called with undefined when the editor is torn down.
     const editor = element as CellEditorElement | undefined;
@@ -545,6 +578,7 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
     if (this.wired.has(editor)) return;
     this.wired.add(editor);
     editor.addEventListener('focusout', this.handleFocusOut);
+    editor.addEventListener('keydown', this.handleEditorKeyDown);
   };
 
   /**
@@ -600,6 +634,17 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
     cell.addEventListener('dblclick', () => this.startEditing(rowId, colId));
   }
 
+  /**
+   * Whether typing over a cell should open it.
+   *
+   * Not for the date editor. A date input is typed into a segment at a time and
+   * cannot be handed a first digit, so opening on one would lose it.
+   */
+  private acceptsTyping(colId: string): boolean {
+    const column = this.columnById(colId);
+    return column?.cellEditor !== undefined || column?.valueType !== 'date';
+  }
+
   private isEditable(column: ResolvedColumn<TData>, node: RowNode<TData>): boolean {
     const declared = column.editable ?? this.options.editable ?? false;
     return typeof declared === 'function' ? declared({ data: node.data, node, column }) : declared;
@@ -644,12 +689,14 @@ function coerce(text: string, valueType: ColumnValueType): unknown {
   }
 
   if (valueType === 'date') {
-    const parsed = new Date(trimmed);
-    return Number.isNaN(parsed.getTime()) ? text : parsed;
+    return asDate(trimmed) ?? text;
   }
 
   return text;
 }
+
+/** The keys that close an editor. Every other one is the editor's own. */
+const ENDS_AN_EDIT: ReadonlySet<string> = new Set(['Enter', 'Tab', 'Escape']);
 
 function isPrintable(event: KeyboardEvent): boolean {
   return (

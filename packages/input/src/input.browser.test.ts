@@ -1,5 +1,6 @@
 import axe from 'axe-core';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { userEvent } from 'vite-plus/test/browser';
 import './Input.js';
 import type { Input } from './Input.js';
 
@@ -70,8 +71,8 @@ describe('behaviour', () => {
       heard = (event as CustomEvent<string>).detail;
     });
 
-    inner(input).value = 'UKT';
-    inner(input).dispatchEvent(new Event('input', { bubbles: true }));
+    input.focusInput();
+    await userEvent.keyboard('UKT');
 
     expect(heard).toBe('UKT');
     expect(input.value).toBe('UKT');
@@ -104,6 +105,47 @@ describe('behaviour', () => {
     await input.updateComplete;
 
     expect(inner(input).disabled).toBe(true);
+  });
+});
+
+describe('a number', () => {
+  it('takes a decimal without calling it invalid', async () => {
+    const input = mount('<ls-input type="number" label="Price" value="101.25"></ls-input>');
+    await input.updateComplete;
+
+    expect(inner(input).type).toBe('number');
+    expect(input.validity!.valid).toBe(true);
+  });
+
+  it('keeps a lone minus on the way to a number', async () => {
+    // The field reports it as empty, and an empty value written back would
+    // erase it.
+    const input = mount('<ls-input type="number" label="Price" value="5"></ls-input>');
+    await input.updateComplete;
+
+    input.typeOver('-');
+    await input.updateComplete;
+    expect(input.value).toBe('');
+    expect(input.validity!.badInput).toBe(true);
+
+    await userEvent.keyboard('12');
+    expect(input.value).toBe('-12');
+  });
+});
+
+describe('typeOver', () => {
+  it('replaces what is there and leaves the caret after it', async () => {
+    const input = mount('<ls-input label="Instrument" value="UKT"></ls-input>');
+    await input.updateComplete;
+    const heard: string[] = [];
+    input.addEventListener('ls-input', (event) => {
+      heard.push((event as CustomEvent<string>).detail);
+    });
+
+    input.typeOver('D');
+    await userEvent.keyboard('BR');
+
+    expect(heard).toEqual(['D', 'DB', 'DBR']);
   });
 });
 

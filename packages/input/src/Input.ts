@@ -1,6 +1,7 @@
 import * as tokens from '@lime-soda/tokens/input';
 import { LitElement, css, html, nothing } from 'lit';
 import { customElement, property, query } from 'lit/decorators.js';
+import { live } from 'lit/directives/live.js';
 
 /**
  * A single-line text input.
@@ -59,6 +60,17 @@ export class Input extends LitElement {
         font-variant-numeric: ${tokens.font.numericVariant};
       }
 
+      /* The arrow keys still step. The buttons take width a dense column lacks. */
+      input[type='number'] {
+        appearance: textfield;
+      }
+
+      input::-webkit-inner-spin-button,
+      input::-webkit-outer-spin-button {
+        appearance: none;
+        margin: 0;
+      }
+
       input::placeholder {
         color: ${tokens.placeholder};
       }
@@ -85,9 +97,14 @@ export class Input extends LitElement {
    * A search field is a `searchbox` rather than a `textbox`, which is a real
    * difference to a reader and to anything looking for one, so it is the
    * caller's to state rather than something to fix at `text`.
+   *
+   * `number` and `date` are the browser's own, so `value` is what they make of
+   * the text: a plain number, or a day as `yyyy-mm-dd`. It is empty both when
+   * there is nothing there and when what is there is unfinished, and `validity`
+   * tells the two apart.
    */
   @property({ reflect: true })
-  accessor type: 'text' | 'search' = 'text';
+  accessor type: 'text' | 'search' | 'number' | 'date' = 'text';
 
   @property()
   accessor value = '';
@@ -123,6 +140,16 @@ export class Input extends LitElement {
   @query('input')
   private accessor field!: HTMLInputElement | null;
 
+  /** The field's own validity. `badInput` is text its type cannot read. */
+  get validity(): ValidityState | undefined {
+    return this.field?.validity;
+  }
+
+  /*
+   * `live`, because a number field holding "-" reports an empty value. Compared
+   * with the last value rendered that is a change, and writing it back would
+   * erase what is being typed.
+   */
   override render(): unknown {
     return html`<input
       part="field"
@@ -130,8 +157,9 @@ export class Input extends LitElement {
       aria-label=${this.label}
       placeholder=${this.placeholder}
       inputmode=${this.getAttribute('inputmode') ?? nothing}
+      step=${this.type === 'number' ? 'any' : nothing}
       ?disabled=${this.disabled}
-      .value=${this.value}
+      .value=${live(this.value)}
       @input=${this.handleInput}
     />`;
   }
@@ -146,6 +174,18 @@ export class Input extends LitElement {
   focusInput(): void {
     this.field?.focus();
     this.field?.select();
+  }
+
+  /**
+   * Puts the caret in and types over what is there, as the keyboard would.
+   *
+   * For a host that received the first key itself. Setting `value` is not the
+   * same: a number field refuses a lone minus as a value but accepts it typed.
+   */
+  typeOver(text: string): void {
+    this.focusInput();
+    // Deprecated, with no replacement: nothing else enters text as an edit.
+    document.execCommand('insertText', false, text);
   }
 
   private readonly handleInput = (event: Event): void => {

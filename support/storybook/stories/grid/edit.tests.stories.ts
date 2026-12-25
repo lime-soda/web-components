@@ -29,7 +29,8 @@ import {
  *
  * Everything here is driven the way a person drives it: the grid is tabbed
  * into, keys are pressed on whatever has focus, and the editor is typed into as
- * a text box. Nothing calls the module — what a story can reach through the API
+ * a text box. The typing here sets the text outright, so what the browser makes of
+ * each key is tested in the package, with real ones. Nothing calls the module — what a story can reach through the API
  * and not through the UI is covered by the unit tests instead, and repeating it
  * here would only prove the module can call itself.
  *
@@ -74,6 +75,9 @@ const cellAt = (canvas: HTMLElement, row: number, column: number) =>
 
 /** The open editor, as a text box — which is what it is to a reader. */
 const editor = (canvas: HTMLElement) => getByRole(canvas, 'textbox') as HTMLInputElement;
+
+/** The same for a number, which is announced as something that can be stepped. */
+const numberEditor = (canvas: HTMLElement) => getByRole(canvas, 'spinbutton') as HTMLInputElement;
 
 const noEditor = (canvas: HTMLElement) => queryAllByRole(canvas, 'textbox').length === 0;
 
@@ -259,7 +263,7 @@ export const ANumberColumnEditsItsNumberNotItsFormatting: Story = {
 
     await pressKey('Enter');
 
-    await expect(editor(canvasElement).value).toBe('100');
+    await expect(numberEditor(canvasElement).value).toBe('100');
   },
 };
 
@@ -269,26 +273,11 @@ export const ANumberColumnStoresANumberAndFormatsIt: Story = {
     await focusCell(canvasElement, 1);
     await pressKey('Enter');
 
-    await replace(canvasElement, '2500');
+    await typeInto(numberEditor(canvasElement), '2500');
     await pressKey('Enter');
 
     // Formatted on the way back out, which only happens for a number.
     await expect(cellText(cellAt(canvasElement, 0, 1))).toBe((2500).toLocaleString());
-  },
-};
-
-export const ANumberColumnKeepsTheLastGoodValue: Story = {
-  play: async ({ canvasElement }) => {
-    // Typing nonsense into a number is a rejected keystroke, not an erased
-    // value — which is what `type="number"` would have made it.
-    await gridReady(canvasElement);
-    await focusCell(canvasElement, 1);
-    await pressKey('Enter');
-
-    await replace(canvasElement, 'abc');
-    await pressKey('Enter');
-
-    await expect(cellText(cellAt(canvasElement, 0, 1))).toBe((100).toLocaleString());
   },
 };
 
