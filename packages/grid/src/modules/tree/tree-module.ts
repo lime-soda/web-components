@@ -22,8 +22,6 @@ export interface TreeModuleOptions<TData = unknown> extends TreeIndexOptions<TDa
    * deep in the tree stays reachable. On by default.
    */
   retainAncestors?: boolean;
-  /** Indent per depth level, in px. Defaults to 16 via --grid-tree-indent. */
-  indentSize?: number;
 }
 
 /**
@@ -164,13 +162,13 @@ export class TreeModule<TData = unknown> implements GridModule<TData, string[]> 
       display: inline-block;
       flex: 0 0 auto;
       /* Set per cell by the decoration; falls back to no indent. */
-      width: calc(var(--_grid-tree-depth, 0) * ${tokens.treeIndent});
+      width: calc(var(--_grid-tree-depth, 0) * ${tokens.tree.indent});
     }
 
     .ls-grid-tree-spacer {
       display: inline-block;
       flex: 0 0 auto;
-      width: ${tokens.treeExpanderSize};
+      width: ${tokens.expander.size};
     }
 
     .ls-grid-expander {
@@ -178,15 +176,15 @@ export class TreeModule<TData = unknown> implements GridModule<TData, string[]> 
       align-items: center;
       justify-content: center;
       flex: 0 0 auto;
-      width: ${tokens.treeExpanderSize};
+      width: ${tokens.expander.size};
       padding: 0;
       background: none;
       border: none;
       cursor: pointer;
-      font-size: ${tokens.treeExpanderFontSize};
+      font-size: ${tokens.expander.fontSize};
       line-height: 1;
-      color: ${tokens.textMuted};
-      transition: transform ${tokens.treeExpanderDuration} ease-out;
+      color: ${tokens.expander.color};
+      transition: transform ${tokens.expander.transition};
       transform: rotate(0deg);
     }
 
@@ -245,9 +243,6 @@ export class TreeModule<TData = unknown> implements GridModule<TData, string[]> 
       // value, so a consumer can change --grid-tree-indent and every level follows.
       customProperties: {
         '--_grid-tree-depth': String(depth),
-        ...(this.options.indentSize === undefined
-          ? {}
-          : { '--grid-tree-indent': `${this.options.indentSize}px` }),
       },
       prefix: html`
         <span class="ls-grid-tree-indent"></span>

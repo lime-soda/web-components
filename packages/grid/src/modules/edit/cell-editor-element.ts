@@ -51,10 +51,10 @@ export abstract class CellEditorElement<TValue = unknown> extends LitElement {
      * it is a box within a box.
      */
     ls-input {
-      --input-padding: 0 ${tokens.cellPaddingX};
+      --input-padding: 0 ${tokens.cell.paddingX};
       --input-border-width: 0;
       --input-radius: 0;
-      --input-font-size: ${tokens.fontSize};
+      --input-font-size: ${tokens.font.size};
       --input-focus-width: 0;
       flex: 1;
       min-width: 0;

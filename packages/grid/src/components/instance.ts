@@ -37,9 +37,9 @@ export class GridInstance extends SignalWatcher(LitElement) {
     :host {
       display: block;
       box-sizing: border-box;
-      background: ${tokens.background};
-      border: ${tokens.instanceBorderWidth} solid ${tokens.border};
-      border-radius: ${tokens.radius};
+      background: ${tokens.instance.background};
+      border: ${tokens.instance.border};
+      border-radius: ${tokens.instance.radius};
       overflow: hidden;
     }
 
@@ -81,17 +81,20 @@ export class GridInstance extends SignalWatcher(LitElement) {
     .grid {
       display: grid;
       grid-template-columns: var(--_grid-column-template);
-      /*
-       * The headings, then the module band. The band track is zero when nobody
-       * asked for one, which costs nothing and saves the template having to be
-       * written two ways.
-       */
-      grid-template-rows: ${tokens.headerHeight} var(--_grid-header-band-height, 0px);
-      grid-auto-rows: ${tokens.rowHeight};
-      width: 100%;
+      grid-template-rows: ${tokens.header.height};
+      grid-auto-rows: ${tokens.row.height};
+      width: var(--_grid-instance-width, 100%);
     }
 
-    /* No header band, so the first row must not land in a header-height track. */
+    /*
+     * A track for the module band, only where there is one. A track with
+     * nothing in it is taken by the next row, which was then drawn at no height.
+     */
+    .grid:has(> .header-band) {
+      grid-template-rows: ${tokens.header.height} var(--_grid-header-band-height, 0px);
+    }
+
+    /* No header, so the first row must not land in a header-height track. */
     :host([parts='rows']) .grid {
       grid-template-rows: none;
     }
@@ -116,17 +119,17 @@ export class GridInstance extends SignalWatcher(LitElement) {
       grid-column: 1 / -1;
       grid-template-columns: subgrid;
       height: var(--_grid-header-band-height, 0);
-      background: ${tokens.headerBackground};
-      border-bottom: ${tokens.separatorWidth} solid ${tokens.border};
+      background: ${tokens.header.background};
+      border-bottom: ${tokens.header.bandBorder};
     }
 
     .header-band-cell {
       display: flex;
       align-items: center;
       min-width: 0;
-      padding: 0 ${tokens.cellPaddingX};
+      padding: 0 ${tokens.header.paddingX};
       box-sizing: border-box;
-      border-right: ${tokens.separatorWidth} solid ${tokens.borderSubtle};
+      border-right: ${tokens.header.border};
     }
 
     .header-band-cell:last-of-type {

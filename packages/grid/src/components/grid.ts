@@ -5,7 +5,7 @@ import { property, state } from 'lit/decorators.js';
 import { createRef, ref } from 'lit/directives/ref.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { styleMap } from 'lit/directives/style-map.js';
-import { themeToCustomProperties } from '../theme/tokens.js';
+import { propertyOf } from '../theme/read-token.js';
 import { GRID_EVENTS } from '../api/events.js';
 import type { GridApi } from '../api/types.js';
 import { gridContext } from '../context/index.js';
@@ -65,10 +65,10 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
         display: block;
         height: 100%;
         overflow: hidden;
-        color: ${tokens.text};
-        background: ${tokens.surface};
-        font-family: ${tokens.font};
-        font-size: ${tokens.fontSize};
+        color: ${tokens.cell.text};
+        background: ${tokens.background};
+        font-family: ${tokens.font.family};
+        font-size: ${tokens.font.size};
         -webkit-font-smoothing: antialiased;
       }
 
@@ -113,25 +113,46 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
       .scroller[data-layout='flow'] {
         display: flex;
         align-items: flex-start;
-        gap: ${tokens.instanceGap};
+        gap: ${tokens.instance.gap};
         overflow-y: hidden;
       }
 
       .instance-slot {
         flex: 0 0 auto;
         box-sizing: border-box;
-        width: var(--_grid-instance-width, auto);
         height: var(--_grid-instance-height, auto);
       }
 
       /* Offscreen instances keep their exact footprint so the scrollbar never jumps. */
       .placeholder {
+        display: grid;
+        /*
+         * The width of the columns is given to what is inside the border, here
+         * and in the instance, and the slot takes its size from that. A theme
+         * can then change the border without the last column being clipped.
+         */
+        grid-template-columns: var(--_grid-instance-width);
         box-sizing: border-box;
-        width: 100%;
         height: 100%;
-        background: ${tokens.placeholderBackground};
-        border: ${tokens.instanceBorderWidth} solid ${tokens.border};
-        border-radius: ${tokens.radius};
+        background: ${tokens.instance.placeholderBackground};
+        border: ${tokens.instance.border};
+        border-radius: ${tokens.instance.radius};
+      }
+
+      /* Holds the size tokens, so that they can be measured. Never drawn. */
+      .sizes {
+        position: absolute;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      .sizes > .heights {
+        width: ${tokens.header.height};
+        height: ${tokens.row.height};
+      }
+
+      .sizes > .gap {
+        width: ${tokens.instance.gap};
       }
 
       .stack-spacer {
@@ -206,6 +227,9 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
   private stickyKey = '';
 
   private readonly scrollerRef = createRef<HTMLElement>();
+  private readonly heightsRef = createRef<HTMLElement>();
+  private readonly gapRef = createRef<HTMLElement>();
+  private sizeObserver?: ResizeObserver;
   private virtualizer?: InstanceVirtualizer;
   private resizeObserver?: ResizeObserver;
   // Explicit `| undefined` rather than `?`: exactOptionalPropertyTypes forbids
@@ -251,6 +275,14 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
       this.scrollbarWidth = scroller.offsetWidth - scroller.clientWidth;
     });
     this.resizeObserver.observe(scroller);
+
+    // Before the first paint, then whenever a token changes: from a class, a
+    // media query or a stylesheet arriving late.
+    this.measureSizes();
+    this.sizeObserver = new ResizeObserver(() => this.measureSizes());
+    for (const element of [this.heightsRef.value, this.gapRef.value]) {
+      if (element) this.sizeObserver.observe(element);
+    }
 
     this.virtualizer = new InstanceVirtualizer(
       (visible) => {
@@ -313,6 +345,7 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
     this.removeEventListener('focusout', this.handleFocusOut);
     this.removeEventListener('keydown', this.handleKeyDown);
     this.resizeObserver?.disconnect();
+    this.sizeObserver?.disconnect();
     this.virtualizer?.disconnect();
     if (this.scrollHandler && this.scrollerRef.value) {
       this.scrollerRef.value.removeEventListener('scroll', this.scrollHandler);
@@ -354,6 +387,10 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
     // Publishing the configured heights as custom properties is what keeps them
     // in step; leaving CSS on its own default silently overflows every instance.
     return html`
+      <div class="sizes" role="presentation">
+        <div class="heights" ${ref(this.heightsRef)}></div>
+        <div class="gap" ${ref(this.gapRef)}></div>
+      </div>
       <div class="viewport" data-layout=${mode} style=${styleMap(this.scrollerProperties())}>
         ${mode === 'stack' ? this.renderStackChrome(layout) : nothing}
         <div class="scroller" part="scroller" data-layout=${mode} ${ref(this.scrollerRef)}>
@@ -364,13 +401,11 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
   }
 
   /**
-   * Custom properties for the scroller: the consumer's theme, then the measured
-   * geometry.
+   * The geometry, as custom properties.
    *
-   * Geometry wins deliberately. `rowHeight` is what the layout engine used to
-   * decide how many rows fit an instance, so CSS must lay rows out at exactly
-   * that height or every instance quietly overflows — a theme cannot be allowed
-   * to disagree with the arithmetic. Everything else the theme owns outright.
+   * Set even where it came from a token to begin with. The layout decided how
+   * many rows fit from these numbers, so CSS has to lay rows out at exactly
+   * them, or every instance quietly overflows.
    */
   private scrollerProperties(): Record<string, string> {
     const controller = this.controller;
@@ -379,8 +414,7 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
     const viewport = controller.pipeline.viewport;
     const bandHeight = controller.registry.headerBandHeight();
     return {
-      ...themeToCustomProperties(controller.options.theme ?? {}),
-      '--grid-row-height': `${viewport.rowHeight}px`,
+      [propertyOf(tokens.row.height)]: `${viewport.rowHeight}px`,
       /*
        * The heading row alone, not the whole header.
        *
@@ -389,9 +423,9 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
        * how many rows fit. The heading row itself must not grow by the band's
        * height as well, or the header is charged for it twice.
        */
-      '--grid-header-height': `${viewport.headerHeight - bandHeight}px`,
+      [propertyOf(tokens.header.height)]: `${viewport.headerHeight - bandHeight}px`,
       '--_grid-header-band-height': `${bandHeight}px`,
-      '--grid-instance-gap': `${viewport.instanceGap}px`,
+      [propertyOf(tokens.instance.gap)]: `${viewport.instanceGap}px`,
       '--_grid-scroll-left': `${this.bodyScrollLeft}px`,
       '--_grid-scrollbar-width': `${this.scrollbarWidth}px`,
     };
@@ -408,11 +442,7 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
           class="instance-slot"
           data-instance-id=${instance.id}
           style=${styleMap({
-            // The layout engine sizes an instance to its columns, which is its
-            // *content*. The border is chrome around that, so it is added here
-            // — with it inside, the last column overflowed the padding box and
-            // was clipped, taking the focus ring's right edge with it.
-            '--_grid-instance-width': `calc(${instance.width}px + 2 * ${tokens.instanceBorderWidth.cssText})`,
+            '--_grid-instance-width': `${instance.width}px`,
             '--_grid-instance-height': `${height}px`,
           })}
           ${ref((element) => this.observeSlot(element))}
@@ -441,7 +471,7 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
       0,
       layout.totalHeight -
         instance.offset -
-        instance.rows.length * (this.controller?.options.rowHeight ?? 32),
+        instance.rows.length * (this.controller?.pipeline.viewport.rowHeight ?? 0),
     );
 
     // Group headings for the rows currently in view, pinned under the column
@@ -449,7 +479,7 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
     // flow layout re-emits at a break — so core pins them without knowing what a
     // group is.
     const stickyRows = layout.stickyRows ?? [];
-    const rowHeight = this.controller?.pipeline.viewport.rowHeight ?? 32;
+    const rowHeight = this.controller?.pipeline.viewport.rowHeight ?? 0;
     const stickyInstance = this.stickyInstanceFor(instance, stickyRows);
 
     return html`
@@ -565,6 +595,25 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
   private observeSlot(element: Element | undefined): void {
     if (!element || !this.virtualizer) return;
     this.virtualizer.observe(element);
+  }
+
+  /**
+   * Hands the layout what the size tokens come to.
+   *
+   * Measured from elements rather than parsed, so a token can be any length CSS
+   * takes: a `calc()`, or `rem`.
+   */
+  private measureSizes(): void {
+    const { heightsRef, gapRef } = this;
+    if (!heightsRef.value || !gapRef.value) return;
+    // The computed size, which a transform on an ancestor does not change.
+    const heights = getComputedStyle(heightsRef.value);
+    const rowHeight = parseFloat(heights.height);
+    const headerHeight = parseFloat(heights.width);
+    const instanceGap = parseFloat(getComputedStyle(gapRef.value).width);
+    // Zero without the design system's stylesheet, when no token has a value.
+    if (!(rowHeight > 0 && headerHeight > 0 && instanceGap >= 0)) return;
+    this.controller?.setTokenSizes({ rowHeight, headerHeight, instanceGap });
   }
 
   private syncScrollBehaviour(): void {

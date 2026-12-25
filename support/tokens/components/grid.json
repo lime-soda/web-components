@@ -1,214 +1,270 @@
 {
   "grid": {
-    "$description": "Design tokens for the horizontal-flow data grid",
-    "font": {
-      "$type": "fontFamily",
-      "$value": "{font.family.sans}",
-      "$description": "Font stack for the whole grid"
-    },
-    "fontSize": {
-      "$type": "dimension",
-      "$value": "{font.size.sm}",
-      "$description": "Base cell font size"
-    },
-    "headerFontSize": {
-      "$type": "dimension",
-      "$value": "{font.size.xs}",
-      "$description": "Header font size, where it differs from cells"
-    },
-    "headerFontWeight": {
-      "$type": "fontWeight",
-      "$value": "{font.weight.medium}",
-      "$description": "Header font weight"
-    },
-    "rowHeight": {
-      "$type": "dimension",
-      "$value": "{size.space.6}",
-      "$description": "Height of a data row, which also decides how many rows fit in an instance"
-    },
-    "headerHeight": {
-      "$type": "dimension",
-      "$value": "{size.space.6}",
-      "$description": "Height of the header row"
-    },
-    "cellPaddingX": {
-      "$type": "dimension",
-      "$value": "{theme.spacing.component.sm}",
-      "$description": "Horizontal padding inside a cell"
-    },
-    "gapSmall": {
-      "$type": "dimension",
-      "$value": "{size.space.half}",
-      "$description": "Between a control and its adornment — a sort arrow and its order badge"
-    },
-    "gapMedium": {
-      "$type": "dimension",
-      "$value": "{size.space.1}",
-      "$description": "Between the parts of a header cell"
-    },
-    "gapLarge": {
-      "$type": "dimension",
-      "$value": "{size.space.2}",
-      "$description": "Between a header's label and the controls beside it"
-    },
-    "instanceGap": {
-      "$type": "dimension",
-      "$value": "{theme.spacing.component.md}",
-      "$description": "Gap between instances in the flow layout"
-    },
-    "radius": {
-      "$type": "dimension",
-      "$value": "{theme.radius.sm}",
-      "$description": "Corner radius on instances and controls"
-    },
-    "treeIndent": {
-      "$type": "dimension",
-      "$value": "{theme.spacing.component.lg}",
-      "$description": "Indent applied per tree depth level"
-    },
-    "surface": {
+    "$description": "Design tokens for the data grid, grouped by the part they style",
+    "background": {
       "$type": "color",
       "$value": "{theme.color.background.surface}",
       "$description": "Behind the whole grid, including the gaps between instances"
     },
-    "background": {
-      "$type": "color",
-      "$value": "{theme.color.background.default}",
-      "$description": "An instance's own background"
+    "font": {
+      "family": {
+        "$type": "fontFamily",
+        "$value": "{font.family.sans}",
+        "$description": "Font stack for the whole grid"
+      },
+      "size": {
+        "$type": "dimension",
+        "$value": "{font.size.sm}",
+        "$description": "Font size of cells"
+      }
     },
-    "headerBackground": {
-      "$type": "color",
-      "$value": "{theme.color.background.muted}",
-      "$description": "Header background"
+    "cell": {
+      "text": {
+        "$type": "color",
+        "$value": "{theme.color.text.default}",
+        "$description": "Cell text"
+      },
+      "paddingX": {
+        "$type": "dimension",
+        "$value": "{theme.spacing.component.sm}",
+        "$description": "Space at either side of a cell's content"
+      },
+      "border": {
+        "$type": "border",
+        "$value": {
+          "color": "{theme.color.border.muted}",
+          "width": "{size.borderWidth.thin}",
+          "style": "{size.borderStyle.solid}"
+        },
+        "$description": "Lines between cells, to the right and below"
+      },
+      "numericVariant": {
+        "$value": "{font.numeric.variant}",
+        "$description": "Figure settings for cells: tabular widths so a column of prices aligns, and a slashed zero so 0 and O are not confusable in an instrument code"
+      }
     },
-    "placeholderBackground": {
-      "$type": "color",
-      "$value": "{theme.color.background.default}",
-      "$description": "Background of an offscreen instance placeholder"
+    "row": {
+      "height": {
+        "$type": "dimension",
+        "$value": "{size.space.6}",
+        "$description": "Height of a row, which also decides how many fit in an instance. The rowHeight option overrides it"
+      },
+      "backgroundHover": {
+        "$type": "color",
+        "$value": "{theme.color.background.muted}",
+        "$description": "Background of a hovered row"
+      },
+      "backgroundSelected": {
+        "$type": "color",
+        "$value": "{theme.color.accentSubtle}",
+        "$description": "Background of a selected row. The design system accent wash, so selection reads the same here as it does on any other control"
+      }
     },
-    "text": {
-      "$type": "color",
-      "$value": "{theme.color.text.default}",
-      "$description": "Cell text"
+    "header": {
+      "height": {
+        "$type": "dimension",
+        "$value": "{size.space.6}",
+        "$description": "Height of the headings. The headerHeight option overrides it"
+      },
+      "background": {
+        "$type": "color",
+        "$value": "{theme.color.background.muted}",
+        "$description": "Background of the headings"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{theme.color.text.default}",
+        "$description": "Heading text"
+      },
+      "fontSize": {
+        "$type": "dimension",
+        "$value": "{font.size.xs}",
+        "$description": "Font size of the headings"
+      },
+      "fontWeight": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.medium}",
+        "$description": "Font weight of the headings"
+      },
+      "paddingX": {
+        "$type": "dimension",
+        "$value": "{theme.spacing.component.sm}",
+        "$description": "Space at either side of a heading's content"
+      },
+      "gap": {
+        "$type": "dimension",
+        "$value": "{size.space.2}",
+        "$description": "Between a heading's label and the controls beside it"
+      },
+      "labelGap": {
+        "$type": "dimension",
+        "$value": "{size.space.1}",
+        "$description": "Between the parts of a heading's label"
+      },
+      "border": {
+        "$type": "border",
+        "$value": {
+          "color": "{theme.color.border.muted}",
+          "width": "{size.borderWidth.thin}",
+          "style": "{size.borderStyle.solid}"
+        },
+        "$description": "Lines between headings"
+      },
+      "divider": {
+        "$type": "border",
+        "$value": {
+          "color": "{theme.color.border.default}",
+          "width": "{size.borderWidth.medium}",
+          "style": "{size.borderStyle.solid}"
+        },
+        "$description": "Line between the headings and the rows"
+      },
+      "bandBorder": {
+        "$type": "border",
+        "$value": {
+          "color": "{theme.color.border.default}",
+          "width": "{size.borderWidth.thin}",
+          "style": "{size.borderStyle.solid}"
+        },
+        "$description": "Line below a strip of controls that a module puts under the headings"
+      }
     },
-    "textMuted": {
-      "$type": "color",
-      "$value": "{theme.color.text.muted}",
-      "$description": "Secondary text, such as a sort order badge"
-    },
-    "headerText": {
-      "$type": "color",
-      "$value": "{theme.color.text.default}",
-      "$description": "Header label text"
-    },
-    "border": {
-      "$type": "color",
-      "$value": "{theme.color.border.default}",
-      "$description": "Instance outlines and the header's bottom rule"
-    },
-    "borderSubtle": {
-      "$type": "color",
-      "$value": "{theme.color.border.muted}",
-      "$description": "Lines between rows and columns, quieter than the border"
+    "instance": {
+      "background": {
+        "$type": "color",
+        "$value": "{theme.color.background.default}",
+        "$description": "Background of an instance"
+      },
+      "placeholderBackground": {
+        "$type": "color",
+        "$value": "{theme.color.background.default}",
+        "$description": "Background of an instance that is offscreen"
+      },
+      "border": {
+        "$type": "border",
+        "$value": {
+          "color": "{theme.color.border.default}",
+          "width": "{size.borderWidth.thin}",
+          "style": "{size.borderStyle.solid}"
+        },
+        "$description": "Outline of an instance"
+      },
+      "radius": {
+        "$type": "dimension",
+        "$value": "{theme.radius.sm}",
+        "$description": "Corner radius of an instance"
+      },
+      "gap": {
+        "$type": "dimension",
+        "$value": "{theme.spacing.component.md}",
+        "$description": "Space between instances in the flow layout. The instanceGap option overrides it"
+      }
     },
     "focus": {
-      "$type": "color",
-      "$value": "{theme.color.focus}",
-      "$description": "Focus ring colour"
+      "width": {
+        "$type": "dimension",
+        "$value": "{size.borderWidth.medium}",
+        "$description": "Thickness of the focus ring"
+      },
+      "offset": {
+        "$type": "dimension",
+        "$value": "{size.borderWidth.thin}",
+        "$description": "Gap between a control and its focus ring. A cell's ring is drawn inside it"
+      },
+      "color": {
+        "$type": "color",
+        "$value": "{theme.color.focus}",
+        "$description": "Colour of the focus ring"
+      }
     },
-    "accent": {
-      "$type": "color",
-      "$value": "{theme.color.accent}",
-      "$description": "Colour of a ticked selection checkbox. Follows the design system accent"
+    "flash": {
+      "up": {
+        "$type": "color",
+        "$value": "color-mix(in srgb, {theme.color.success.background} 35%, transparent)",
+        "$description": "Flash colour when a value rises, following the trading convention of green for up"
+      },
+      "down": {
+        "$type": "color",
+        "$value": "color-mix(in srgb, {theme.color.error.background} 35%, transparent)",
+        "$description": "Flash colour when a value falls"
+      },
+      "neutral": {
+        "$type": "color",
+        "$value": "color-mix(in srgb, {theme.color.text.muted} 35%, transparent)",
+        "$description": "Flash colour when the direction is unknown or disabled"
+      },
+      "duration": {
+        "$type": "duration",
+        "$value": "{motion.duration.slower}",
+        "$description": "How long a flash lasts"
+      }
     },
-    "focusWidth": {
-      "$type": "dimension",
-      "$value": "{size.borderWidth.medium}",
-      "$description": "Focus ring width"
+    "tree": {
+      "indent": {
+        "$type": "dimension",
+        "$value": "{theme.spacing.component.lg}",
+        "$description": "Indent for each level of a tree"
+      }
     },
-    "focusOffset": {
-      "$type": "dimension",
-      "$value": "{size.borderWidth.thin}",
-      "$description": "Space between a control and its focus ring"
+    "expander": {
+      "size": {
+        "$type": "dimension",
+        "$value": "{size.space.4}",
+        "$description": "Width of the button that expands a row"
+      },
+      "fontSize": {
+        "$type": "dimension",
+        "$value": "{font.size.xs}",
+        "$description": "Size of its triangle"
+      },
+      "color": {
+        "$type": "color",
+        "$value": "{theme.color.text.muted}",
+        "$description": "Colour of its triangle"
+      },
+      "transition": {
+        "$type": "transition",
+        "$value": {
+          "delay": "0",
+          "duration": "{motion.duration.fast}",
+          "timingFunction": "{motion.easing.easeOut}"
+        },
+        "$description": "Timing of the turn as a row opens or closes"
+      }
     },
-    "selectionBackground": {
-      "$type": "color",
-      "$value": "{theme.color.accentSubtle}",
-      "$description": "Background of a selected row. The design system accent wash, so selection reads the same here as it does on a checkbox or any other control"
+    "sort": {
+      "color": {
+        "$type": "color",
+        "$value": "{theme.color.text.muted}",
+        "$description": "Colour of the sort arrow"
+      },
+      "fontSize": {
+        "$type": "dimension",
+        "$value": "{font.size.xs}",
+        "$description": "Size of the sort arrow"
+      },
+      "orderFontSize": {
+        "$type": "dimension",
+        "$value": "{font.size.xs}",
+        "$description": "Size of the number beside it, shown when more than one column is sorted"
+      },
+      "gap": {
+        "$type": "dimension",
+        "$value": "{size.space.half}",
+        "$description": "Between the arrow and that number"
+      }
     },
-    "hoverBackground": {
-      "$type": "color",
-      "$value": "{theme.color.background.muted}",
-      "$description": "Background of a hovered row"
-    },
-    "flashUp": {
-      "$type": "color",
-      "$value": "color-mix(in srgb, {theme.color.success.background} 35%, transparent)",
-      "$description": "Flash colour when a value rises, following the trading convention of green for up"
-    },
-    "flashDown": {
-      "$type": "color",
-      "$value": "color-mix(in srgb, {theme.color.error.background} 35%, transparent)",
-      "$description": "Flash colour when a value falls"
-    },
-    "flashNeutral": {
-      "$type": "color",
-      "$value": "color-mix(in srgb, {theme.color.text.muted} 35%, transparent)",
-      "$description": "Flash colour when the direction is unknown or disabled"
-    },
-    "flashDuration": {
-      "$type": "duration",
-      "$value": "{motion.duration.slower}",
-      "$description": "How long a cell flash lasts"
-    },
-    "instanceBorderWidth": {
-      "$type": "dimension",
-      "$value": "{size.borderWidth.thin}",
-      "$description": "Border around an instance. Also read when sizing the slot, so the columns inside fit the content box rather than being clipped by it"
-    },
-    "separatorWidth": {
-      "$type": "dimension",
-      "$value": "{size.borderWidth.thin}",
-      "$description": "Lines between cells, rows and headings"
-    },
-    "headerSeparatorWidth": {
-      "$type": "dimension",
-      "$value": "{size.borderWidth.medium}",
-      "$description": "Line between the headings and the rows"
-    },
-    "disabledOpacity": {
-      "$type": "number",
-      "$value": "0.4",
-      "$description": "Opacity of a disabled control, such as a checkbox on a row that cannot be selected"
-    },
-    "treeExpanderSize": {
-      "$type": "dimension",
-      "$value": "{size.space.4}",
-      "$description": "Hit area of the tree expander"
-    },
-    "treeExpanderFontSize": {
-      "$type": "dimension",
-      "$value": "{font.size.xs}",
-      "$description": "Size of the expander's triangle"
-    },
-    "treeExpanderDuration": {
-      "$type": "duration",
-      "$value": "{motion.duration.fast}",
-      "$description": "How long the expander takes to turn"
-    },
-    "sortIndicatorFontSize": {
-      "$type": "dimension",
-      "$value": "{font.size.xs}",
-      "$description": "Size of the sort direction arrow in a header"
-    },
-    "sortOrderFontSize": {
-      "$type": "dimension",
-      "$value": "{font.size.xs}",
-      "$description": "Size of the sort position badge, shown when more than one column is sorted"
-    },
-    "numericVariant": {
-      "$value": "{font.numeric.variant}",
-      "$description": "Figure settings for cells: tabular widths so a column of prices aligns, and a slashed zero so 0 and O are not confusable in an instrument code"
+    "checkbox": {
+      "color": {
+        "$type": "color",
+        "$value": "{theme.color.accent}",
+        "$description": "Colour of a ticked selection checkbox"
+      },
+      "disabledOpacity": {
+        "$type": "number",
+        "$value": "0.4",
+        "$description": "Opacity of the checkbox on a row that cannot be selected"
+      }
     }
   }
 }

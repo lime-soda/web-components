@@ -26,16 +26,16 @@ export class GridHeaderCell extends SignalWatcher(LitElement) {
     :host {
       display: flex;
       align-items: center;
-      gap: ${tokens.gapLarge};
+      gap: ${tokens.header.gap};
       box-sizing: border-box;
-      padding: 0 ${tokens.cellPaddingX};
+      padding: 0 ${tokens.header.paddingX};
       height: 100%;
-      background: ${tokens.headerBackground};
-      border-bottom: ${tokens.headerSeparatorWidth} solid ${tokens.border};
-      border-right: ${tokens.separatorWidth} solid ${tokens.borderSubtle};
-      color: ${tokens.headerText};
-      font-weight: ${tokens.headerFontWeight};
-      font-size: ${tokens.headerFontSize};
+      background: ${tokens.header.background};
+      border-bottom: ${tokens.header.divider};
+      border-right: ${tokens.header.border};
+      color: ${tokens.header.text};
+      font-weight: ${tokens.header.fontWeight};
+      font-size: ${tokens.header.fontSize};
       overflow: hidden;
     }
 
@@ -60,8 +60,8 @@ export class GridHeaderCell extends SignalWatcher(LitElement) {
      * nothing at all.
      */
     :host([data-focused]) {
-      outline: ${tokens.focusWidth} solid ${tokens.focus};
-      outline-offset: calc(-1 * ${tokens.focusWidth});
+      outline: ${tokens.focus.width} solid ${tokens.focus.color};
+      outline-offset: calc(-1 * ${tokens.focus.width});
     }
 
     /* No label to sit beside, so whatever a module contributed is centred. */
@@ -88,14 +88,14 @@ export class GridHeaderCell extends SignalWatcher(LitElement) {
     }
 
     .label.activatable:focus-visible {
-      outline: ${tokens.focusWidth} solid ${tokens.focus};
-      outline-offset: calc(-1 * ${tokens.focusWidth});
+      outline: ${tokens.focus.width} solid ${tokens.focus.color};
+      outline-offset: calc(-1 * ${tokens.focus.width});
     }
 
     .slots {
       display: flex;
       align-items: center;
-      gap: ${tokens.gapMedium};
+      gap: ${tokens.header.labelGap};
       flex: 0 0 auto;
     }
   `;

@@ -218,14 +218,14 @@ export class SortModule<TData = unknown> implements GridModule<TData, SortModelE
     .ls-grid-sort-indicator {
       display: inline-flex;
       align-items: center;
-      gap: ${tokens.gapSmall};
+      gap: ${tokens.sort.gap};
       flex: 0 0 auto;
-      font-size: ${tokens.sortIndicatorFontSize};
-      color: ${tokens.textMuted};
+      font-size: ${tokens.sort.fontSize};
+      color: ${tokens.sort.color};
     }
 
     .ls-grid-sort-order {
-      font-size: ${tokens.sortOrderFontSize};
+      font-size: ${tokens.sort.orderFontSize};
     }
   `;
 

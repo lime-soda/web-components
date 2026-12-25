@@ -33,11 +33,11 @@ export class GridCell extends SignalWatcher(LitElement) {
       align-items: center;
       box-sizing: border-box;
       overflow: hidden;
-      padding: 0 ${tokens.cellPaddingX};
-      border-right: ${tokens.separatorWidth} solid ${tokens.borderSubtle};
-      border-bottom: ${tokens.separatorWidth} solid ${tokens.borderSubtle};
-      color: ${tokens.text};
-      font-variant-numeric: ${tokens.numericVariant};
+      padding: 0 ${tokens.cell.paddingX};
+      border-right: ${tokens.cell.border};
+      border-bottom: ${tokens.cell.border};
+      color: ${tokens.cell.text};
+      font-variant-numeric: ${tokens.cell.numericVariant};
     }
 
     /*
@@ -91,23 +91,23 @@ export class GridCell extends SignalWatcher(LitElement) {
      * and says so here, so clicking and tabbing look the same.
      */
     :host([data-focused]) {
-      outline: ${tokens.focusWidth} solid ${tokens.focus};
-      outline-offset: calc(-1 * ${tokens.focusWidth});
+      outline: ${tokens.focus.width} solid ${tokens.focus.color};
+      outline-offset: calc(-1 * ${tokens.focus.width});
     }
 
     /* Applied by the selection module. A row is display:contents and has no box
        of its own, so the highlight is painted by its cells. */
     :host(.ls-grid-cell-selected) {
-      background: ${tokens.selectionBackground};
+      background: ${tokens.row.backgroundSelected};
     }
 
     /* Tracking a row across a monitor-wide grid is the whole reason this exists. */
     :host(.ls-grid-row-hover) {
-      background: ${tokens.hoverBackground};
+      background: ${tokens.row.backgroundHover};
     }
 
     :host(.ls-grid-row-hover.ls-grid-cell-selected) {
-      background: ${tokens.selectionBackground};
+      background: ${tokens.row.backgroundSelected};
     }
 
     /* Plain values: single line, ellipsised, vertically centred by the host. */

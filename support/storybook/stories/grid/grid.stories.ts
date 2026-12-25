@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import { createRef, ref } from 'lit/directives/ref.js';
-import type { ColumnDef, GridTheme, Grid, GridOptions } from '@lime-soda/grid';
+import type { ColumnDef, Grid, GridOptions } from '@lime-soda/grid';
 import '@lime-soda/grid';
 import '@lime-soda/grid/layouts';
 import { TreeModule } from '@lime-soda/grid/tree';
@@ -85,21 +85,6 @@ const columns: ColumnDef<Bond>[] = [
     enableCellFlash: false,
   },
 ];
-
-/**
- * A desk override, passed as a validated object rather than a stylesheet.
- *
- * Deliberately small: the colours come from the design system now, so what is
- * worth showing here is the shape of the API — only declared tokens are
- * accepted, and a typo throws instead of being ignored — not a second palette
- * competing with the first.
- */
-const deskTheme: GridTheme = {
-  // A desk that wants every last row, below even the dense default.
-  rowHeight: '22px',
-  // Long enough to catch out of the corner of an eye on a busy book.
-  flashDuration: '700ms',
-};
 
 interface Args {
   layout: 'flow' | 'stack';
@@ -352,7 +337,6 @@ export const Demo: StoryObj<Args> = {
       layout: args.layout,
       rowHeight: args.rowHeight,
       headerHeight: args.rowHeight,
-      theme: deskTheme,
       ariaLabel: `Bond market: ${args.instruments} instruments across ${args.groups} groups`,
       modules: [
         bondMarketTree,

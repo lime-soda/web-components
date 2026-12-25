@@ -1,13 +1,12 @@
 import * as tokens from '@lime-soda/tokens/grid';
 import type { CSSResult } from 'lit';
+import { propertyOf } from '../../theme/read-token.js';
 import { getCellValue } from '../../columns/resolve-columns.js';
 import type { CellContext, CellDecoration, GridModule, ModuleContext } from '../types.js';
 
 export type FlashDirection = 'up' | 'down' | 'neutral';
 
 export interface CellFlashModuleOptions {
-  /** Milliseconds. Defaults to the --grid-flash-duration theme value, 600ms. */
-  duration?: number;
   /**
    * Colour a rise green and a fall red, rather than flashing one colour.
    * On by default: direction is the point of a flash on a trading desk.
@@ -116,8 +115,7 @@ export class CellFlashModule<TData = unknown> implements GridModule<TData> {
     // palette ends up with greens nobody chose.
     if (colour === undefined) return;
 
-    const duration =
-      this.options.duration ?? readNumber(cell, tokens.flashDuration) ?? DEFAULT_DURATION;
+    const duration = readNumber(cell, tokens.flash.duration) ?? DEFAULT_DURATION;
 
     const animation = cell.animate(
       [{ backgroundColor: colour }, { backgroundColor: 'transparent' }],
@@ -141,20 +139,19 @@ export class CellFlashModule<TData = unknown> implements GridModule<TData> {
   private colourFor(cell: HTMLElement, direction: FlashDirection): string | undefined {
     const token =
       direction === 'up'
-        ? tokens.flashUp
+        ? tokens.flash.up
         : direction === 'down'
-          ? tokens.flashDown
-          : tokens.flashNeutral;
+          ? tokens.flash.down
+          : tokens.flash.neutral;
 
     const value = readToken(cell, token);
     return value === '' ? undefined : value;
   }
 }
 
-/** What a token comes to on an element. The export is `var(--name)`, for CSS. */
+/** What a token comes to on an element. */
 function readToken(element: HTMLElement, token: CSSResult): string {
-  const property = token.cssText.slice('var('.length, -1);
-  return getComputedStyle(element).getPropertyValue(property).trim();
+  return getComputedStyle(element).getPropertyValue(propertyOf(token)).trim();
 }
 
 /** Reads a token holding a CSS time as milliseconds. */

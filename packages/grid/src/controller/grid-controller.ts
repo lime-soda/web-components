@@ -4,7 +4,6 @@ import type { ColumnDefs, ColumnResolutionOptions, ResolvedColumn } from '../col
 import type { FocusController } from './focus-controller.js';
 import { createLayoutEngine } from '../layout/engine-registry.js';
 import type { LayoutResult, ViewportMetrics } from '../layout/types.js';
-import { type GridTheme, assertValidTheme } from '../theme/tokens.js';
 import { ModuleRegistry } from '../modules/module-registry.js';
 import type { GridModule } from '../modules/types.js';
 import { GridPipeline } from '../pipeline/grid-pipeline.js';
@@ -18,26 +17,25 @@ export interface GridOptions<TData = unknown> extends ColumnResolutionOptions<TD
   getRowId?: (data: TData) => string;
   modules?: readonly GridModule<TData>[];
   layout?: LayoutMode;
+  /** Height of a row, in px. Unset, it comes from the `--grid-row-height` token. */
   rowHeight?: number;
+  /** Height of the headings, in px. Unset, `--grid-header-height`. */
   headerHeight?: number;
+  /** Space between instances, in px. Unset, `--grid-instance-gap`. */
   instanceGap?: number;
   maxInstances?: number;
-  /**
-   * Theme tokens, applied as `--grid-*` custom properties on the grid.
-   *
-   * Validated on assignment: an unknown key or a value containing a declaration
-   * separator throws rather than being silently dropped. Anything left unset
-   * falls back to the stylesheet, so a partial theme is fine.
-   */
-  theme?: GridTheme;
   ariaLabel?: string;
 }
 
-const DEFAULTS = {
-  rowHeight: 32,
-  headerHeight: 32,
-  instanceGap: 16,
-} as const;
+/** The sizes the layout is worked out from. */
+export interface GridSizes {
+  readonly rowHeight: number;
+  readonly headerHeight: number;
+  readonly instanceGap: number;
+}
+
+/** What the tokens come to by default, until the element has measured them. */
+const DEFAULT_SIZES: GridSizes = { rowHeight: 24, headerHeight: 24, instanceGap: 8 };
 
 /**
  * Everything a grid instance owns, independent of the DOM.
@@ -54,10 +52,10 @@ export class GridController<TData = unknown> {
 
   private readonly optionsSignal: WritableSignal<GridOptions<TData>>;
   private readonly containerSignal: WritableSignal<{ width: number; height: number }>;
+  private tokenSizes = DEFAULT_SIZES;
   private readonly dispatcher: (type: string, detail: unknown) => void;
 
   constructor(options: GridOptions<TData>, dispatch: (type: string, detail: unknown) => void) {
-    if (options.theme !== undefined) assertValidTheme(options.theme);
     this.dispatcher = dispatch;
     this.optionsSignal = signal(options);
     this.containerSignal = signal({ width: 0, height: 0 });
@@ -107,7 +105,6 @@ export class GridController<TData = unknown> {
   }
 
   setOptions(next: Partial<GridOptions<TData>>): void {
-    if (next.theme !== undefined) assertValidTheme(next.theme);
     const merged = { ...this.optionsSignal.get(), ...next };
     this.optionsSignal.set(merged);
     this.registry.configure(asRecord(next));
@@ -123,6 +120,20 @@ export class GridController<TData = unknown> {
     this.syncViewport();
   }
 
+  /** What the size tokens come to, for the sizes the options leave unset. */
+  setTokenSizes(sizes: GridSizes): void {
+    const current = this.tokenSizes;
+    if (
+      current.rowHeight === sizes.rowHeight &&
+      current.headerHeight === sizes.headerHeight &&
+      current.instanceGap === sizes.instanceGap
+    ) {
+      return;
+    }
+    this.tokenSizes = sizes;
+    this.syncViewport();
+  }
+
   get layout(): ReadableSignal<LayoutResult> {
     return this.pipeline.layout;
   }
@@ -135,12 +146,12 @@ export class GridController<TData = unknown> {
   private syncViewport(): void {
     const options = this.optionsSignal.get();
     const container = this.containerSignal.get();
-    const rowHeight = options.rowHeight ?? DEFAULTS.rowHeight;
+    const rowHeight = options.rowHeight ?? this.tokenSizes.rowHeight;
     // Plus whatever a module has put beneath the headings. The engine sizes
     // instances from this, so a band the layout did not know about would push
     // the last row of every instance below the fold.
     const headerHeight =
-      (options.headerHeight ?? DEFAULTS.headerHeight) + this.registry.headerBandHeight();
+      (options.headerHeight ?? this.tokenSizes.headerHeight) + this.registry.headerBandHeight();
 
     const metrics: ViewportMetrics = {
       width: container.width,
@@ -150,7 +161,7 @@ export class GridController<TData = unknown> {
       rowHeight,
       headerHeight,
       instanceWidth: this.columns.get().reduce((total, column) => total + column.width, 0),
-      instanceGap: options.instanceGap ?? DEFAULTS.instanceGap,
+      instanceGap: options.instanceGap ?? this.tokenSizes.instanceGap,
       ...(options.maxInstances === undefined ? {} : { maxInstances: options.maxInstances }),
     };
 

@@ -749,49 +749,27 @@ its horizontal padding, so the renderer owns the full cell box.
 
 ## Theming
 
-Two ways in, both landing on the same custom properties.
-
-A typed theme object, validated on assignment:
-
-```ts
-import type { GridTheme } from '@lime-soda/grid';
-
-const theme: GridTheme = {
-  rowHeight: '28px',
-  background: '#1a1a1a',
-  text: '#e5e5e5',
-  border: '#333',
-  selectionBackground: 'rgb(59 130 246 / 18%)',
-  flashUp: 'rgb(34 197 94 / 35%)',
-  flashDown: 'rgb(239 68 68 / 35%)',
-};
-
-grid.gridOptions = { columns, theme };
-```
-
-Only declared tokens are accepted — an unknown key throws rather than being
-silently dropped, so a typo in a saved workspace surfaces immediately. A partial
-theme is fine; anything unset falls back to the stylesheet.
-
-Or set the properties directly, on the grid itself. They inherit from there
-through every shadow root, but the grid declares its own defaults, so a value on
-an ancestor does not reach it:
+Every colour, size, border and duration is a token, and each token is a CSS
+custom property. Set the ones you want on the grid:
 
 ```css
 ls-grid {
   --grid-row-height: 28px;
-  --grid-background: #1a1a1a;
-  --grid-text: #e5e5e5;
-  --grid-selection-background: rgb(59 130 246 / 18%);
+  --grid-cell-border: 1px dotted #ccc;
+  --grid-row-background-selected: rgb(59 130 246 / 18%);
 }
 ```
 
-The defaults come from the design system rather than from this package. Every
-`--grid-*` property is a design token declared in
-`support/tokens/components/grid.json` in terms of the semantic tier, so
-`--grid-border` is `var(--theme-color-border-default)` and inherits the palette,
-the spacing scale and the light/dark pair the rest of the system uses. The host
-adopts those declarations itself, so there is no stylesheet to import here.
+They reach every cell through its shadow root. The grid declares its own
+defaults, so set them on the grid and not on an ancestor, where they have no
+effect. A class works as well as the element name, and changing a token later
+takes effect straight away.
+
+The defaults come from the design system. Each token is declared in
+`support/tokens/components/grid.json` as an alias, so `--grid-focus-color` is
+`var(--theme-color-focus)`, and changing the design system's focus colour changes
+the grid's. The grid adopts these declarations itself, so there is no stylesheet
+to import for them.
 
 Light and dark follow `color-scheme`, because the semantic tier resolves through
 CSS `light-dark()`. Set it the way the design system does — `color-scheme: light`
@@ -805,39 +783,57 @@ import '@lime-soda/tokens/variables.css';
 ```
 
 The defaults are sized for a trading desk rather than for reading: 24px rows,
-12px cells and an 11px header, so a given monitor holds roughly a third more
-instruments than the 32px default it replaced.
+12px cells and an 11px header.
 
-Figures are set with `numericVariant`, which resolves to
+Figures are set with `--grid-cell-numeric-variant`, which resolves to
 `tabular-nums slashed-zero`. Tabular widths mean every digit occupies the same
 advance, so a column of prices aligns on the decimal without being set in a
 monospace face and without a number visibly reflowing as it ticks. The slashed
 zero is for instrument codes, where `0` and `O` sit next to each other.
 
-Every token maps to one property by the same rule — `selectionBackground` is
-`--grid-selection-background`:
+Tokens are named after the part they style:
 
-| Group      | Tokens                                                                                                                                                                                       |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Typography | `font` `fontSize` `headerFontSize` `headerFontWeight`                                                                                                                                        |
-| Metrics    | `rowHeight` `headerHeight` `cellPaddingX` `gapSmall` `gapMedium` `gapLarge` `instanceGap` `radius` `treeIndent`                                                                              |
-| Surfaces   | `surface` `background` `headerBackground` `placeholderBackground`                                                                                                                            |
-| Text       | `text` `textMuted` `headerText`                                                                                                                                                              |
-| Lines      | `border` `borderSubtle`                                                                                                                                                                      |
-| State      | `focus` `focusWidth` `focusOffset` `accent` `selectionBackground` `hoverBackground`                                                                                                          |
-| Flash      | `flashUp` `flashDown` `flashNeutral` `flashDuration`                                                                                                                                         |
-| Figures    | `numericVariant`                                                                                                                                                                             |
-| Controls   | `instanceBorderWidth` `separatorWidth` `headerSeparatorWidth` `disabledOpacity` `treeExpanderSize` `treeExpanderFontSize` `treeExpanderDuration` `sortIndicatorFontSize` `sortOrderFontSize` |
+| Part       | Tokens, each starting `--grid-`                                                                                                                                                                    |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Grid       | `background` `font-family` `font-size`                                                                                                                                                             |
+| Cell       | `cell-text` `cell-padding-x` `cell-border` `cell-numeric-variant`                                                                                                                                  |
+| Row        | `row-height` `row-background-hover` `row-background-selected`                                                                                                                                      |
+| Header     | `header-height` `header-background` `header-text` `header-font-size` `header-font-weight` `header-padding-x` `header-gap` `header-label-gap` `header-border` `header-divider` `header-band-border` |
+| Instance   | `instance-background` `instance-placeholder-background` `instance-border` `instance-radius` `instance-gap`                                                                                         |
+| Focus ring | `focus-width` `focus-offset` `focus-color`                                                                                                                                                         |
+| Flash      | `flash-up` `flash-down` `flash-neutral` `flash-duration`                                                                                                                                           |
+| Tree       | `tree-indent` `expander-size` `expander-font-size` `expander-color` `expander-transition`                                                                                                          |
+| Sort       | `sort-color` `sort-font-size` `sort-order-font-size` `sort-gap`                                                                                                                                    |
+| Checkbox   | `checkbox-color` `checkbox-disabled-opacity`                                                                                                                                                       |
 
-`rowHeight` is the one token the grid overrides: the layout engine has already
-used it to decide how many rows fit an instance, so CSS must lay them out at
-exactly that height. Set it through `gridOptions.rowHeight`.
+A border is one token holding its width, style and colour, as in CSS.
+`header-border` is the line between headings, and `header-divider` the line
+between the headings and the rows.
+
+`gridOptions.rowHeight`, `headerHeight` and `instanceGap` take a number of pixels
+and override their tokens, for a height that the application works out.
+
+In a module's own stylesheet, use the exports rather than the property names, so
+that a renamed token is a compile error:
+
+```ts
+import * as tokens from '@lime-soda/tokens/grid';
+
+const styles = css`
+  .my-badge {
+    border: ${tokens.cell.border};
+  }
+`;
+```
+
+Properties that start with `--_grid-` are measurements the grid passes to its own
+styles. Do not set them.
 
 No component uses inline styles — a test walks the source and fails on any, so
 every rule is reachable from a stylesheet. Module-contributed markup is styled
 the same way: a module ships a `styles` stylesheet that is adopted into the
 shadow roots its markup renders in, which is why the tree expander answers to
-`--grid-text-muted` like everything else.
+`--grid-expander-color`.
 
 For structure rather than colour, the elements expose `::part()`: `scroller`,
 `instance`, `instance-grid`, `placeholder`, `header-cell`, `header-label`,
