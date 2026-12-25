@@ -21,7 +21,16 @@
       // cache hit used to restore a `dist` with the JavaScript and none of the
       // declarations — invisible locally, where the files were already there,
       // and a package published without types in CI.
-      "outputs": ["dist/**/*.{js,css,map,ts}", "storybook-static/**"]
+      //
+      // `.json` for the same reason: the MCP server's build writes the combined
+      // manifest its component tools read, and it was published without one.
+      "outputs": ["dist/**/*.{js,css,map,ts,json}", "storybook-static/**"]
+    },
+    // The server ships a copy of every component's manifest, so those have to
+    // exist first. `^` reaches them through its devDependencies.
+    "@lime-soda/mcp-server#build": {
+      "dependsOn": ["^build", "^build:manifest", "typecheck", "check"],
+      "outputs": ["dist/**/*.{js,css,map,ts,json}"]
     },
     "build:manifest": {
       "dependsOn": ["^build"],

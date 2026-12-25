@@ -1,8 +1,8 @@
 {
   "mcpServers": {
     "lime-soda": {
-      "command": "./support/mcp-server/dist/index.js",
-      "args": [],
+      "command": "node",
+      "args": ["./support/mcp-server/dist/index.js"],
       "env": {
         "WORKSPACE_ROOT": "."
       }

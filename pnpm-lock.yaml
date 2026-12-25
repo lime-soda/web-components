@@ -181,6 +181,15 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
+      '@lime-soda/button':
+        specifier: workspace:*
+        version: link:../../packages/button
+      '@lime-soda/grid':
+        specifier: workspace:*
+        version: link:../../packages/grid
+      '@lime-soda/input':
+        specifier: workspace:*
+        version: link:../../packages/input
       '@types/node':
         specifier: ^24.19.2
         version: 24.19.2
@@ -190,6 +199,9 @@ importers:
       typescript:
         specifier: ~7.0.2
         version: 7.0.2
+      vitest:
+        specifier: 4.1.11
+        version: 4.1.11(@types/node@24.19.2)(@vitest/browser-playwright@4.1.11)(@vitest/browser-preview@4.1.11)(vite@7.3.1(@types/node@24.19.2)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))
 
   support/storybook:
     dependencies:
@@ -308,9 +320,33 @@ importers:
         specifier: ^4.0.5
         version: 4.0.5(@types/node@26.6.6)
     devDependencies:
+      '@lime-soda/tokens':
+        specifier: workspace:*
+        version: link:../../support/tokens
+      '@lime-soda/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
       '@types/minimist':
         specifier: ^1.2.5
         version: 1.2.5
+      '@vitest/browser-playwright':
+        specifier: 4.1.11
+        version: 4.1.11(playwright@1.64.1)(vite@7.3.1(@types/node@26.6.6)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.11)
+      axe-core:
+        specifier: ^4.14.0
+        version: 4.14.0
+      lit:
+        specifier: ^3.3.3
+        version: 3.3.3
+      playwright:
+        specifier: ^1.64.1
+        version: 1.64.1
+      typescript:
+        specifier: ~7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: 4.1.11
+        version: 4.1.11(@types/node@26.6.6)(@vitest/browser-playwright@4.1.11(playwright@1.64.1)(vite@7.3.1(@types/node@26.6.6)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.11))(@vitest/browser-preview@4.1.11)(vite@7.3.1(@types/node@26.6.6)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))
 
   tools/tsconfig: {}
 

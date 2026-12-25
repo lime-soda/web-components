@@ -1,0 +1,36 @@
+import axe from 'axe-core';
+import { afterEach, expect, it } from 'vite-plus/test';
+import './{{pascalCase name}}.js';
+import type { {{pascalCase name}} } from './{{pascalCase name}}.js';
+
+let element: {{pascalCase name}} | undefined;
+
+const mount = async (): Promise<{{pascalCase name}}> => {
+  element = document.createElement('ls-{{name}}');
+  element.textContent = 'Content';
+  document.body.append(element);
+  await element.updateComplete;
+  return element;
+};
+
+afterEach(() => {
+  element?.remove();
+  element = undefined;
+});
+
+it('has no accessibility violations', async () => {
+  const results = await axe.run(await mount(), {
+    // Contrast depends on the page's theme, which the Storybook check covers.
+    rules: { 'color-contrast': { enabled: false } },
+  });
+
+  expect(results.violations.map((violation) => violation.id)).toEqual([]);
+});
+
+it('takes its appearance from its tokens', async () => {
+  const mounted = await mount();
+  mounted.style.setProperty('--{{name}}-padding', '7px');
+
+  const root = mounted.shadowRoot!.querySelector('[part="{{name}}"]')!;
+  expect(getComputedStyle(root).padding).toBe('7px');
+});

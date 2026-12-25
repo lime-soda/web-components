@@ -1,0 +1,46 @@
+import * as tokens from '@lime-soda/tokens/{{name}}';
+import { LitElement, css, html } from 'lit';
+import { customElement, property } from 'lit/decorators.js';
+
+/**
+ * {{pascalCase name}} element.
+ *
+ * @slot - The content
+ * @csspart {{name}} - The root element
+ *
+ * @customElement ls-{{name}}
+ */
+@customElement('ls-{{name}}')
+export class {{pascalCase name}} extends LitElement {
+  // `tokens.props` declares this component's `--{{name}}-*` custom properties in
+  // terms of the design system's semantic tier, so nothing here is a literal.
+  static override styles = [
+    tokens.props,
+    css`
+      :host {
+        display: block;
+      }
+
+      div {
+        padding: ${tokens.padding};
+        border-radius: ${tokens.radius};
+        background: ${tokens.background};
+        color: ${tokens.text};
+      }
+    `,
+  ];
+
+  /** An example property. Standard decorators need the `accessor` keyword. */
+  @property({ reflect: true })
+  accessor variant = 'default';
+
+  override render(): unknown {
+    return html`<div part="{{name}}"><slot></slot></div>`;
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'ls-{{name}}': {{pascalCase name}};
+  }
+}

@@ -26,7 +26,8 @@ let cssVariablesCache: CSSVariable[] | null = null;
 // Debug logging helper
 function debugLog(message: string, data?: unknown): void {
   if (process.env.DEBUG_TOKENS === 'true') {
-    console.log(`[DEBUG TOKENS] ${message}`, data ? JSON.stringify(data, null, 2) : '');
+    // stderr: stdout is the protocol's.
+    console.error(`[DEBUG TOKENS] ${message}`, data ? JSON.stringify(data, null, 2) : '');
   }
 }
 
@@ -242,7 +243,7 @@ export function clearCache(): void {
 // Helper function to enable debug mode
 export function enableDebugMode(): void {
   process.env.DEBUG_TOKENS = 'true';
-  console.log('Debug mode enabled for tokens');
+  console.error('Debug mode enabled for tokens');
 }
 
 // Helper function to get cache status

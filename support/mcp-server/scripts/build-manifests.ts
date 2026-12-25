@@ -1,11 +1,17 @@
 #!/usr/bin/env tsx
 
 import { writeFile, mkdir } from 'node:fs/promises';
-import { resolve, dirname } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { glob } from 'glob';
 import type { Package } from 'custom-elements-manifest';
 import { readJsonFile } from '../src/utils/filesystem.js';
 import { extractComponentInfo, type ComponentInfo } from '../src/utils/manifest.js';
+
+interface PackageJson {
+  name: string;
+  customElements?: string;
+  devDependencies?: Record<string, string>;
+}
 
 interface CombinedManifest {
   components: ComponentInfo[];
@@ -16,26 +22,35 @@ async function buildCombinedManifest(): Promise<void> {
   console.log('Building combined manifest from custom-elements.json files...');
 
   const workspaceRoot = resolve(process.cwd(), '../..');
-  const manifestPaths = await glob('packages/*/custom-elements.json', {
-    cwd: workspaceRoot,
-  });
+  const server = await readJsonFile<PackageJson>(resolve(process.cwd(), 'package.json'));
+  const packageFiles = await glob('packages/*/package.json', { cwd: workspaceRoot });
 
   const components: ComponentInfo[] = [];
 
-  for (const manifestPath of manifestPaths) {
-    const fullManifestPath = resolve(workspaceRoot, manifestPath);
-    const packagePath = dirname(fullManifestPath);
-    const packageName = packagePath.split('/').pop() || '';
+  for (const packageFile of packageFiles.sort()) {
+    const component = await readJsonFile<PackageJson>(resolve(workspaceRoot, packageFile));
+    if (!component?.customElements) continue;
 
-    console.log(`Processing ${manifestPath}...`);
-
-    const manifest = await readJsonFile<Package>(fullManifestPath);
-    if (!manifest) {
-      console.warn(`Failed to read manifest: ${fullManifestPath}`);
-      continue;
+    // Turbo builds what this package depends on first, and nothing else. A
+    // component left out would be here or not depending on which build won, so
+    // it is an error every time rather than a gap some of the time.
+    if (!server?.devDependencies?.[component.name]) {
+      throw new Error(
+        `${component.name} is not in the MCP server's devDependencies, so its manifest may not ` +
+          `be built yet. Add "${component.name}": "workspace:*".`,
+      );
     }
 
-    const componentInfos = extractComponentInfo(manifest, packageName, packagePath);
+    const packagePath = dirname(packageFile);
+    const manifestPath = join(packagePath, component.customElements);
+    console.log(`Processing ${manifestPath}...`);
+
+    const manifest = await readJsonFile<Package>(resolve(workspaceRoot, manifestPath));
+    if (!manifest) {
+      throw new Error(`${manifestPath} is missing. Run \`pnpm build\` from the workspace root.`);
+    }
+
+    const componentInfos = extractComponentInfo(manifest, basename(packagePath), packagePath);
     components.push(...componentInfos);
 
     console.log(`  Found ${componentInfos.length} components`);
