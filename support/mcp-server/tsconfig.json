@@ -1,9 +1,5 @@
 {
   "extends": "@lime-soda/tsconfig",
-  "compilerOptions": {
-    "noEmit": false,
-    "outDir": "./dist",
-    "rootDir": "./"
-  },
-  "include": ["index.ts", "scripts/**/*.ts", "src/**/*.ts"]
+  "compilerOptions": { "types": ["node"] },
+  "include": ["index.ts", "scripts/**/*.ts", "src/**/*.ts", "test/**/*.ts"]
 }
