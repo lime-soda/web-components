@@ -42,7 +42,7 @@ It does not take part in a form yet, so its value is not submitted with one.
 
 | Name          | Type                                       | Default  | Description                                     |
 | ------------- | ------------------------------------------ | -------- | ----------------------------------------------- |
-| `label`       | `string`                                   | `''`     | The accessible name. There is no visible label  |
+| `label`       | `string`                                   | `''`     | Read out by screen readers, not shown           |
 | `value`       | `string`                                   | `''`     | The text                                        |
 | `placeholder` | `string`                                   | `''`     | The hint shown while it is empty                |
 | `type`        | `'text' \| 'search' \| 'number' \| 'date'` | `'text'` | What it accepts, and what it is announced as    |

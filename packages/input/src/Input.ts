@@ -112,13 +112,7 @@ export class Input extends LitElement {
   @property()
   accessor placeholder = '';
 
-  /**
-   * The accessible name.
-   *
-   * Required in practice: this renders a bare input with no visible label of
-   * its own, so without one a reader is told "edit text, blank" and left to
-   * work out what it is for.
-   */
+  /** Read out by screen readers, not shown. Says what the input is for. */
   @property()
   accessor label = '';
 

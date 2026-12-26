@@ -42,8 +42,7 @@ const meta: Meta<Args> = {
   argTypes: {
     label: {
       control: 'text',
-      description:
-        'The accessible name. There is no visible label, so without one a reader is told “edit text, blank”.',
+      description: 'Read out by screen readers, not shown. Says what the input is for.',
     },
     type: {
       control: 'inline-radio',
