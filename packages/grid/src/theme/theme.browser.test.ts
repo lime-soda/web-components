@@ -151,37 +151,28 @@ describe('what the grid must never put in a style attribute', () => {
     expect(indicator.classList.contains('ls-grid-sort-indicator')).toBe(true);
   });
 
-  it('styles the selection checkbox by class, not inline', async () => {
-    const grid = await mount();
-    const checkbox = cellFor(rows(grid)[0]!, 'ls-grid-selection').shadowRoot!.querySelector(
-      'ls-grid-selection-checkbox',
-    )!;
-    const input = checkbox.shadowRoot!.querySelector('input')!;
+  const checkboxOf = (grid: Grid<Row>) =>
+    cellFor(rows(grid)[0]!, 'ls-grid-selection')
+      .shadowRoot!.querySelector('ls-grid-selection-checkbox')!
+      .shadowRoot!.querySelector('ls-checkbox')!;
 
-    expect(input.getAttribute('style')).toBeNull();
-    expect(input.classList.contains('ls-grid-checkbox')).toBe(true);
+  it('styles the selection checkbox by class, not inline', async () => {
+    const checkbox = checkboxOf(await mount());
+
+    expect(checkbox.getAttribute('style')).toBeNull();
+    expect(checkbox.classList.contains('ls-grid-checkbox')).toBe(true);
   });
 
-  it('takes the checkbox accent from the design system, not from the focus colour', async () => {
-    // A ticked checkbox is painted by `accent-color`, which no token can reach
-    // on its own — it is the one place a real declaration has to carry a
-    // token through. This used to borrow `--grid-focus`, so a checked box was
-    // the focus-ring colour: a ring says "the keyboard is here", an accent
-    // says "this is on".
-    const grid = await mount();
-    const checkbox = cellFor(rows(grid)[0]!, 'ls-grid-selection').shadowRoot!.querySelector(
-      'ls-grid-selection-checkbox',
-    )!;
-    const input = checkbox.shadowRoot!.querySelector('input')!;
+  it('gives the selection checkbox the size and colour of its own tokens', async () => {
+    const grid = await mount({}, '--grid-checkbox-size: 20px; --grid-checkbox-color: rgb(1, 2, 3)');
+    grid.api.setRowSelected('g', true);
+    await settle();
+    const checkbox = checkboxOf(grid);
+    const field = checkbox.shadowRoot!.querySelector('input')!;
 
-    const accent = getComputedStyle(input).accentColor;
-    const themeAccent = getComputedStyle(document.documentElement)
-      .getPropertyValue('--theme-color-accent')
-      .trim();
-
-    expect(accent).not.toBe('auto');
-    expect(accent).not.toBe(getComputedStyle(grid).getPropertyValue('--grid-focus-color').trim());
-    expect(themeAccent).not.toBe('');
+    expect(checkbox.getBoundingClientRect().width).toBe(20);
+    expect(field.checked).toBe(true);
+    expect(getComputedStyle(field).backgroundColor).toBe('rgb(1, 2, 3)');
   });
 });
 

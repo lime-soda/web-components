@@ -22,5 +22,17 @@
     "path": "packages/input/dist/index.js",
     "limit": "2.25 kB",
     "ignore": ["lit"]
+  },
+  {
+    "name": "checkbox",
+    "path": "packages/checkbox/dist/index.js",
+    "limit": "2.5 kB",
+    "ignore": ["lit"]
+  },
+  {
+    "name": "icon",
+    "path": "packages/icon/dist/index.js",
+    "limit": "1.5 kB",
+    "ignore": ["lit"]
   }
 ]

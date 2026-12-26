@@ -1,0 +1,19 @@
+{
+  "icon": {
+    "size": {
+      "$type": "dimension",
+      "$value": "{size.space.4}",
+      "$description": "Width and height of the icon"
+    },
+    "color": {
+      "$type": "color",
+      "$value": "currentColor",
+      "$description": "Colour of the icon. The text around it, unless set"
+    },
+    "strokeWidth": {
+      "$type": "number",
+      "$value": "2",
+      "$description": "Thickness of the lines, on the 16 by 16 grid an icon is drawn on"
+    }
+  }
+}

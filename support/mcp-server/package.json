@@ -39,7 +39,9 @@
   },
   "devDependencies": {
     "@lime-soda/button": "workspace:*",
+    "@lime-soda/checkbox": "workspace:*",
     "@lime-soda/grid": "workspace:*",
+    "@lime-soda/icon": "workspace:*",
     "@lime-soda/input": "workspace:*",
     "@types/node": "^24.19.2",
     "tsx": "^4.23.15",

@@ -1,6 +1,7 @@
 import { css, nothing } from 'lit';
 import { CellRendererElement } from '../../components/cell-renderer-element.js';
-import { type SelectionModule, selectionCheckboxTemplate } from './selection-module.js';
+import { checkboxStyles, selectionCheckboxTemplate } from './checkbox-template.js';
+import type { SelectionModule } from './selection-module.js';
 
 /**
  * The checkbox the selection module puts in its own column.
@@ -9,19 +10,22 @@ import { type SelectionModule, selectionCheckboxTemplate } from './selection-mod
  * repaints on its own when selection changes, instead of the whole row doing so.
  */
 export class GridSelectionCheckbox extends CellRendererElement {
-  static override styles = css`
-    /*
+  static override styles = [
+    checkboxStyles,
+    css`
+      /*
      * Fills the cell and centres the control. The cell drops its own padding for
      * element renderers, so the whole column width is available to centre in.
      */
-    :host {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      height: 100%;
-    }
-  `;
+      :host {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+      }
+    `,
+  ];
 
   override render(): unknown {
     const rowId = this.row?.rowId;

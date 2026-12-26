@@ -1,3 +1,4 @@
+import '@lime-soda/icon';
 import * as tokens from '@lime-soda/tokens/grid';
 import { css, html } from 'lit';
 import { getCellValue } from '../../columns/resolve-columns.js';
@@ -214,7 +215,7 @@ export class SortModule<TData = unknown> implements GridModule<TData, SortModelE
       align-items: center;
       gap: ${tokens.sort.gap};
       flex: 0 0 auto;
-      font-size: ${tokens.sort.fontSize};
+      --icon-size: ${tokens.sort.iconSize};
       color: ${tokens.sort.color};
     }
 
@@ -233,7 +234,7 @@ export class SortModule<TData = unknown> implements GridModule<TData, SortModelE
     const showOrder = this.model.length > 1;
 
     return html`<span class="ls-grid-sort-indicator" part="sort-indicator"
-      >${direction === 'asc' ? '\u25B2' : '\u25BC'}${
+      ><ls-icon name=${direction === 'asc' ? 'arrow-up' : 'arrow-down'}></ls-icon>${
         showOrder ? html`<sub class="ls-grid-sort-order">${position + 1}</sub>` : ''
       }</span
     >`;

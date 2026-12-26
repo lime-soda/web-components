@@ -1,4 +1,8 @@
-import * as tokens from '@lime-soda/tokens/grid';
+import {
+  type SelectionState,
+  checkboxStyles,
+  selectionCheckboxTemplate,
+} from './checkbox-template.js';
 import { css, html } from 'lit';
 import { defineElement } from '../../define-elements.js';
 import { GridSelectionCheckbox } from './selection-checkbox.js';
@@ -19,10 +23,9 @@ import type {
   RowDecoration,
 } from '../types.js';
 
-export type SelectionMode = 'single' | 'multi';
+export type { SelectionState };
 
-/** What a checkbox should show. Derived, never stored. */
-export type SelectionState = 'checked' | 'indeterminate' | 'unchecked';
+export type SelectionMode = 'single' | 'multi';
 
 const SELECTION_COL_ID = 'ls-grid-selection';
 
@@ -361,25 +364,9 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
       white-space: nowrap;
       border: 0;
     }
-
-    .ls-grid-checkbox {
-      cursor: pointer;
-      margin: 0;
-      accent-color: ${tokens.checkbox.color};
-    }
-
-    .ls-grid-checkbox:disabled {
-      cursor: default;
-      opacity: ${tokens.checkbox.disabledOpacity};
-    }
-
-    .ls-grid-checkbox:focus-visible {
-      outline: ${tokens.focus.width} ${tokens.focus.style} ${tokens.focus.color};
-      outline-offset: ${tokens.focus.offset};
-    }
   `;
 
-  readonly styles = SelectionModule.styles;
+  readonly styles = [SelectionModule.styles, checkboxStyles];
 
   /** Whether the module contributes its checkbox column. On unless refused. */
   private get hasCheckboxColumn(): boolean {
@@ -625,25 +612,6 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
     });
   }
 }
-
-export const selectionCheckboxTemplate = (
-  state: SelectionState,
-  disabled: boolean,
-  onChange: (checked: boolean, shiftKey: boolean) => void,
-) =>
-  html`<input
-    type="checkbox"
-    part="selection-checkbox"
-    .checked=${state === 'checked'}
-    .indeterminate=${state === 'indeterminate'}
-    ?disabled=${disabled}
-    aria-label=${state === 'checked' ? 'Deselect' : 'Select'}
-    @click=${(event: Event) => {
-      event.stopPropagation();
-      onChange((event.target as HTMLInputElement).checked, (event as MouseEvent).shiftKey);
-    }}
-    class="ls-grid-checkbox"
-  />`;
 
 /** One module may do a job; two cannot, and saying so early is the whole point. */
 function assertAtMostOne(what: string, providers: readonly { readonly id: string }[]): void {

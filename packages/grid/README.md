@@ -398,13 +398,13 @@ Measured with esbuild, minified and gzipped:
 | core only        | 33.8 kB   |
 | + cell-flash     | +0.7 kB   |
 | + selection/tree | +1.0 kB   |
-| + sort           | +1.3 kB   |
+| + sort           | +2.0 kB   |
 | + clipboard      | +0.9 kB   |
-| + tree           | +2.0 kB   |
-| + selection      | +2.8 kB   |
+| + tree           | +2.7 kB   |
+| + selection      | +4.9 kB   |
 | + filter         | +0.3 kB   |
 | + edit           | +5.0 kB   |
-| everything       | 46.9 kB   |
+| everything       | 48.4 kB   |
 
 A bundle-composition check in CI asserts that an unimported module leaves no
 trace in the output, so this cannot quietly regress.
@@ -826,9 +826,9 @@ Tokens are named after the part they style:
 | Instance   | `instance-background` `instance-placeholder-background` `instance-border` `instance-radius` `instance-gap`                                                                  |
 | Focus ring | `focus-width` `focus-style` `focus-offset` `focus-color`                                                                                                                    |
 | Flash      | `flash-up` `flash-down` `flash-neutral` `flash-duration` `flash-easing`                                                                                                     |
-| Tree       | `tree-indent` `expander-size` `expander-font-size` `expander-color` `expander-transition`                                                                                   |
-| Sort       | `sort-color` `sort-font-size` `sort-order-font-size` `sort-gap`                                                                                                             |
-| Checkbox   | `checkbox-color` `checkbox-disabled-opacity`                                                                                                                                |
+| Tree       | `tree-indent` `expander-size` `expander-icon-size` `expander-color` `expander-transition`                                                                                   |
+| Sort       | `sort-color` `sort-icon-size` `sort-order-font-size` `sort-gap`                                                                                                             |
+| Checkbox   | `checkbox-size` `checkbox-color` `checkbox-disabled-opacity`                                                                                                                |
 
 A border is one token holding its width, style and colour, as in CSS.
 `header-border` is the line between headings, and `header-divider` the line

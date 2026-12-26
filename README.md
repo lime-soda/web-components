@@ -46,6 +46,10 @@ pnpm create-component
 Customizable button component with multiple variants, full accessibility
 support, and extensive theming options.
 
+#### [`@lime-soda/checkbox`](./packages/checkbox/)
+
+Checkbox with ticked, partly ticked and disabled states.
+
 #### [`@lime-soda/grid`](./packages/grid/)
 
 Data grid that lays rows out horizontally: rows fill an instance to the viewport
@@ -53,6 +57,14 @@ height, then flow into another beside it, so one component fills a wide monitor
 without the application building multi-pane UX. Minimal core with tree data,
 sort, filter, selection, keyboard and cell flash as separately importable
 modules.
+
+#### [`@lime-soda/icon`](./packages/icon/)
+
+The icons the other components use, and a way to add your own.
+
+#### [`@lime-soda/input`](./packages/input/)
+
+Single-line input for text, numbers, dates and searches.
 
 ### 🎨 Design System
 

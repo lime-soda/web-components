@@ -171,6 +171,8 @@
     "check": "vp check"
   },
   "dependencies": {
+    "@lime-soda/checkbox": "workspace:*",
+    "@lime-soda/icon": "workspace:*",
     "@lime-soda/input": "workspace:*",
     "@lime-soda/tokens": "workspace:*",
     "@lit/context": "^1.1.6",

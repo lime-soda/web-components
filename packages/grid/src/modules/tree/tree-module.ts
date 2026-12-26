@@ -1,3 +1,4 @@
+import '@lime-soda/icon';
 import * as tokens from '@lime-soda/tokens/grid';
 import { css, html } from 'lit';
 import type { DisplayRow } from '../../layout/types.js';
@@ -179,8 +180,7 @@ export class TreeModule<TData = unknown> implements GridModule<TData, string[]> 
       background: none;
       border: none;
       cursor: pointer;
-      font-size: ${tokens.expander.fontSize};
-      line-height: 1;
+      --icon-size: ${tokens.expander.iconSize};
       color: ${tokens.expander.color};
       transition: transform ${tokens.expander.transition};
       transform: rotate(0deg);
@@ -257,7 +257,7 @@ export class TreeModule<TData = unknown> implements GridModule<TData, string[]> 
                   this.toggleExpanded(ctx.row.rowId);
                 }}
               >
-                ▶
+                <ls-icon name="chevron-right"></ls-icon>
               </button>`
             : html`<span class="ls-grid-tree-spacer"></span>`
         }

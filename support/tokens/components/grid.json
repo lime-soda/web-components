@@ -213,15 +213,15 @@
         "$value": "{size.space.4}",
         "$description": "Width of the button that expands a row"
       },
-      "fontSize": {
+      "iconSize": {
         "$type": "dimension",
-        "$value": "{font.size.xs}",
-        "$description": "Size of its triangle"
+        "$value": "{size.space.3}",
+        "$description": "Size of its chevron"
       },
       "color": {
         "$type": "color",
         "$value": "{theme.color.text.muted}",
-        "$description": "Colour of its triangle"
+        "$description": "Colour of its chevron"
       },
       "transition": {
         "$type": "transition",
@@ -239,9 +239,9 @@
         "$value": "{theme.color.text.muted}",
         "$description": "Colour of the sort arrow"
       },
-      "fontSize": {
+      "iconSize": {
         "$type": "dimension",
-        "$value": "{font.size.xs}",
+        "$value": "{size.space.3}",
         "$description": "Size of the sort arrow"
       },
       "orderFontSize": {
@@ -256,6 +256,11 @@
       }
     },
     "checkbox": {
+      "size": {
+        "$type": "dimension",
+        "$value": "calc({size.space.3} + {size.space.half})",
+        "$description": "Width and height of a selection checkbox"
+      },
       "color": {
         "$type": "color",
         "$value": "{theme.color.accent}",

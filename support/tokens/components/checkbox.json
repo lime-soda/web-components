@@ -1,0 +1,75 @@
+{
+  "checkbox": {
+    "size": {
+      "$type": "dimension",
+      "$value": "calc({size.space.3} + {size.space.half})",
+      "$description": "Width and height of the box"
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "{size.radius.xs}",
+      "$description": "Corner radius"
+    },
+    "background": {
+      "$type": "color",
+      "$value": "{theme.color.background.default}",
+      "$description": "Inside the box while it is empty"
+    },
+    "backgroundChecked": {
+      "$type": "color",
+      "$value": "{theme.color.accent}",
+      "$description": "Inside the box, and its outline, while it is ticked or partly ticked"
+    },
+    "mark": {
+      "$type": "color",
+      "$value": "{theme.color.primary.textOnBackground}",
+      "$description": "The tick, or the dash of a partly ticked box"
+    },
+    "border": {
+      "width": {
+        "$type": "dimension",
+        "$value": "{size.borderWidth.thin}",
+        "$description": "Thickness of the outline"
+      },
+      "style": {
+        "$type": "strokeStyle",
+        "$value": "{size.borderStyle.solid}",
+        "$description": "Line style of the outline"
+      },
+      "color": {
+        "$type": "color",
+        "$value": "{theme.color.text.muted}",
+        "$description": "Colour of the outline while it is empty. As strong as muted text, because the outline is all there is to see"
+      }
+    },
+    "focus": {
+      "width": {
+        "$type": "dimension",
+        "$value": "{size.borderWidth.medium}",
+        "$description": "Thickness of the focus ring"
+      },
+      "style": {
+        "$type": "strokeStyle",
+        "$value": "{size.borderStyle.solid}",
+        "$description": "Line style of the focus ring"
+      },
+      "offset": {
+        "$type": "dimension",
+        "$value": "{size.borderWidth.thin}",
+        "$description": "Gap between the box and its focus ring"
+      },
+      "color": {
+        "$type": "color",
+        "$value": "{theme.color.focus}",
+        "$description": "Colour of the focus ring"
+      }
+    },
+    "disabled": {
+      "opacity": {
+        "$type": "number",
+        "$value": "0.5",
+        "$description": "Opacity of a box that cannot be ticked"
+      }
+    }
+  }
+}
