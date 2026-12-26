@@ -18,6 +18,7 @@ import type { Button } from '@lime-soda/button';
 import { type Bond, generateBonds, tick } from './bond-data.js';
 import './depth-bar.js';
 import './demo.css';
+import { demoStoryParameters } from '../story-parameters.js';
 
 /**
  * A category row carries no quote of its own, so its numeric cells are empty.
@@ -133,31 +134,29 @@ const meta: Meta<Args> = {
   // The grid fills its container, and the point of the flow layout is a wide
   // one: padded, centred docs canvas would show a single instance.
   parameters: {
+    ...demoStoryParameters,
     layout: 'fullscreen',
-    controls: { expanded: true },
-    // A continuation repeats the header and the ancestor rows above its own.
-    // The headers are real and operable, since focus goes to each instance's
-    // own; the ancestor copies are inert and skipped, since the rows they
-    // copy are reachable where they actually live.
-    a11y: { test: 'error' },
   },
   argTypes: {
     layout: {
-      control: { type: 'inline-radio' },
+      control: 'inline-radio',
       options: ['flow', 'stack'],
       description: 'Rows flowing into columns across the width, or one long list.',
       table: { category: 'Layout' },
     },
     groups: {
       control: { type: 'range', min: 1, max: 50, step: 1 },
+      description: 'How many categories there are.',
       table: { category: 'Data' },
     },
     instruments: {
       control: { type: 'range', min: 10, max: 10_000, step: 10 },
+      description: 'How many instruments there are across all the categories.',
       table: { category: 'Data' },
     },
     rowHeight: {
       control: { type: 'range', min: 20, max: 48, step: 1 },
+      description: 'The height of a row, in pixels.',
       table: { category: 'Layout' },
     },
     ticksPerFrame: {
@@ -185,6 +184,7 @@ const meta: Meta<Args> = {
     selectionMode: {
       control: 'inline-radio',
       options: ['multi', 'single'],
+      description: 'Whether several rows can be selected, or one at a time.',
       table: { category: 'Selection' },
     },
     checkboxColumn: {

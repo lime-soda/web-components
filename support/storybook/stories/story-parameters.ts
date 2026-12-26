@@ -1,3 +1,9 @@
+/** What every demo story's meta shares: the one story with controls. */
+export const demoStoryParameters = {
+  controls: { expanded: true },
+  a11y: { test: 'error' },
+} as const;
+
 /**
  * What every test story's meta shares.
  *

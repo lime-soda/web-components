@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import '@lime-soda/icon';
+import { labelControl } from '../story-controls.js';
+import { demoStoryParameters } from '../story-parameters.js';
 
 interface Args {
   name: string;
@@ -12,7 +14,7 @@ const meta: Meta<Args> = {
   component: 'ls-icon',
   title: 'Icon/Demo',
   tags: ['autodocs'],
-  parameters: { controls: { expanded: true }, a11y: { test: 'error' } },
+  parameters: demoStoryParameters,
   render: ({ name, label }) => html`<ls-icon name=${name} label=${label}></ls-icon>`,
   argTypes: {
     name: {
@@ -21,8 +23,9 @@ const meta: Meta<Args> = {
       description: 'Which icon to draw. An application adds its own with `registerIcons`.',
     },
     label: {
-      control: 'text',
-      description: 'What the icon means, when nothing beside it says so. Hidden without one.',
+      ...labelControl,
+      description:
+        'Read out by screen readers, not shown. Leave it empty when text beside the icon says the same.',
     },
   },
   args: { name: 'check', label: '' },

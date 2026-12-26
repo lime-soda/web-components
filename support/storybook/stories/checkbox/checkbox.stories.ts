@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { fn } from 'storybook/test';
 import { html } from 'lit';
 import '@lime-soda/checkbox';
+import { disabledControl, labelControl } from '../story-controls.js';
+import { demoStoryParameters } from '../story-parameters.js';
 
 interface Args {
   label: string;
@@ -16,7 +18,7 @@ const meta: Meta<Args> = {
   component: 'ls-checkbox',
   title: 'Checkbox/Demo',
   tags: ['autodocs'],
-  parameters: { controls: { expanded: true }, a11y: { test: 'error' } },
+  parameters: demoStoryParameters,
   render: ({ label, checked, indeterminate, disabled, onChange }) =>
     html`<ls-checkbox
       label=${label}
@@ -26,16 +28,13 @@ const meta: Meta<Args> = {
       @ls-change=${onChange}
     ></ls-checkbox>`,
   argTypes: {
-    label: {
-      control: 'text',
-      description: 'Read out by screen readers, not shown. Says what the box is for.',
-    },
-    checked: { control: 'boolean' },
+    label: labelControl,
+    checked: { control: 'boolean', description: 'Whether it is ticked.' },
     indeterminate: {
       control: 'boolean',
       description: 'Neither ticked nor not, as when only some of what it stands for is.',
     },
-    disabled: { control: 'boolean' },
+    disabled: disabledControl,
   },
   args: {
     label: 'Select',

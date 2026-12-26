@@ -2,9 +2,11 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { fn } from 'storybook/test';
 import { html } from 'lit';
 import '@lime-soda/button';
+import { choiceControl } from '../story-controls.js';
+import { demoStoryParameters } from '../story-parameters.js';
 
 interface Args {
-  label: string;
+  content: string;
   size: 'sm' | 'md' | 'lg';
   variant: 'primary' | 'secondary' | 'outline' | 'ghost';
   onClick: () => void;
@@ -28,35 +30,26 @@ const meta: Meta<Args> = {
   component: 'ls-button',
   title: 'Button/Demo',
   tags: ['autodocs'],
-  parameters: {
-    controls: { expanded: true },
-    // Back to a gate rather than a report: the palette pivot put white label
-    // text on a teal and a taupe dark enough to clear AA, which the bright green
-    // and pink never did.
-    a11y: { test: 'error' },
-  },
-  render: ({ label, onClick, size, variant }) =>
-    html`<ls-button size=${size} variant=${variant} @click=${onClick}>${label}</ls-button>`,
+  parameters: demoStoryParameters,
+  render: ({ content, onClick, size, variant }) =>
+    html`<ls-button size=${size} variant=${variant} @click=${onClick}>${content}</ls-button>`,
   argTypes: {
-    label: {
+    content: {
       control: 'text',
-      description: 'The button’s content. Slotted, so it can be markup rather than text.',
-    },
-    size: {
-      control: 'inline-radio',
-      options: ['sm', 'md', 'lg'],
       description:
-        'Sits one step below a typical UI at every size — this is a trading surface, and the currency is rows on screen.',
+        'What the button shows. Placed inside the element, so it can be markup as well as text.',
     },
-    variant: {
-      control: 'inline-radio',
-      options: ['primary', 'secondary', 'outline', 'ghost'],
-      description:
-        'Every variant has the same box for the same label and size, so swapping one for another never reflows what is around it.',
-    },
+    size: choiceControl(
+      ['sm', 'md', 'lg'],
+      'How big it is. Each size is a step below a typical UI, to leave room for data.',
+    ),
+    variant: choiceControl(
+      ['primary', 'secondary', 'outline', 'ghost'],
+      'How much it stands out. Changing it never changes the size of the button.',
+    ),
   },
   args: {
-    label: 'Button',
+    content: 'Button',
     onClick: fn(),
     size: 'md',
     variant: 'primary',

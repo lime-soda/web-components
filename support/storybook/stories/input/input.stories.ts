@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { fn } from 'storybook/test';
 import { html } from 'lit';
 import '@lime-soda/input';
+import { choiceControl, disabledControl, labelControl } from '../story-controls.js';
+import { demoStoryParameters } from '../story-parameters.js';
 
 interface Args {
   label: string;
@@ -25,10 +27,7 @@ const meta: Meta<Args> = {
   component: 'ls-input',
   title: 'Input/Demo',
   tags: ['autodocs'],
-  parameters: {
-    controls: { expanded: true },
-    a11y: { test: 'error' },
-  },
+  parameters: demoStoryParameters,
   render: ({ label, placeholder, value, type, active, disabled, onInput }) =>
     html`<ls-input
       label=${label}
@@ -40,24 +39,19 @@ const meta: Meta<Args> = {
       @ls-input=${onInput}
     ></ls-input>`,
   argTypes: {
-    label: {
-      control: 'text',
-      description: 'Read out by screen readers, not shown. Says what the input is for.',
-    },
-    type: {
-      control: 'inline-radio',
-      options: ['text', 'search', 'number', 'date'],
-      description:
-        'Decides what the field accepts and how it is announced: a search field is a searchbox rather than a textbox, and a number a spinbutton.',
-    },
+    label: labelControl,
+    value: { control: 'text', description: 'What it holds.' },
+    placeholder: { control: 'text', description: 'The hint shown while it is empty.' },
+    type: choiceControl(
+      ['text', 'search', 'number', 'date'],
+      'What it accepts, and what screen readers call it.',
+    ),
     active: {
       control: 'boolean',
       description:
         'Set when the input holds something worth noticing — a filter that is narrowing a list. Colours the outline.',
     },
-    disabled: { control: 'boolean' },
-    placeholder: { control: 'text' },
-    value: { control: 'text' },
+    disabled: disabledControl,
   },
   args: {
     label: 'Instrument',
