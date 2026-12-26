@@ -28,7 +28,7 @@ const meta: Meta<Args> = {
   argTypes: {
     label: {
       control: 'text',
-      description: 'The accessible name. There is no visible label, so it needs one.',
+      description: 'Read out by screen readers, not shown. Says what the box is for.',
     },
     checked: { control: 'boolean' },
     indeterminate: {

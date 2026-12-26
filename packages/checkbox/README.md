@@ -33,7 +33,7 @@ It does not take part in a form yet, so its value is not submitted with one.
 | `checked`       | `boolean` | `false` | Whether it is ticked                              |
 | `indeterminate` | `boolean` | `false` | Whether only some of what it stands for is ticked |
 | `disabled`      | `boolean` | `false` | Stops it being changed                            |
-| `label`         | `string`  | `''`    | The accessible name. There is no visible label    |
+| `label`         | `string`  | `''`    | Read out by screen readers, not shown             |
 
 ### Events
 

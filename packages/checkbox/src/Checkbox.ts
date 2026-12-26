@@ -96,7 +96,7 @@ export class Checkbox extends LitElement {
   @property({ type: Boolean, reflect: true })
   accessor disabled = false;
 
-  /** The accessible name. There is no visible label, so it needs one. */
+  /** Read out by screen readers, not shown. Says what the box is for. */
   @property()
   accessor label = '';
 
