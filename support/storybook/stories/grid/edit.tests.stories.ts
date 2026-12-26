@@ -281,6 +281,50 @@ export const ANumberColumnStoresANumberAndFormatsIt: Story = {
   },
 };
 
+// --- true or false ----------------------------------------------------------
+
+export const ATrueOrFalseCellOpensACheckbox: Story = {
+  render: () =>
+    mountGrid({
+      data: instruments(5),
+      width: 380,
+      height: 236,
+      options: {
+        layout: 'stack',
+        columns: [
+          { field: 'name', headerName: 'Instrument', width: COLUMN_WIDTHS.name },
+          {
+            colId: 'large',
+            headerName: 'Large',
+            width: COLUMN_WIDTHS.size,
+            valueType: 'boolean',
+            valueGetter: ({ data }) => data.size >= 1020,
+            valueSetter: ({ data, value }) => ({ ...data, size: value ? 1020 : 1000 }),
+            editable: true,
+          },
+        ],
+        modules: [new EditModule<Instrument>()],
+      },
+    }),
+  play: async ({ canvasElement }) => {
+    await gridReady(canvasElement);
+    await focusCell(canvasElement, 1);
+    await expect(cellText(cellAt(canvasElement, 0, 1))).toBe('No');
+
+    await pressKey('Enter');
+    const box = getByRole(canvasElement, 'checkbox') as HTMLInputElement;
+    await expect(box.checked).toBe(false);
+    await userEvent.click(box);
+    await pressKey('Enter');
+    await expect(cellText(cellAt(canvasElement, 0, 1))).toBe('Yes');
+
+    // Left open on the row below, so the snapshot shows the box beside text.
+    await pressKey('ArrowDown');
+    await pressKey('Enter');
+    await expect(getByRole(canvasElement, 'checkbox')).toBeTruthy();
+  },
+};
+
 // --- turning the affordances off --------------------------------------------
 
 export const TypingCanBeLeftUnbound: Story = {

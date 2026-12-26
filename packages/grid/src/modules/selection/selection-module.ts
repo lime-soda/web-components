@@ -1,8 +1,5 @@
-import {
-  type SelectionState,
-  checkboxStyles,
-  selectionCheckboxTemplate,
-} from './checkbox-template.js';
+import { type SelectionState, selectionCheckboxTemplate } from './checkbox-template.js';
+import { checkboxStyles } from '../../theme/checkbox-styles.js';
 import { css, html } from 'lit';
 import { defineElement } from '../../define-elements.js';
 import { GridSelectionCheckbox } from './selection-checkbox.js';

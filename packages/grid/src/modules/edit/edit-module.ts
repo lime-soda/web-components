@@ -78,8 +78,7 @@ const DEFAULT_EDITORS: Record<ColumnValueType, string> = {
   text: 'ls-grid-text-editor',
   number: 'ls-grid-number-editor',
   date: 'ls-grid-date-editor',
-  // No editor of its own yet, so it edits as raw text.
-  boolean: 'ls-grid-text-editor',
+  boolean: 'ls-grid-boolean-editor',
 };
 
 /**
@@ -161,6 +160,9 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
     const column = this.columnById(colId);
     const node = this.ctx?.pipeline.store.getRowNode(rowId);
     if (!column || !node || !this.isEditable(column, node)) return false;
+    // Double-clicking inside the editor asks for this too. Starting again would
+    // commit what is there, and leave Escape nothing to go back to.
+    if (this.editing?.rowId === rowId && this.editing.colId === colId) return true;
 
     // Opening a second edit commits the first. Two open editors is not a state
     // to reconcile — which value won would depend on the order clicks arrived.
@@ -367,6 +369,8 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
     this.wired.add(editor);
     editor.addEventListener('focusout', this.handleFocusOut);
     editor.addEventListener('keydown', this.handleEditorKeyDown);
+    // A click in the editor is not a click on the row, which would select it.
+    editor.addEventListener('click', stopPropagation);
   };
 
   /**
@@ -428,11 +432,13 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
    * Whether typing over a cell should open it.
    *
    * Not for the date editor. A date input is typed into a segment at a time and
-   * cannot be handed a first digit, so opening on one would lose it.
+   * cannot be handed a first digit, so opening on one would lose it. A checkbox
+   * is not typed into at all.
    */
   private acceptsTyping(colId: string): boolean {
     const column = this.columnById(colId);
-    return column?.cellEditor !== undefined || column?.valueType !== 'date';
+    if (column?.cellEditor !== undefined) return true;
+    return column?.valueType !== 'date' && column?.valueType !== 'boolean';
   }
 
   private canStillEdit({ rowId, colId }: EditingCell): boolean {
@@ -458,6 +464,8 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
 
 /** The keys that close an editor. Every other one is the editor's own. */
 const ENDS_AN_EDIT: ReadonlySet<string> = new Set(['Enter', 'Tab', 'Escape']);
+
+const stopPropagation = (event: Event): void => event.stopPropagation();
 
 function isPrintable(event: KeyboardEvent): boolean {
   return (

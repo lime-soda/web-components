@@ -9,7 +9,7 @@ export type {
   ValueSetterParams,
 } from './edit-module.js';
 export { CellEditorElement } from './cell-editor-element.js';
-export { DateEditor, NumberEditor, TextEditor } from './editors.js';
+export { BooleanEditor, DateEditor, NumberEditor, TextEditor } from './editors.js';
 
 import { EDIT_EVENTS } from './edit-module.js';
 import type {

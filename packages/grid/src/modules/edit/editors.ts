@@ -1,16 +1,19 @@
-import { html } from 'lit';
+import '@lime-soda/checkbox';
+import type { Checkbox, CheckboxChangeDetail } from '@lime-soda/checkbox';
+import * as tokens from '@lime-soda/tokens/grid';
+import { css, html } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import '@lime-soda/input';
 import type { Input } from '@lime-soda/input';
 import { WRITTEN_DAY, asDate } from '../../columns/resolve-columns.js';
+import { checkboxStyles } from '../../theme/checkbox-styles.js';
 import { CellEditorElement } from './cell-editor-element.js';
 
 /**
  * The editors that ship with the module.
  *
- * Each is one `ls-input` filling the cell, of the type its column holds. The
- * input is shared with the filter module rather than each writing its own, so a
- * change to how the grid draws something you type into happens once.
+ * Text, numbers and dates are each one `ls-input` filling the cell, of the type
+ * its column holds. True or false is an `ls-checkbox`.
  *
  * What is not shared is the keys. An editor's Enter, Tab and Escape belong to
  * the edit module, and the field never sees them.
@@ -141,10 +144,72 @@ export class DateEditor extends InputEditor<unknown> {
   }
 }
 
+/**
+ * A checkbox, sitting where the cell's text was.
+ *
+ * An empty cell starts unticked and stays empty unless the box is changed.
+ */
+@customElement('ls-grid-boolean-editor')
+export class BooleanEditor extends CellEditorElement<boolean> {
+  static override styles = [
+    checkboxStyles,
+    css`
+      :host {
+        display: grid;
+        align-content: center;
+        box-sizing: border-box;
+        width: 100%;
+        height: 100%;
+        padding: ${tokens.cell.padding};
+      }
+
+      /* The cell draws the ring, as it does around the other editors. */
+      .ls-grid-checkbox {
+        --checkbox-focus-width: 0;
+      }
+    `,
+  ];
+
+  constructor() {
+    super();
+    this.addEventListener('mousedown', this.keepFocus);
+  }
+
+  /* Wrapped, so the cell's own `text-align` places the box as it does text. */
+  override render(): unknown {
+    return html`<div>
+      <ls-checkbox
+        exportparts="field: cell-editor"
+        class="ls-grid-checkbox"
+        .label=${this.label}
+        .checked=${Boolean(this.value)}
+        @ls-change=${this.handleChange}
+      ></ls-checkbox>
+    </div>`;
+  }
+
+  private readonly handleChange = (event: CustomEvent<CheckboxChangeDetail>): void => {
+    this.commitValue(event.detail.checked);
+  };
+
+  /**
+   * Keeps the press from moving focus, which would close the editor.
+   *
+   * The space around the box takes no focus, and in Safari neither does the box.
+   */
+  private readonly keepFocus = (event: MouseEvent): void => event.preventDefault();
+
+  override focusEditor(): void {
+    const checkbox = this.shadowRoot?.querySelector<Checkbox>('ls-checkbox');
+    void checkbox?.updateComplete.then(() => checkbox.focus());
+  }
+}
+
 declare global {
   interface HTMLElementTagNameMap {
     'ls-grid-text-editor': TextEditor;
     'ls-grid-number-editor': NumberEditor;
     'ls-grid-date-editor': DateEditor;
+    'ls-grid-boolean-editor': BooleanEditor;
   }
 }

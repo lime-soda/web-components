@@ -271,13 +271,17 @@ column with a `valueGetter` has no field to write to, so it needs a
 }
 ```
 
-`number` columns get a number input, `date` columns a date input and the others a
-text one. Text that is not a number or a date is never saved: the cell keeps the
+`number` columns get a number input, `date` columns a date input, `boolean`
+columns a checkbox and the others a text input. Text that is not a number or a date is never saved: the cell keeps the
 value it had. Emptying a number or a date sets it to `undefined`.
 
 A date column can hold a `Date`, an epoch or a string. Editing changes the day
 and keeps the kind of value and its time. It opens with Enter, F2 or a double
 click but not by typing, as a date input cannot be handed a first digit.
+
+A `boolean` cell opens with Enter, F2 or a double click, and Space or a click
+changes the box. It saves `true` or `false`. An empty cell stays empty unless the
+box is changed.
 
 To use another editor, extend `CellEditorElement` and give the column its tag
 name as `cellEditor`. That overrides the value type's.
@@ -403,8 +407,8 @@ Measured with esbuild, minified and gzipped:
 | + tree           | +2.7 kB   |
 | + selection      | +4.9 kB   |
 | + filter         | +0.3 kB   |
-| + edit           | +5.0 kB   |
-| everything       | 48.4 kB   |
+| + edit           | +6.8 kB   |
+| everything       | 48.6 kB   |
 
 A bundle-composition check in CI asserts that an unimported module leaves no
 trace in the output, so this cannot quietly regress.

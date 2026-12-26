@@ -23,6 +23,7 @@ interface Trade {
   name: string;
   price: number | undefined;
   traded: unknown;
+  settled?: boolean | undefined;
 }
 
 let grid: Grid<Trade> | undefined;
@@ -283,6 +284,123 @@ describe('a date cell', () => {
   });
 });
 
+describe('a true or false cell', () => {
+  const settled = { field: 'settled', valueType: 'boolean', headerName: 'Settled' } as const;
+
+  it('is a checkbox showing the value, named after its column', async () => {
+    await mount(settled, { settled: true });
+    await press('{Enter}');
+
+    expect(field()!.type).toBe('checkbox');
+    expect(field()!.checked).toBe(true);
+    expect(field()!.getAttribute('aria-label')).toBe('Settled');
+    expect(field()!.matches(':focus')).toBe(true);
+  });
+
+  it('is changed with Space and saved with Enter', async () => {
+    await mount(settled, { settled: false });
+    await press('{Enter}');
+
+    await press(' ');
+    expect(row().settled).toBe(false);
+    await press('{Enter}');
+
+    expect(row().settled).toBe(true);
+  });
+
+  it('is put back by Escape', async () => {
+    await mount(settled, { settled: false });
+    await press('{Enter}');
+
+    await press(' {Escape}');
+
+    expect(field()).toBeUndefined();
+    expect(row().settled).toBe(false);
+  });
+
+  it('stays open while it is clicked, beside the box as well as on it', async () => {
+    await mount(settled, { settled: false });
+    await press('{Enter}');
+
+    await userEvent.click(find('ls-grid-boolean-editor')!, { position: { x: 5, y: 5 } });
+    await settle();
+    expect(field()?.checked).toBe(false);
+
+    await userEvent.click(field()!);
+    await settle();
+    expect(field()?.checked).toBe(true);
+    expect(row().settled).toBe(false);
+  });
+
+  it('can still be put back after two quick clicks', async () => {
+    await mount(settled, { settled: false });
+    await press('{Enter}');
+
+    await press(' ');
+    await userEvent.dblClick(field()!);
+    await press('{Escape}');
+
+    expect(row().settled).toBe(false);
+  });
+
+  it('does not select the row it is on', async () => {
+    const selection = new SelectionModule<Trade>();
+    await mount(settled, { settled: false }, [selection], {
+      selection: { checkboxColumn: false, clickToSelect: true },
+    });
+    // Enter belongs to selection when it is registered first.
+    await press('{F2}');
+
+    await press(' ');
+    await userEvent.click(field()!);
+    await settle();
+
+    expect(grid!.api.getSelectedRows()).toEqual([]);
+  });
+
+  it('leaves an empty cell empty when nothing is changed', async () => {
+    await mount(settled);
+    await press('{Enter}');
+
+    await press('{Enter}');
+
+    expect(row().settled).toBeUndefined();
+  });
+
+  it('does not open for a typed character', async () => {
+    await mount(settled, { settled: false });
+
+    await press('y');
+
+    expect(field()).toBeUndefined();
+  });
+
+  it.each(['start', 'center', 'end'] as const)(
+    'puts the box where the text was: %s',
+    async (align) => {
+      await mount({ ...settled, align }, { settled: true });
+      const content = find<HTMLElement>('[part="cell-content"]')!;
+      const range = document.createRange();
+      range.selectNodeContents(content);
+      const middle = (box: DOMRect) => box.y + box.height / 2;
+      const text = range.getBoundingClientRect();
+      const height = find('ls-grid-cell')!.getBoundingClientRect().height;
+
+      await press('{Enter}');
+
+      const box = field()!.getBoundingClientRect();
+      const edge = { start: 'left', center: 'x', end: 'right' } as const;
+      if (align === 'center') {
+        expect(box.x + box.width / 2).toBeCloseTo(text.x + text.width / 2, 0);
+      } else {
+        expect(Math.abs(box[edge[align]] - text[edge[align]])).toBeLessThanOrEqual(1);
+      }
+      expect(Math.abs(middle(box) - middle(text))).toBeLessThanOrEqual(1);
+      expect(find('ls-grid-cell')!.getBoundingClientRect().height).toBe(height);
+    },
+  );
+});
+
 describe('a column that names its own editor', () => {
   class PlainEditor extends LitElement {
     override render(): unknown {
@@ -294,12 +412,15 @@ describe('a column that names its own editor', () => {
   }
   customElements.define('plain-editor', PlainEditor);
 
-  it.each(['number', 'date'] as const)('gets it, whatever the value type: %s', async (type) => {
-    await mount({ field: 'price', valueType: type, cellEditor: 'plain-editor' });
+  it.each(['number', 'date', 'boolean'] as const)(
+    'gets it, whatever the value type: %s',
+    async (type) => {
+      await mount({ field: 'price', valueType: type, cellEditor: 'plain-editor' });
 
-    await press('{Enter}');
+      await press('{Enter}');
 
-    expect(find('plain-editor')).toBeDefined();
-    expect(field()!.type).toBe('text');
-  });
+      expect(find('plain-editor')).toBeDefined();
+      expect(field()!.type).toBe('text');
+    },
+  );
 });

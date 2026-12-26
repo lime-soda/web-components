@@ -1,5 +1,6 @@
 import * as tokens from '@lime-soda/tokens/grid';
 import { LitElement, css } from 'lit';
+import type { CSSResultGroup } from 'lit';
 import { property } from 'lit/decorators.js';
 
 /**
@@ -38,7 +39,7 @@ export abstract class CellEditorElement<TValue = unknown> extends LitElement {
    * sized to its content and floating in the middle of the row. A subclass that
    * declares its own `styles` takes this over and is on its own.
    */
-  static override styles = css`
+  static override styles: CSSResultGroup = css`
     /*
      * An editor is the cell while it is open, so the input inside it is told to
      * stop looking like an input: no border, no ring, the cell's own padding,

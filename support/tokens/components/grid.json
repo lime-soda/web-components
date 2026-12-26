@@ -259,12 +259,12 @@
       "size": {
         "$type": "dimension",
         "$value": "calc({size.space.3} + {size.space.half})",
-        "$description": "Width and height of a selection checkbox"
+        "$description": "Width and height of a checkbox"
       },
       "color": {
         "$type": "color",
         "$value": "{theme.color.accent}",
-        "$description": "Colour of a ticked selection checkbox"
+        "$description": "Colour of a ticked checkbox"
       },
       "disabledOpacity": {
         "$type": "number",

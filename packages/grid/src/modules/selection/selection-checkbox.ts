@@ -1,6 +1,7 @@
 import { css, nothing } from 'lit';
 import { CellRendererElement } from '../../components/cell-renderer-element.js';
-import { checkboxStyles, selectionCheckboxTemplate } from './checkbox-template.js';
+import { checkboxStyles } from '../../theme/checkbox-styles.js';
+import { selectionCheckboxTemplate } from './checkbox-template.js';
 import type { SelectionModule } from './selection-module.js';
 
 /**
