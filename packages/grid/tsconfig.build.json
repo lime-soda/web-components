@@ -5,6 +5,8 @@
   // nothing and dist held only the themes it copied.
   "compilerOptions": {
     "noEmit": false,
+    // Other packages by what they publish. Their source is outside `rootDir`.
+    "customConditions": [],
     "rootDir": "src",
     "outDir": "dist",
     "declaration": true,

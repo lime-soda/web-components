@@ -11,7 +11,7 @@ import type { TreeModuleOptions } from './tree-module.js';
  * Importing this module makes its methods appear on the grid's api. Without the
  * import they do not exist, and do not type-check.
  */
-declare module '../../api/types.js' {
+declare module '../../index.js' {
   interface GridState {
     /** The ids of the expanded rows. */
     tree?: string[];
@@ -41,7 +41,7 @@ export interface ExpansionChangedDetail {
 
 export type { GridApi };
 
-declare module '../../controller/grid-controller.js' {
+declare module '../../index.js' {
   interface GridOptions<TData> {
     /** How rows relate, and which start open. Required by the tree module. */
     tree?: TreeModuleOptions<TData>;

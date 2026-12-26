@@ -4,7 +4,7 @@ export type { ClipboardModuleOptions, ExportOptions } from './clipboard-module.j
 import type { ClipboardModuleOptions, ExportOptions } from './clipboard-module.js';
 
 /** Api methods this module adds. They exist only when it is imported. */
-declare module '../../api/types.js' {
+declare module '../../index.js' {
   interface GridApi<TData> {
     getClipboard(): Readonly<ClipboardModuleOptions>;
     /** Replaces the settings, as `clipboard` in the grid options does. */
@@ -18,7 +18,7 @@ declare module '../../api/types.js' {
   }
 }
 
-declare module '../../controller/grid-controller.js' {
+declare module '../../index.js' {
   interface GridOptions<TData> {
     /** What copying does. */
     clipboard?: ClipboardModuleOptions;

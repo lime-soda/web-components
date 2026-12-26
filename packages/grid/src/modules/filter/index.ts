@@ -3,14 +3,14 @@ export type { RowFilter } from './filter-module.js';
 
 import type { RowFilter } from './filter-module.js';
 
-declare module '../../controller/grid-controller.js' {
+declare module '../../index.js' {
   interface GridOptions<TData> {
     /** Which rows to show. Unset, or null, shows them all. */
     filter?: RowFilter<TData> | null;
   }
 }
 
-declare module '../../api/types.js' {
+declare module '../../index.js' {
   interface GridApi<TData> {
     getFilter(): RowFilter<TData> | null;
     /**

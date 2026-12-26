@@ -98,63 +98,63 @@
   ],
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
       "development": "./src/index.ts",
+      "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
     "./layouts": {
-      "types": "./dist/layouts.d.ts",
       "development": "./src/layouts.ts",
+      "types": "./dist/layouts.d.ts",
       "default": "./dist/layouts.js"
     },
     "./flow": {
-      "types": "./dist/flow.d.ts",
       "development": "./src/flow.ts",
+      "types": "./dist/flow.d.ts",
       "default": "./dist/flow.js"
     },
     "./stack": {
-      "types": "./dist/stack.d.ts",
       "development": "./src/stack.ts",
+      "types": "./dist/stack.d.ts",
       "default": "./dist/stack.js"
     },
     "./tree": {
-      "types": "./dist/modules/tree/index.d.ts",
       "development": "./src/modules/tree/index.ts",
+      "types": "./dist/modules/tree/index.d.ts",
       "default": "./dist/modules/tree/index.js"
     },
     "./sort": {
-      "types": "./dist/modules/sort/index.d.ts",
       "development": "./src/modules/sort/index.ts",
+      "types": "./dist/modules/sort/index.d.ts",
       "default": "./dist/modules/sort/index.js"
     },
     "./filter": {
-      "types": "./dist/modules/filter/index.d.ts",
       "development": "./src/modules/filter/index.ts",
+      "types": "./dist/modules/filter/index.d.ts",
       "default": "./dist/modules/filter/index.js"
     },
     "./selection": {
-      "types": "./dist/modules/selection/index.d.ts",
       "development": "./src/modules/selection/index.ts",
+      "types": "./dist/modules/selection/index.d.ts",
       "default": "./dist/modules/selection/index.js"
     },
     "./selection/tree": {
-      "types": "./dist/modules/selection/tree/index.d.ts",
       "development": "./src/modules/selection/tree/index.ts",
+      "types": "./dist/modules/selection/tree/index.d.ts",
       "default": "./dist/modules/selection/tree/index.js"
     },
     "./cell-flash": {
-      "types": "./dist/modules/cell-flash/index.d.ts",
       "development": "./src/modules/cell-flash/index.ts",
+      "types": "./dist/modules/cell-flash/index.d.ts",
       "default": "./dist/modules/cell-flash/index.js"
     },
     "./clipboard": {
-      "types": "./dist/modules/clipboard/index.d.ts",
       "development": "./src/modules/clipboard/index.ts",
+      "types": "./dist/modules/clipboard/index.d.ts",
       "default": "./dist/modules/clipboard/index.js"
     },
     "./edit": {
-      "types": "./dist/modules/edit/index.d.ts",
       "development": "./src/modules/edit/index.ts",
+      "types": "./dist/modules/edit/index.d.ts",
       "default": "./dist/modules/edit/index.js"
     }
   },

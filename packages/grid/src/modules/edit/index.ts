@@ -23,7 +23,7 @@ import type {
 } from './edit-module.js';
 
 /** Column options this module adds. They exist only when it is imported. */
-declare module '../../columns/types.js' {
+declare module '../../index.js' {
   interface ColumnDef<TData, TValue> {
     /**
      * Whether this column's cells can be edited.
@@ -46,7 +46,7 @@ declare module '../../columns/types.js' {
   }
 }
 
-declare module '../../api/types.js' {
+declare module '../../index.js' {
   interface GridApi<TData> {
     getEdit(): Readonly<EditModuleOptions>;
     /** Replaces the settings, as `edit` in the grid options does. */
@@ -59,7 +59,7 @@ declare module '../../api/types.js' {
   }
 }
 
-declare module '../../api/events.js' {
+declare module '../../index.js' {
   interface GridEventMap {
     [EDIT_EVENTS.EDIT_STARTED]: CustomEvent<CellEditDetail>;
     [EDIT_EVENTS.EDIT_STOPPED]: CustomEvent<CellEditStoppedDetail>;
@@ -67,7 +67,7 @@ declare module '../../api/events.js' {
   }
 }
 
-declare module '../../controller/grid-controller.js' {
+declare module '../../index.js' {
   interface GridOptions<TData> {
     /** Which cells can be edited, and what opens an editor. */
     edit?: EditModuleOptions;

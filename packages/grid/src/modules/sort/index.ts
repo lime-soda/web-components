@@ -14,7 +14,7 @@ import type {
 } from './sort-module.js';
 
 /** Column options this module adds. They exist only when it is imported. */
-declare module '../../columns/types.js' {
+declare module '../../index.js' {
   interface ColumnDef<TData, TValue> {
     /** Set false to make a column unsortable. */
     sortable?: boolean;
@@ -27,7 +27,7 @@ declare module '../../columns/types.js' {
   }
 }
 
-declare module '../../api/types.js' {
+declare module '../../index.js' {
   interface GridState {
     /** The active sort, in priority order. */
     sort?: SortModelEntry[];
@@ -51,7 +51,7 @@ export interface SortChangedDetail {
   model: readonly SortModelEntry[];
 }
 
-declare module '../../controller/grid-controller.js' {
+declare module '../../index.js' {
   interface GridOptions<TData> {
     /** How sorting behaves. What is sorted is set with `setSortModel`. */
     sort?: SortModuleOptions;

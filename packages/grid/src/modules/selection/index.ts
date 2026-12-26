@@ -6,7 +6,7 @@ export { GridSelectionCheckbox } from './selection-checkbox.js';
 export { FlatMembership } from './membership.js';
 export type { SelectionMembership } from './membership.js';
 
-declare module '../../api/types.js' {
+declare module '../../index.js' {
   interface GridState {
     /** The selected row ids. */
     selection?: string[];
@@ -45,7 +45,7 @@ export interface SelectionChangedDetail {
   count: number;
 }
 
-declare module '../../controller/grid-controller.js' {
+declare module '../../index.js' {
   interface GridOptions<TData> {
     /** How rows are selected. Which rows are is set with `setRowSelected`. */
     selection?: SelectionModuleOptions;

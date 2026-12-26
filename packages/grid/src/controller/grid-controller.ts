@@ -1,3 +1,4 @@
+import type { GridOptions } from '../index.js';
 import type { CoreGridApi, GridApi, GridState } from '../api/types.js';
 import { resolveColumns } from '../columns/resolve-columns.js';
 import type { ColumnDefs, ColumnResolutionOptions, ResolvedColumn } from '../columns/types.js';
@@ -11,6 +12,8 @@ import type { GridModule } from '../modules/types.js';
 import { GridPipeline } from '../pipeline/grid-pipeline.js';
 import { type ReadableSignal, type WritableSignal, computed, signal } from '../reactive/index.js';
 import type { RowTransaction, TransactionResult } from '../store/types.js';
+
+export type { GridOptions };
 
 export type LayoutMode = 'flow' | 'stack';
 
@@ -31,9 +34,6 @@ export interface CoreGridOptions<TData = unknown> extends ColumnResolutionOption
   keyboard?: KeyboardOptions<TData>;
   ariaLabel?: string;
 }
-
-/** What a grid is given. Installing a module adds the option it reads. */
-export interface GridOptions<TData = unknown> extends CoreGridOptions<TData> {}
 
 /** Every key core reads, so that any other has to belong to a module. */
 const CORE_OPTIONS: Readonly<Record<keyof CoreGridOptions, true>> = {

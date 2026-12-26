@@ -1,5 +1,7 @@
-import type { GridApi } from './types.js';
+import type { GridApi, GridEventMap } from '../index.js';
 import type { TransactionResult } from '../store/types.js';
+
+export type { GridEventMap };
 
 export const GRID_EVENTS = {
   READY: 'ls-grid-ready',
@@ -18,17 +20,4 @@ export interface DataChangedDetail {
 export interface LayoutChangedDetail {
   instanceCount: number;
   truncated: boolean;
-}
-
-/**
- * Event names to detail types.
- *
- * Modules augment this the same way they augment {@link GridApi}, so
- * `addEventListener` infers `detail` for module events only when that module is
- * imported.
- */
-export interface GridEventMap {
-  [GRID_EVENTS.READY]: CustomEvent<GridReadyDetail>;
-  [GRID_EVENTS.DATA_CHANGED]: CustomEvent<DataChangedDetail>;
-  [GRID_EVENTS.LAYOUT_CHANGED]: CustomEvent<LayoutChangedDetail>;
 }

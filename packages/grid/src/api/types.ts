@@ -1,26 +1,11 @@
+import type { GridApi, GridState } from '../index.js';
 import type { KeyboardOptions } from '../controller/keyboard-navigation.js';
 import type { ColumnDefs, ResolvedColumn } from '../columns/types.js';
 import type { LayoutResult } from '../layout/types.js';
 import type { GridModule } from '../modules/types.js';
 import type { RowTransaction, TransactionResult } from '../store/types.js';
 
-/**
- * The imperative surface of a grid.
- *
- * Core keeps only what every grid needs. Modules add their own methods by
- * declaration merging, so `api.expandAll()` type-checks exactly when the tree
- * module is imported and not otherwise.
- *
- * @example
- * ```ts
- * declare module '@lime-soda/grid' {
- *   interface GridApi<TData> {
- *     expandAll(): void;
- *   }
- * }
- * ```
- */
-export interface GridApi<TData = unknown> extends CoreGridApi<TData> {}
+export type { GridApi, GridState };
 
 /**
  * The methods core itself implements.
@@ -67,16 +52,3 @@ export interface CoreGridApi<TData = unknown> {
    */
   setState(state: GridState): void;
 }
-
-/**
- * The persisted shape of a grid, assembled from the modules installed.
- *
- * Empty in core, because core has no state to save: a module contributes its
- * slice by augmenting this, the same way it contributes API methods and column
- * options. Import `ls-grid/sort` and `state.sort` exists and is typed;
- * without it, reading `state.sort` does not compile.
- *
- * Every slice is optional. State saved by a grid with more modules than the one
- * restoring it is still valid — the extra slices are simply not claimed.
- */
-export interface GridState {}

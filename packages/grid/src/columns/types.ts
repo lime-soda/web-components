@@ -1,6 +1,9 @@
+import type { ColumnDef } from '../index.js';
 import type { TemplateResult } from 'lit';
 import type { RowNode } from '../store/types.js';
 import type { DisplayRow } from '../layout/types.js';
+
+export type { ColumnDef };
 
 /**
  * What a column function is given, in three tiers.
@@ -83,71 +86,6 @@ export type ColumnValueType = 'text' | 'number' | 'date' | 'boolean';
 
 /** Which edge a cell's content sits against. */
 export type ColumnAlign = 'start' | 'center' | 'end';
-
-export interface ColumnDef<TData = unknown, TValue = unknown> {
-  colId?: string;
-  /**
-   * Id of the module that contributed this column, stamped by the registry.
-   *
-   * Not for consumers to set. It lets a module tell a data column from another
-   * module's furniture — the tree module puts its expander on the first column
-   * the application declared, rather than on the selection module's checkbox.
-   */
-  readonly providedBy?: string;
-  /** Property name, or a dot path such as `quote.bid.price`. */
-  field?: string;
-  headerName?: string;
-  /** Fixed width in px. Mutually exclusive with `flex`; `width` wins if both are set. */
-  width?: number;
-  /** Lower bound. Applies to a fixed width, and to a flexible column's track. */
-  minWidth?: number;
-  /**
-   * Share of the leftover space, as a CSS `fr`.
-   *
-   * Only the stack layout can honour this: a flow instance is a fixed-width block
-   * whose width is the sum of its columns, so there is no leftover for a fraction
-   * to divide. A flexible column falls back to `width` there.
-   *
-   * A column with neither `width` nor `flex` is flexible with a share of 1, so a
-   * grid of undeclared columns fills its container evenly.
-   */
-  flex?: number;
-  /**
-   * What the column holds. Defaults to `text`, which changes nothing.
-   *
-   * Declaring it aligns the column and gives it a default reading — a number
-   * to the right with its thousands separators, a date as the reader's locale
-   * writes one. A `valueFormatter` still wins: the default is what to do when
-   * nobody said.
-   */
-  valueType?: ColumnValueType;
-  /**
-   * Which edge the content sits against, overriding the value type's choice.
-   *
-   * For the cases the type cannot know: an identifier held as a number that
-   * should read as a label, a status column centred to break up a wall of text.
-   */
-  align?: ColumnAlign;
-  valueGetter?: (params: CellValueContext<TData>) => TValue;
-  valueFormatter?: (params: CellFormatContext<TData, TValue>) => string;
-  /** A custom element tag name, or a function returning a Lit template. */
-  cellRenderer?: string | CellRendererFn<TData, TValue>;
-  cellRendererParams?: Record<string, unknown>;
-
-  /**
-   * How many columns this cell covers, from this one rightwards.
-   *
-   * Per row, not per column, which is why it takes a context: a group row
-   * spanning its heading across the whole grid is the common case, and its
-   * children in the same column span nothing. Return 1, or omit it, for the
-   * usual one-column cell.
-   *
-   * The columns covered render no cell of their own, and the grid treats the
-   * span as a single stop when navigating — so a value in a covered column is
-   * not reachable, and should not be somewhere data hides.
-   */
-  colSpan?: number | ((context: CellContext<TData, TValue>) => number);
-}
 
 /** A column after defaults and derived values have been applied. */
 export interface ResolvedColumn<TData = unknown, TValue = unknown> extends Omit<
