@@ -15,7 +15,6 @@ import type {
   RowContextInfo,
   RowDecoration,
 } from './types.js';
-import { providesGridRole, providesMultiSelection } from './types.js';
 import type { GridRole } from './types.js';
 
 export interface ModuleRegistryOptions<TData> {
@@ -170,9 +169,7 @@ export class ModuleRegistry<TData = unknown> {
 
   /** Whether anything installed lets more than one thing be selected at once. */
   multiSelectable(): boolean {
-    return this.orderedModules()
-      .filter(providesMultiSelection)
-      .some((module) => module.provideMultiSelection());
+    return this.orderedModules().some((module) => module.provideMultiSelection?.() === true);
   }
 
   /** The content a module has taken over, if any. First claim wins. */
@@ -243,12 +240,14 @@ export class ModuleRegistry<TData = unknown> {
    * reason two membership providers are.
    */
   gridRole(): GridRole {
-    const providers = this.orderedModules().filter(providesGridRole);
+    const providers = this.orderedModules().filter(
+      (module) => module.provideGridRole !== undefined,
+    );
     if (providers.length > 1) {
       const names = providers.map((provider) => `"${provider.id}"`).join(' and ');
       throw new Error(`Modules ${names} both declare a grid role.`);
     }
-    return providers[0]?.provideGridRole() ?? 'grid';
+    return providers[0]?.provideGridRole?.() ?? 'grid';
   }
 
   getState(): Record<string, unknown> {

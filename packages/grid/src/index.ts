@@ -47,6 +47,10 @@ export { GridController } from './controller/grid-controller.js';
 export type { LayoutMode } from './controller/grid-controller.js';
 export type { KeyboardOptions, SkipRowParams } from './controller/keyboard-navigation.js';
 
+// Focus, which a module reads and moves through `context.focus`.
+export { FocusController } from './controller/focus-controller.js';
+export type { CellPosition, FocusEdge, FocusSection } from './controller/focus-controller.js';
+
 // Columns.
 export { resolveColumns, getCellValue, formatCellValue } from './columns/resolve-columns.js';
 export type {
@@ -56,6 +60,8 @@ export type {
   ResolvedColumn,
   ColumnResolutionOptions,
   CellRendererFn,
+  CellValueContext,
+  CellFormatContext,
 } from './columns/types.js';
 
 // Data.
@@ -90,6 +96,9 @@ export type {
   RowContextInfo,
   RowDecoration,
   HeaderSlotContext,
+  HeaderDecoration,
+  GridRole,
+  GetRowNode,
 } from './modules/types.js';
 
 // Pipeline and virtualisation.

@@ -2,13 +2,19 @@ import { html } from 'lit';
 import { afterEach, expect, it } from 'vite-plus/test';
 import '@lime-soda/grid/layouts';
 import type {
+  CellContext,
+  CellDecoration,
   Grid,
   GridModule,
+  GridOptions,
   HeaderSlotContext,
   ModuleContext,
   ResolvedColumn,
 } from '@lime-soda/grid';
+import { ClipboardModule } from '@lime-soda/grid/clipboard';
 import { FilterModule } from '@lime-soda/grid/filter';
+import { SelectionModule } from '@lime-soda/grid/selection';
+import { TreeModule } from '@lime-soda/grid/tree';
 
 /**
  * Modules written as an application would write them.
@@ -21,6 +27,7 @@ interface Quote {
   id: string;
   name: string;
   price: number;
+  parent?: string;
 }
 
 declare module '@lime-soda/grid' {
@@ -82,6 +89,64 @@ class FilterBoxModule implements GridModule<Quote> {
   }
 }
 
+/** An expander of the application's own, in place of the tree's. */
+class OwnExpanderModule implements GridModule<Quote> {
+  readonly id = 'own-expander';
+  readonly dependsOn = ['tree'];
+  private context?: ModuleContext<Quote>;
+
+  init(context: ModuleContext<Quote>): void {
+    this.context = context;
+  }
+
+  cellDecorator({ row, column }: CellContext<Quote>): CellDecoration | null {
+    if (column.colId !== 'name' || !row.meta?.['hasChildren']) return null;
+    return {
+      prefix: html`<button
+        class="own-expander"
+        @click=${() => this.context?.getModule<TreeModule<Quote>>('tree')?.toggleExpanded(row.rowId)}
+      >
+        ${row.meta['isExpanded'] ? 'close' : 'open'}
+      </button>`,
+    };
+  }
+}
+
+/** A column that selects with a button, in place of the built-in checkboxes. */
+class OwnSelectionColumnModule implements GridModule<Quote> {
+  readonly id = 'own-selection-column';
+  readonly dependsOn = ['selection'];
+  private context?: ModuleContext<Quote>;
+
+  init(context: ModuleContext<Quote>): void {
+    this.context = context;
+  }
+
+  private get selection(): SelectionModule<Quote> {
+    return this.context!.getModule<SelectionModule<Quote>>('selection')!;
+  }
+
+  provideColumns() {
+    return [{ colId: 'pick', headerName: 'Pick', width: 60 }];
+  }
+
+  cellContent({ row, column }: CellContext<Quote>) {
+    if (column.colId !== 'pick') return null;
+    return html`<button class="pick" @click=${() => this.selection.toggleRowSelected(row.rowId)}>
+      ${this.selection.getRowState(row.rowId)}
+    </button>`;
+  }
+}
+
+/** Selection the application keeps itself, which the built-in clipboard copies. */
+class OwnSelectionModule implements GridModule<Quote> {
+  readonly id = 'own-selection';
+
+  provideSelectedRowIds(): readonly string[] {
+    return ['b'];
+  }
+}
+
 let grid: Grid<Quote> | undefined;
 
 afterEach(() => {
@@ -89,7 +154,14 @@ afterEach(() => {
   grid = undefined;
 });
 
-async function mount(modules: GridModule<Quote>[], columnOrder?: string[]): Promise<Grid<Quote>> {
+async function mount(
+  modules: GridModule<Quote>[],
+  options: Partial<GridOptions<Quote>> = {},
+  data: Quote[] = [
+    { id: 'a', name: 'UKT', price: 100 },
+    { id: 'b', name: 'DBR', price: 99 },
+  ],
+): Promise<Grid<Quote>> {
   grid = document.createElement('ls-grid') as unknown as Grid<Quote>;
   grid.style.cssText = 'display:block;width:600px;height:300px';
   grid.gridOptions = {
@@ -99,21 +171,28 @@ async function mount(modules: GridModule<Quote>[], columnOrder?: string[]): Prom
     ],
     layout: 'stack',
     modules,
-    ...(columnOrder ? { columnOrder } : {}),
+    ...options,
   };
-  grid.rowData = [
-    { id: 'a', name: 'UKT', price: 100 },
-    { id: 'b', name: 'DBR', price: 99 },
-  ];
+  grid.rowData = data;
   document.body.append(grid);
   await grid.updateComplete;
   return grid;
 }
 
+const settle = () => new Promise((resolve) => setTimeout(resolve, 60));
+
+/** Everything in the grid that matches, shadow roots included. */
+function findAll(selector: string, root: ParentNode = grid!.shadowRoot!): HTMLElement[] {
+  return [...root.querySelectorAll<HTMLElement>('*')].flatMap((element) => [
+    ...(element.matches(selector) ? [element] : []),
+    ...(element.shadowRoot ? findAll(selector, element.shadowRoot) : []),
+  ]);
+}
+
 const colIds = (from: Grid<Quote>) => from.api.getColumns().map((column) => column.colId);
 
 it('adds a feature with its own config key and api method', async () => {
-  const mounted = await mount([new ColumnOrderModule()], ['price', 'name']);
+  const mounted = await mount([new ColumnOrderModule()], { columnOrder: ['price', 'name'] });
   expect(colIds(mounted)).toEqual(['price', 'name']);
 
   mounted.api.setColumnOrder(['name', 'price']);
@@ -133,4 +212,46 @@ it('adds a control to a heading that drives a built-in module', async () => {
 
   const shown = mounted.api.getLayout().instances.flatMap((i) => i.rows.map((row) => row.rowId));
   expect(shown).toEqual(['b']);
+});
+
+it("draws its own expander in place of the tree module's", async () => {
+  const mounted = await mount(
+    [new TreeModule<Quote>(), new OwnExpanderModule()],
+    { tree: { getParentId: (row) => row.parent ?? null, treeColumn: null } },
+    [
+      { id: 'a', name: 'Gilts', price: 0 },
+      { id: 'b', name: 'UKT', price: 100, parent: 'a' },
+    ],
+  );
+  await settle();
+  expect(findAll('.ls-grid-expander, .ls-grid-tree-indent, .ls-grid-tree-spacer')).toEqual([]);
+
+  findAll('.own-expander')[0]!.click();
+  await settle();
+
+  expect(mounted.api.isExpanded('a')).toBe(true);
+  expect(findAll('.own-expander')[0]!.textContent.trim()).toBe('close');
+});
+
+it('draws its own selection column in place of the checkboxes', async () => {
+  const mounted = await mount([new SelectionModule<Quote>(), new OwnSelectionColumnModule()], {
+    selection: { checkboxColumn: false },
+  });
+  await settle();
+  expect(findAll('ls-checkbox')).toEqual([]);
+
+  findAll('.pick')[1]!.click();
+  await settle();
+
+  expect(mounted.api.getSelectedRows()).toEqual(['b']);
+  expect(findAll('.pick').map((button) => button.textContent.trim())).toEqual([
+    'unchecked',
+    'checked',
+  ]);
+});
+
+it('feeds a built-in module, which does not know it by name', async () => {
+  const mounted = await mount([new ClipboardModule<Quote>(), new OwnSelectionModule()]);
+
+  expect(mounted.api.getDataAsCsv({ includeHeaders: false })).toBe('DBR,99');
 });

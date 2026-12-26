@@ -4,7 +4,11 @@ export { SelectionModule } from './selection-module.js';
 export type { SelectionMode, SelectionModuleOptions, SelectionState } from './selection-module.js';
 export { GridSelectionCheckbox } from './selection-checkbox.js';
 export { FlatMembership } from './membership.js';
-export type { SelectionMembership } from './membership.js';
+export type {
+  SelectionHost,
+  SelectionMembership,
+  SelectionMembershipProvider,
+} from './membership.js';
 
 declare module '../../index.js' {
   interface GridState {

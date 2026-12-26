@@ -6,7 +6,13 @@ import type { ResolvedColumn } from '../../columns/types.js';
 import type { DisplayRow } from '../../layout/types.js';
 import type { ProjectionStage } from '../../projection/types.js';
 import type { RowNode } from '../../store/types.js';
-import type { GridModule, HeaderDecoration, HeaderSlotContext, ModuleContext } from '../types.js';
+import type {
+  GetRowNode,
+  GridModule,
+  HeaderDecoration,
+  HeaderSlotContext,
+  ModuleContext,
+} from '../types.js';
 
 export type SortDirection = 'asc' | 'desc';
 
@@ -250,17 +256,11 @@ export class SortModule<TData = unknown> implements GridModule<TData, SortModelE
    * the projection at all. The stage below uses the same code, so the two
    * cannot disagree about what sorted means.
    */
-  provideRowSort(
-    rows: readonly DisplayRow[],
-    getNode: (id: string) => RowNode<TData> | undefined,
-  ): readonly DisplayRow[] {
+  provideRowSort(rows: readonly DisplayRow[], getNode: GetRowNode<TData>): readonly DisplayRow[] {
     return this.sort(rows, getNode);
   }
 
-  private sort(
-    rows: readonly DisplayRow[],
-    getNode: (id: string) => RowNode<TData> | undefined,
-  ): readonly DisplayRow[] {
+  private sort(rows: readonly DisplayRow[], getNode: GetRowNode<TData>): readonly DisplayRow[] {
     if (this.model.length === 0) return rows;
 
     const entries = this.model

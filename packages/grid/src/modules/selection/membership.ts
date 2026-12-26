@@ -45,6 +45,14 @@ export interface SelectionMembership {
   withdraw(rowId: string, selected: Set<string>): void;
 }
 
+/** What selection tells a membership about the grid it is in. */
+export interface SelectionHost {
+  /** The rows on screen, in order, repeats included. */
+  projectedRows(): readonly DisplayRow[];
+  /** What the application's `isSelectable` says of a row. */
+  canSelect(rowId: string, meta?: Readonly<Record<string, unknown>>): boolean;
+}
+
 /**
  * The default: every row stands for itself and nothing else.
  *
@@ -56,10 +64,7 @@ export class FlatMembership implements SelectionMembership {
   private cachedRows: readonly DisplayRow[] | undefined;
   private index: Map<string, DisplayRow> | undefined;
 
-  constructor(
-    private readonly rows: () => readonly DisplayRow[],
-    private readonly canSelect: (rowId: string, meta: Readonly<Record<string, unknown>>) => boolean,
-  ) {}
+  constructor(private readonly host: SelectionHost) {}
 
   /**
    * Rows by id, cached against the projection's identity.
@@ -71,7 +76,7 @@ export class FlatMembership implements SelectionMembership {
    * same array and this survives ticks untouched.
    */
   private byId(): Map<string, DisplayRow> {
-    const rows = this.rows();
+    const rows = this.host.projectedRows();
     if (this.cachedRows === rows && this.index) return this.index;
 
     const index = new Map<string, DisplayRow>();
@@ -86,13 +91,13 @@ export class FlatMembership implements SelectionMembership {
     // A row absent from the projection is still selectable by id — the caller
     // named it, and the grid has no reason to claim it does not exist.
     if (!row) return [rowId];
-    return this.canSelect(rowId, row.meta ?? {}) ? [rowId] : [];
+    return this.host.canSelect(rowId, row.meta ?? {}) ? [rowId] : [];
   }
 
   allLeaves(): readonly string[] {
     const ids = new Set<string>();
-    for (const row of this.rows()) {
-      if (this.canSelect(row.rowId, row.meta ?? {})) ids.add(row.rowId);
+    for (const row of this.host.projectedRows()) {
+      if (this.host.canSelect(row.rowId, row.meta ?? {})) ids.add(row.rowId);
     }
     return [...ids];
   }
@@ -115,7 +120,8 @@ export class FlatMembership implements SelectionMembership {
  * to notice two modules claiming the same job.
  */
 export interface SelectionMembershipProvider {
-  provideSelectionMembership(): SelectionMembership;
+  /** Asked once, when the answer is first needed. */
+  provideSelectionMembership(host: SelectionHost): SelectionMembership;
 }
 
 /**

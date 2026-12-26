@@ -252,12 +252,17 @@ describe('ClipboardModule', () => {
     expect(rows[0]).toContain('DBR 2% 2032');
   });
 
-  it('leaves the selection checkbox column out', () => {
-    // It is a control, not data, and would paste as a column of blanks.
-    const selection = new SelectionModule<Bond>();
-    const { clipboard } = setup([selection]);
+  it('leaves out a column with no value, whatever else is excluded', () => {
+    // A control, such as selection's checkboxes, would paste as blanks.
+    const { clipboard } = setup(
+      [],
+      [...new SelectionModule<Bond>().provideColumns(), ...readOnlyColumns],
+    );
 
     expect(clipboard.toDelimitedText().split('\n')[0]).toBe('Instrument,Size,Price');
+
+    clipboard.configure({ excludeColumns: ['size'] });
+    expect(clipboard.toDelimitedText().split('\n')[0]).toBe('Instrument,Price');
   });
 
   it('takes an explicit column order, and ignores ids that have gone', () => {

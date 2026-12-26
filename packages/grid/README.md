@@ -626,9 +626,17 @@ it was. It **declares** what it can do with `provideSelectionMembership()`, and
 selection finds the module that provides it:
 
 ```ts
-class TreeSelectionModule {
-  provideSelectionMembership(): SelectionMembership {
-    /* a parent stands for the rows beneath it */
+import type {
+  SelectionHost,
+  SelectionMembership,
+  SelectionMembershipProvider,
+} from '@lime-soda/grid/selection';
+
+class DeskSelectionModule implements GridModule<Quote>, SelectionMembershipProvider {
+  readonly id = 'desk-selection';
+
+  provideSelectionMembership(host: SelectionHost): SelectionMembership {
+    /* a desk stands for its quotes; host has the rows on screen and isSelectable */
   }
 }
 ```
@@ -643,8 +651,7 @@ membership. A row id can only stand for one thing, so these modules cannot be
 installed together.
 ```
 
-Core answers both questions itself when nothing provides them: every row stands
-for itself, and shift is an unmodified click.
+With no such module, every row stands for itself.
 
 ```ts
 selection: {
@@ -942,6 +949,38 @@ declare module '@lime-soda/grid' {
   }
 }
 ```
+
+### Telling other modules something
+
+A module that needs an answer from another asks every module that has it, never
+one by name. Add any of these and the built-in modules use yours:
+
+| Method                             | Says                         | Read by           |
+| ---------------------------------- | ---------------------------- | ----------------- |
+| `provideSelectedRowIds()`          | which rows are selected      | `ClipboardModule` |
+| `provideRowSort(rows, getNode)`    | the order rows are shown in  | `ClipboardModule` |
+| `provideRowFilter(rows, getNode)`  | which rows are hidden        | `ClipboardModule` |
+| `provideMultiSelection()`          | that several can be selected | the grid          |
+| `provideGridRole()`                | that it is a `treegrid`      | the grid          |
+| `provideSelectionMembership(host)` | which rows a row stands for  | `SelectionModule` |
+
+To use a module's methods, name it in `dependsOn` and call
+`context.getModule<TreeModule<Quote>>('tree')`.
+
+### Replacing what a built-in module draws
+
+- **An icon:** register another under the same name with `registerIcons` from
+  `@lime-soda/icon`. The expander is `chevron-right` and the sort arrows are
+  `arrow-up` and `arrow-down`.
+- **The expander and indent:** set `tree: { treeColumn: null }` and draw your own
+  in `cellDecorator`. A row's `meta` has its `depth`, `hasChildren` and
+  `isExpanded`, and `toggleExpanded` on the tree module opens it.
+- **The checkboxes:** set `selection: { checkboxColumn: false }`, add a column with
+  `provideColumns` and fill it in `cellContent`. The selection module has
+  `getRowState` and `toggleRowSelected`.
+- **An editor:** name your element in the column's `cellEditor`.
+
+### Order of work
 
 Projection stages run in a fixed phase order — `filter` → `sort` → `expand` →
 `decorate` — regardless of registration order. Filter and sort therefore operate

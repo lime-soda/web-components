@@ -94,10 +94,7 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
   private anchor: string | null = null;
 
   /** Core's own answer, used when no module provides one. */
-  private readonly flat: SelectionMembership = new FlatMembership(
-    () => this.projectedRows(),
-    (rowId, meta) => this.canSelect(rowId, meta),
-  );
+  private readonly flat: SelectionMembership = new FlatMembership(this);
 
   private readonly span = new RowSpan(this);
 
@@ -140,19 +137,18 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
   // -- Extension seams --------------------------------------------------------
 
   /**
-   * What a row id stands for, and how a shift-click extends a selection.
+   * What a row id stands for.
    *
-   * Resolved from whichever modules declare them rather than installed by
-   * those modules reaching in here. Core answers both itself when nothing
-   * provides them: every row stands for itself, and shift is an unmodified
-   * click.
+   * Resolved from whichever module declares it rather than installed by that
+   * module reaching in here. With none, every row stands for itself.
    *
    * Resolved lazily because a provider needs its own `init` to have run before
    * it can answer — but *counted* during init, so two modules claiming the same
    * job is a registration error rather than a surprise on first click.
    */
   private get membership(): SelectionMembership {
-    this.resolvedMembership ??= this.membershipProvider?.provideSelectionMembership() ?? this.flat;
+    this.resolvedMembership ??=
+      this.membershipProvider?.provideSelectionMembership(this) ?? this.flat;
     return this.resolvedMembership;
   }
 

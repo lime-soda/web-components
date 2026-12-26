@@ -2,7 +2,6 @@ import { formatCellValue } from '../../columns/resolve-columns.js';
 import type { ResolvedColumn } from '../../columns/types.js';
 import type { GridModule, ModuleContext } from '../types.js';
 import type { DisplayRow } from '../../layout/types.js';
-import type { RowNode } from '../../store/types.js';
 
 /**
  * What "copy" means, when it is not simply everything.
@@ -49,44 +48,11 @@ export interface ClipboardModuleOptions {
   /**
    * Columns never copied, whatever else is asked for.
    *
-   * Defaults to the selection checkbox column, which is a control rather than
-   * data and would otherwise paste as a column of blanks.
+   * A column with no value, such as selection's checkboxes, is left out without
+   * being named here. It would paste as a column of blanks.
    */
   excludeColumns?: readonly string[];
 }
-
-/** A module that can say which rows are selected. Declared, not reached into. */
-interface SelectedRowsProvider {
-  provideSelectedRowIds(): readonly string[];
-}
-
-const providesSelectedRows = <T>(module: T): module is T & SelectedRowsProvider =>
-  typeof (module as Partial<SelectedRowsProvider>).provideSelectedRowIds === 'function';
-
-/** A module that can order rows — the same order the projection is showing. */
-interface RowSortProvider<TData> {
-  provideRowSort(
-    rows: readonly DisplayRow[],
-    getNode: (id: string) => RowNode<TData> | undefined,
-  ): readonly DisplayRow[];
-}
-
-const providesRowSort = <T, TData>(module: T): module is T & RowSortProvider<TData> =>
-  typeof (module as Partial<RowSortProvider<TData>>).provideRowSort === 'function';
-
-/** A module that can drop rows — the same rows the projection is hiding. */
-interface RowFilterProvider<TData> {
-  provideRowFilter(
-    rows: readonly DisplayRow[],
-    getNode: (id: string) => RowNode<TData> | undefined,
-  ): readonly DisplayRow[];
-}
-
-const providesRowFilter = <T, TData>(module: T): module is T & RowFilterProvider<TData> =>
-  typeof (module as Partial<RowFilterProvider<TData>>).provideRowFilter === 'function';
-
-/** Columns that hold controls rather than values. */
-const DEFAULT_EXCLUDED = ['ls-grid-selection'];
 
 /**
  * Getting data out of the grid, as text.
@@ -188,9 +154,11 @@ export class ClipboardModule<TData = unknown> implements GridModule<TData> {
   /** Visible columns, minus the controls, in the order asked for. */
   private columnsFor(options: ExportOptions): readonly ResolvedColumn<TData>[] {
     const all = this.context?.getColumns() ?? [];
-    const excluded = new Set(this.options.excludeColumns ?? DEFAULT_EXCLUDED);
+    const excluded = new Set(this.options.excludeColumns);
 
-    if (!options.columns) return all.filter((column) => !excluded.has(column.colId));
+    if (!options.columns) {
+      return all.filter((column) => hasValue(column) && !excluded.has(column.colId));
+    }
 
     // Explicit order wins, and an unknown id is dropped rather than throwing:
     // a saved column list should not stop an export when a column has gone.
@@ -240,24 +208,20 @@ export class ClipboardModule<TData = unknown> implements GridModule<TData> {
 
     if (filtered) {
       for (const module of modules) {
-        if (providesRowFilter<typeof module, TData>(module)) {
-          rows = module.provideRowFilter(rows, getNode);
-        }
+        rows = module.provideRowFilter?.(rows, getNode) ?? rows;
       }
     }
 
     for (const module of modules) {
-      if (providesRowSort<typeof module, TData>(module)) {
-        rows = module.provideRowSort(rows, getNode);
-      }
+      rows = module.provideRowSort?.(rows, getNode) ?? rows;
     }
 
     return rows.map((row) => row.rowId);
   }
 
   private selectedRowIds(): readonly string[] {
-    const providers = (this.context?.getModules() ?? []).filter(providesSelectedRows);
-    return providers.flatMap((module) => module.provideSelectedRowIds());
+    const modules = this.context?.getModules() ?? [];
+    return modules.flatMap((module) => module.provideSelectedRowIds?.() ?? []);
   }
 }
 
@@ -285,6 +249,11 @@ function ordered(
   const offScreen = stored.filter((rowId) => wanted.has(rowId) && !seen.has(rowId));
 
   return [...onScreen, ...offScreen];
+}
+
+/** Whether a column shows data. One with none of these holds a control. */
+function hasValue<TData>(column: ResolvedColumn<TData>): boolean {
+  return Boolean(column.field ?? column.valueGetter ?? column.valueFormatter);
 }
 
 /** Quotes a field only when it would otherwise break the row. */

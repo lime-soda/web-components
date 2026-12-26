@@ -1,5 +1,5 @@
 export { TreeSelectionModule } from './tree-selection-module.js';
-export type { TreeSelectionModuleOptions } from './tree-selection-module.js';
+export type { TreeSelectionModuleOptions, TreeSelectionScope } from './tree-selection-module.js';
 
 import type { TreeSelectionModuleOptions } from './tree-selection-module.js';
 

@@ -1,7 +1,6 @@
 import type { DisplayRow } from '../../layout/types.js';
 import type { ProjectionStage } from '../../projection/types.js';
-import type { RowNode } from '../../store/types.js';
-import type { GridModule, ModuleContext } from '../types.js';
+import type { GetRowNode, GridModule, ModuleContext } from '../types.js';
 
 /** Whether a row should be shown. */
 export type RowFilter<TData = unknown> = (row: TData) => boolean;
@@ -73,10 +72,7 @@ export class FilterModule<TData = unknown> implements GridModule<TData> {
    * projection applies afterwards. The stage uses the same code, so the two
    * cannot disagree about what the filter admits.
    */
-  provideRowFilter(
-    rows: readonly DisplayRow[],
-    getNode: (id: string) => RowNode<TData> | undefined,
-  ): readonly DisplayRow[] {
+  provideRowFilter(rows: readonly DisplayRow[], getNode: GetRowNode<TData>): readonly DisplayRow[] {
     const filter = this.filter;
     if (filter === null) return rows;
 

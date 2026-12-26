@@ -18,7 +18,7 @@ describe('flat membership lookup', () => {
   it('builds its index once for an unchanged projection', () => {
     const projection = rows(100);
     const supplier = vi.fn(() => projection);
-    const membership = new FlatMembership(supplier, () => true);
+    const membership = new FlatMembership({ projectedRows: supplier, canSelect: () => true });
 
     for (let i = 0; i < 50; i += 1) membership.leavesOf(`r${i}`);
 
@@ -29,10 +29,10 @@ describe('flat membership lookup', () => {
 
   it('re-indexes when the projection changes', () => {
     let projection = rows(10);
-    const membership = new FlatMembership(
-      () => projection,
-      () => true,
-    );
+    const membership = new FlatMembership({
+      projectedRows: () => projection,
+      canSelect: () => true,
+    });
     expect(membership.leavesOf('r5')).toEqual(['r5']);
 
     projection = [{ id: 'x', rowId: 'x', meta: {} }];
@@ -64,10 +64,7 @@ describe('flat membership lookup', () => {
 
   it('walks the rows once, however many lookups follow', () => {
     const { watched, passes } = counting(rows(50_000));
-    const membership = new FlatMembership(
-      () => watched,
-      () => true,
-    );
+    const membership = new FlatMembership({ projectedRows: () => watched, canSelect: () => true });
 
     membership.leavesOf('r0');
     const afterFirst = passes();
@@ -84,10 +81,7 @@ describe('flat membership lookup', () => {
     const first = counting(rows(100));
     const second = counting(rows(100));
     let current: readonly DisplayRow[] = first.watched;
-    const membership = new FlatMembership(
-      () => current,
-      () => true,
-    );
+    const membership = new FlatMembership({ projectedRows: () => current, canSelect: () => true });
 
     membership.leavesOf('r0');
     membership.leavesOf('r1');
@@ -103,10 +97,10 @@ describe('flat membership lookup', () => {
 
   it('still refuses a row the consumer excludes', () => {
     const projection = rows(5);
-    const membership = new FlatMembership(
-      () => projection,
-      (rowId) => rowId !== 'r2',
-    );
+    const membership = new FlatMembership({
+      projectedRows: () => projection,
+      canSelect: (rowId) => rowId !== 'r2',
+    });
 
     expect(membership.leavesOf('r1')).toEqual(['r1']);
     expect(membership.leavesOf('r2')).toEqual([]);

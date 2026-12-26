@@ -15,27 +15,8 @@ import type { RowNode } from '../store/types.js';
  */
 export type GridRole = 'grid' | 'treegrid';
 
-/** A module whose rows are hierarchical, and says so. */
-export interface GridRoleProvider {
-  provideGridRole(): GridRole;
-}
-
-export const providesGridRole = <T>(module: T): module is T & GridRoleProvider =>
-  typeof (module as Partial<GridRoleProvider>).provideGridRole === 'function';
-
-/**
- * A module through which more than one thing can be selected at a time.
- *
- * `aria-multiselectable` belongs on the grid, but only a module knows whether
- * anything can be multiply selected — rows in multi mode, or a rectangle of
- * cells. Declared rather than inferred, for the same reason the role is.
- */
-export interface MultiSelectionProvider {
-  provideMultiSelection(): boolean;
-}
-
-export const providesMultiSelection = <T>(module: T): module is T & MultiSelectionProvider =>
-  typeof (module as Partial<MultiSelectionProvider>).provideMultiSelection === 'function';
+/** Finds a row's data by its id. */
+export type GetRowNode<TData = unknown> = (id: string) => RowNode<TData> | undefined;
 
 /** What a module is handed at init. Its whole view of the grid. */
 export interface ModuleContext<TData = unknown> {
@@ -250,6 +231,25 @@ export interface GridModule<TData = unknown, TState = unknown> {
    * stops later modules seeing it and prevents the browser default.
    */
   onKeyDown?(event: KeyboardEvent): boolean;
+  /**
+   * What this module can tell the others.
+   *
+   * A module that needs one of these asks every module that has it, through
+   * `context.getModules()`, and never for a module by name. So a module of your
+   * own can stand in for a built-in one, or feed it.
+   */
+
+  /** How the grid is announced. At most one installed module may say. */
+  provideGridRole?(): GridRole;
+  /** Whether more than one thing can be selected at a time. */
+  provideMultiSelection?(): boolean;
+  /** The selected rows, in the order they were selected. */
+  provideSelectedRowIds?(): readonly string[];
+  /** Puts any list of rows in the order the grid shows them. */
+  provideRowSort?(rows: readonly DisplayRow[], getNode: GetRowNode<TData>): readonly DisplayRow[];
+  /** Drops from any list of rows the ones the grid is hiding. */
+  provideRowFilter?(rows: readonly DisplayRow[], getNode: GetRowNode<TData>): readonly DisplayRow[];
+
   /** Methods merged onto the GridApi, typed by declaration merging. */
   apiExtension?(): Record<string, unknown>;
 

@@ -1,8 +1,11 @@
 import type { DisplayRow } from '../../../layout/types.js';
 import type { RowNode } from '../../../store/types.js';
 import type { GridModule, ModuleContext } from '../../types.js';
-import type { SelectionMembership } from '../membership.js';
-import type { SelectionModule } from '../selection-module.js';
+import type {
+  SelectionHost,
+  SelectionMembership,
+  SelectionMembershipProvider,
+} from '../membership.js';
 
 /** What a parent row stands for when it is selected. */
 export type TreeSelectionScope =
@@ -79,14 +82,16 @@ interface StoreHierarchy {
  * `meta` an `isSelectable` predicate is shown. It does not require `TreeModule`,
  * though it pairs with it.
  */
-export class TreeSelectionModule<TData = unknown> implements GridModule<TData> {
+export class TreeSelectionModule<TData = unknown>
+  implements GridModule<TData>, SelectionMembershipProvider
+{
   readonly id = 'selection-tree';
   readonly optionKey = 'treeSelection';
   readonly dependsOn = ['selection'];
 
   private options: Partial<TreeSelectionModuleOptions<TData>> = {};
   private context?: ModuleContext<TData>;
-  private selection?: SelectionModule<TData>;
+  private selection?: SelectionHost;
 
   /**
    * The rows that passed the filter, as opposed to the rows on screen.
@@ -124,11 +129,6 @@ export class TreeSelectionModule<TData = unknown> implements GridModule<TData> {
         'The tree selection module needs to know how rows relate. Set getParentId under `treeSelection` in the grid options.',
       );
     }
-    const selection = context.getModule<SelectionModule<TData>>('selection');
-    // `dependsOn` is asserted by the registry, so this is a type narrowing
-    // rather than a real possibility.
-    if (!selection) return;
-    this.selection = selection;
 
     // A pass-through in the sort phase, which runs after filtering and before
     // anything collapses: its input is exactly the rows that passed the filter,
@@ -159,7 +159,8 @@ export class TreeSelectionModule<TData = unknown> implements GridModule<TData> {
    * Declared rather than installed: this module says what it can do, and
    * selection looks for it. Nothing here reaches into another module.
    */
-  provideSelectionMembership(): SelectionMembership {
+  provideSelectionMembership(host: SelectionHost): SelectionMembership {
+    this.selection = host;
     return {
       leavesOf: (rowId) => this.leavesOf(rowId),
       allLeaves: () => this.allLeaves(),

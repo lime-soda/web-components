@@ -15,8 +15,11 @@ import type {
 import { TreeIndex, type TreeIndexOptions } from './tree-index.js';
 
 export interface TreeModuleOptions<TData = unknown> extends TreeIndexOptions<TData> {
-  /** colId of the column carrying the expander. Defaults to the first column. */
-  treeColumn?: string;
+  /**
+   * colId of the column carrying the indent and expander. Defaults to the first
+   * column. `null` draws neither, for a module that draws its own.
+   */
+  treeColumn?: string | null;
   defaultExpanded?: boolean | ((data: TData) => boolean);
   /**
    * Keep ancestors of surviving rows even when a filter dropped them, so a match
@@ -141,7 +144,7 @@ export class TreeModule<TData = unknown> implements GridModule<TData, string[]> 
    * selection module's 36px checkbox column, where the indent and spacer pushed
    * the checkbox out of the cell entirely.
    */
-  private treeColumnId(): string | undefined {
+  private treeColumnId(): string | null | undefined {
     if (this.options.treeColumn !== undefined) return this.options.treeColumn;
 
     const columns = this.context?.getColumns() ?? [];
