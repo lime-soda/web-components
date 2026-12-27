@@ -7,12 +7,14 @@ code in this repository.
 
 ### Build Commands
 
-- `pnpm build` - Build all packages and types using Turbo
-- `pnpm build-storybook` - Build Storybook for production
+- `pnpm build` - Build everything using Turbo: packages, types, manifests and
+  Storybook
+- `pnpm --filter @lime-soda/storybook build` - Build Storybook alone, into
+  `support/storybook/storybook-static`. Needs the packages built first
 
 ### Development Commands
 
-- `pnpm storybook` - Start Storybook development server on port 6006
+- `pnpm dev:storybook` - Start Storybook development server on port 6006
 - `pnpm test` - Run every package's tests (`test:node` / `test:browser` to pick
   one half)
 - `pnpm test:browsers` - Install the Chromium the browser tests drive. Needed
@@ -87,7 +89,7 @@ This is a pnpm workspace monorepo with packages organized into:
 
 ### Design System
 
-Three tiers, and each only ever references the one below it:
+Three tiers. A component token may alias a token in either of the other two:
 
 1. **Primitives** in `support/tokens/definitions/` — `--ls-color-teal-600`, the
    raw palette and scales. Teal is the primary hue and taupe the secondary,
