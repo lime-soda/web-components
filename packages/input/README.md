@@ -63,12 +63,12 @@ It is submitted under its `name` attribute. A reset puts it back to its `value` 
 and a `<fieldset disabled>` around it disables it. Text it cannot read stops the form
 being submitted.
 
-Enter does not submit the form. Keys reach your code untouched, so listen for it if yours
-should:
+Enter presses the form's first submit button, native or `ls-button`. A form with no submit
+button is submitted if this is its only field. To keep Enter for something else, prevent it:
 
 ```ts
 input.addEventListener('keydown', (event) => {
-  if (event.key === 'Enter') input.closest('form')?.requestSubmit();
+  if (event.key === 'Enter') event.preventDefault();
 });
 ```
 

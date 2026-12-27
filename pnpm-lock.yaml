@@ -432,6 +432,9 @@ importers:
       '@lime-soda/build':
         specifier: workspace:*
         version: link:../../tools/build
+      '@lime-soda/button':
+        specifier: workspace:*
+        version: link:../button
       '@lime-soda/tsconfig':
         specifier: workspace:*
         version: link:../../tools/tsconfig

@@ -7,10 +7,8 @@ import { live } from 'lit/directives/live.js';
  * A single-line text input.
  *
  * Deliberately thin. It draws a box, holds a value, and says what it is — and
- * leaves keys alone, because what a key means belongs to whoever put the input
- * somewhere. A cell editor wants Enter, Tab and Escape; a filter box wants the
- * grid never to see them; a form wants neither. An input that tried to own all
- * three would need a mode flag and would be three components wearing one name.
+ * leaves keys to the browser and to whoever put it somewhere. Enter submits the
+ * form it is in, as it does natively, unless a listener prevents it.
  *
  * Named as a native input is, by a `<label>`, `aria-label` or `aria-labelledby`,
  * and submitted with a form under its `name`.
@@ -38,6 +36,10 @@ export class Input extends LitElement {
       :host {
         display: inline-flex;
         min-width: 0;
+      }
+
+      form {
+        display: contents;
       }
 
       input {
@@ -155,18 +157,25 @@ export class Input extends LitElement {
    * `live`, because a number field holding "-" reports an empty value. Compared
    * with the last value rendered that is a change, and writing it back would
    * erase what is being typed.
+   *
+   * The form is there for Enter. The field cannot see one outside this shadow
+   * root, and with its own the browser decides when Enter submits: not while an
+   * input method is composing, nor after a listener has prevented it. A date only
+   * submits a form that has a button, whose click is not one on this element.
    */
   override render(): unknown {
-    return html`<input
-      part="field"
-      type=${this.type}
-      aria-label=${this.givenLabel ?? nothing}
-      placeholder=${this.placeholder}
-      inputmode=${this.getAttribute('inputmode') ?? nothing}
-      step=${this.type === 'number' ? 'any' : nothing}
-      .value=${live(this.value)}
-      @input=${this.handleInput}
-    />`;
+    return html`<form novalidate @submit=${this.submitForm}>
+      <input
+        part="field"
+        type=${this.type}
+        aria-label=${this.givenLabel ?? nothing}
+        placeholder=${this.placeholder}
+        inputmode=${this.getAttribute('inputmode') ?? nothing}
+        step=${this.type === 'number' ? 'any' : nothing}
+        .value=${live(this.value)}
+        @input=${this.handleInput}
+      /><button hidden @click=${stopPropagation}></button>
+    </form>`;
   }
 
   protected override updated(): void {
@@ -231,6 +240,11 @@ export class Input extends LitElement {
     document.execCommand('insertText', false, text);
   }
 
+  private readonly submitForm = (event: Event): void => {
+    event.preventDefault();
+    if (this.internals.form) submitFromField(this.internals.form);
+  };
+
   private readonly handleInput = (event: Event): void => {
     const next = (event.target as HTMLInputElement).value;
     this.value = next;
@@ -240,6 +254,40 @@ export class Input extends LitElement {
     // boundary, and a consumer listens where it put the element.
     this.dispatchEvent(new CustomEvent('ls-input', { detail: next }));
   };
+}
+
+const stopPropagation = (event: Event): void => event.stopPropagation();
+
+/** The types of field that Enter is pressed in to submit. */
+const FIELD_TYPES: ReadonlySet<string | undefined> = new Set([
+  'text',
+  'search',
+  'url',
+  'tel',
+  'email',
+  'password',
+  'date',
+  'month',
+  'week',
+  'time',
+  'datetime-local',
+  'number',
+]);
+
+/**
+ * What the browser does for Enter in a native field: press the form's first
+ * submit button, or without one, submit a form that has a single field.
+ *
+ * Asked of `type`, which an `ls-button` and an `ls-input` have as native ones do.
+ */
+function submitFromField(form: HTMLFormElement): void {
+  const controls = [...form.elements] as (HTMLElement & { type?: string })[];
+  const submit = controls.find((control) => control.type === 'submit');
+  if (submit) {
+    if (!submit.matches(':disabled')) submit.click();
+  } else if (controls.filter((control) => FIELD_TYPES.has(control.type)).length === 1) {
+    form.requestSubmit();
+  }
 }
 
 declare global {

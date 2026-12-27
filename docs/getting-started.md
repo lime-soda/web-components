@@ -87,8 +87,8 @@ right type once the package is imported. To find one by its id, name the class:
 - **Names.** Name a field as you would a native one: with a `<label>`, or with
   `aria-label` or `aria-labelledby` where no text is shown.
 - **Forms.** `ls-input` and `ls-checkbox` are submitted with the form they are in, under
-  their `name`. `ls-button` does not submit a form: call `form.requestSubmit()` when it is
-  clicked.
+  their `name`. `ls-button` submits it when its `type` is `submit`, and so does Enter in an
+  `ls-input`.
 - **Events.** A component's own events start with `ls-`. Those of the input and the
   checkbox do not bubble, so listen on the element itself.
 - **Styling.** Each component has its own CSS custom properties, listed on its page. Set

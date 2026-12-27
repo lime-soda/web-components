@@ -10,6 +10,7 @@ interface Args {
   content: string;
   size: 'sm' | 'md' | 'lg';
   variant: 'primary' | 'secondary' | 'outline' | 'ghost';
+  type: 'button' | 'submit' | 'reset';
   disabled: boolean;
   onClick: () => void;
 }
@@ -19,8 +20,13 @@ const meta: Meta<Args> = {
   title: 'Button/Demo',
   tags: ['autodocs'],
   parameters: demoStoryParametersFor(readme),
-  render: ({ content, disabled, onClick, size, variant }) =>
-    html`<ls-button size=${size} variant=${variant} ?disabled=${disabled} @click=${onClick}
+  render: ({ content, disabled, onClick, size, type, variant }) =>
+    html`<ls-button
+      size=${size}
+      variant=${variant}
+      type=${type}
+      ?disabled=${disabled}
+      @click=${onClick}
       >${content}</ls-button
     >`,
   argTypes: {
@@ -37,6 +43,7 @@ const meta: Meta<Args> = {
       ['primary', 'secondary', 'outline', 'ghost'],
       'How much it stands out. Changing it never changes the size of the button.',
     ),
+    type: choiceControl(['button', 'submit', 'reset'], 'What it does to the form it is in.'),
     disabled: disabledControl,
   },
   args: {
@@ -44,6 +51,7 @@ const meta: Meta<Args> = {
     disabled: false,
     onClick: fn(),
     size: 'md',
+    type: 'button',
     variant: 'primary',
   },
 };

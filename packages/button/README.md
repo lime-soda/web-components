@@ -34,13 +34,28 @@ save.disabled = true;
 
 Listen for `click`, as on any button. Its text is its name for screen readers.
 
-It does not submit the form it is in. Do that when it is clicked:
+Use one `primary` button for the main action, and the others for the rest.
 
-```ts
-save.addEventListener('click', () => save.closest('form')?.requestSubmit());
+## In a form
+
+Set `type` to `submit` or `reset` for it to act on the form it is in. Unlike a native
+button, it does neither until you do.
+
+```html
+<form>
+  <label for="size">Size</label>
+  <ls-input id="size" name="size" type="number"></ls-input>
+  <ls-button type="submit" name="side" value="buy">Buy</ls-button>
+  <ls-button type="submit" name="side" value="sell">Sell</ls-button>
+</form>
 ```
 
-Use one `primary` button for the main action, and the others for the rest.
+The form is validated first, and a `click` listener that calls `preventDefault()` stops it.
+Only the button that was pressed adds its `name` and `value` to the form's data. Read them
+from there, as the submit event's `submitter` is `null`.
+
+Enter in an [`ls-input`](../input/) presses the form's first submit button. Enter in a native
+field does not find an `ls-button`.
 
 ## API
 
@@ -50,11 +65,19 @@ The class is exported as `Button`.
 
 **Attributes and properties**
 
-| Name       | Type                                               | Default     | Description                          |
-| ---------- | -------------------------------------------------- | ----------- | ------------------------------------ |
-| `size`     | `'sm' \| 'md' \| 'lg'`                             | `'md'`      | How big it is.                       |
-| `variant`  | `'primary' \| 'secondary' \| 'outline' \| 'ghost'` | `'primary'` | How much it stands out.              |
-| `disabled` | `boolean`                                          | `false`     | Stops it being pressed, and dims it. |
+| Name       | Type                                               | Default     | Description                                                                     |
+| ---------- | -------------------------------------------------- | ----------- | ------------------------------------------------------------------------------- |
+| `size`     | `'sm' \| 'md' \| 'lg'`                             | `'md'`      | How big it is.                                                                  |
+| `variant`  | `'primary' \| 'secondary' \| 'outline' \| 'ghost'` | `'primary'` | How much it stands out.                                                         |
+| `disabled` | `boolean`                                          | `false`     | Stops it being pressed, and dims it.                                            |
+| `type`     | `'button' \| 'submit' \| 'reset'`                  | `'button'`  | What it does to the form it is in.                                              |
+| `value`    | `string`                                           | `''`        | What the form submits under its `name` attribute, when this is what submits it. |
+
+**Methods**
+
+| Method    | Description                    |
+| --------- | ------------------------------ |
+| `click()` | Presses it, as a person would. |
 
 **Slots**
 

@@ -199,3 +199,119 @@ describe('focus ring', () => {
     expect(outset, `ring reaches ${outset}px beyond the button`).toBeLessThanOrEqual(16);
   });
 });
+
+it('is no bigger than the button inside it', async () => {
+  // Space in the template showed beside text, and did nothing when clicked.
+  const button = mount();
+  button.before('Text');
+  await button.updateComplete;
+
+  expect(button.getBoundingClientRect().width).toBe(inner(button).getBoundingClientRect().width);
+});
+
+describe('in a form', () => {
+  let submitted: string[][][];
+  const form = () => host!.querySelector('form')!;
+
+  /** A form that records the data each submit would send. */
+  async function mountForm(html: string): Promise<Button> {
+    host = document.createElement('div');
+    host.innerHTML = `<form>${html}</form>`;
+    document.body.append(host);
+    submitted = [];
+    form().addEventListener('submit', (event) => {
+      event.preventDefault();
+      submitted.push([...new FormData(form())] as string[][]);
+    });
+    const button = host.querySelector('ls-button')!;
+    await button.updateComplete;
+    return button;
+  }
+
+  it('does nothing unless told to', async () => {
+    const button = await mountForm('<input name="a" value="1"><ls-button>Go</ls-button>');
+
+    await userEvent.click(button);
+
+    expect(submitted).toEqual([]);
+  });
+
+  it('submits when clicked, by keyboard and from code', async () => {
+    const button = await mountForm('<ls-button type="submit">Go</ls-button>');
+
+    await userEvent.click(button);
+    expect(submitted).toHaveLength(1);
+    await userEvent.keyboard('{Enter}');
+    expect(submitted).toHaveLength(2);
+    button.click();
+    expect(submitted).toHaveLength(3);
+  });
+
+  it('adds its value only when it is the one pressed', async () => {
+    await mountForm(
+      '<ls-button type="submit" name="side" value="buy">Buy</ls-button>' +
+        '<ls-button type="submit" name="side" value="sell">Sell</ls-button>',
+    );
+
+    await userEvent.click(host!.querySelectorAll('ls-button')[1]!);
+
+    expect(submitted).toEqual([[['side', 'sell']]]);
+    expect([...new FormData(form())]).toEqual([]);
+  });
+
+  it('is stopped by a listener, and by a field that is not valid', async () => {
+    const button = await mountForm('<input required><ls-button type="submit">Go</ls-button>');
+    await userEvent.click(button);
+    expect(submitted).toEqual([]);
+
+    form().querySelector('input')!.value = 'x';
+    button.addEventListener('click', (event) => event.preventDefault(), { once: true });
+    await userEvent.click(button);
+    expect(submitted).toEqual([]);
+
+    await userEvent.click(button);
+    expect(submitted).toHaveLength(1);
+  });
+
+  it('resets', async () => {
+    const button = await mountForm('<input value="1"><ls-button type="reset">Clear</ls-button>');
+    const input = form().querySelector('input')!;
+    input.value = '2';
+
+    await userEvent.click(button);
+
+    expect(input.value).toBe('1');
+    expect(submitted).toEqual([]);
+  });
+
+  it('does nothing while disabled, by itself or by a fieldset', async () => {
+    const button = await mountForm(
+      '<fieldset disabled><ls-button type="submit">Go</ls-button></fieldset>',
+    );
+    expect(inner(button).disabled).toBe(true);
+    button.click();
+    expect(submitted).toEqual([]);
+
+    form().querySelector('fieldset')!.disabled = false;
+    await button.updateComplete;
+    button.click();
+    expect(submitted).toHaveLength(1);
+
+    button.disabled = true;
+    await button.updateComplete;
+    button.click();
+    expect(submitted).toHaveLength(1);
+  });
+
+  it('can be told to submit when it is outside a form', async () => {
+    const button = mount();
+    button.type = 'submit';
+    await button.updateComplete;
+    let clicks = 0;
+    button.addEventListener('click', () => (clicks += 1));
+
+    await userEvent.click(button);
+
+    expect(clicks).toBe(1);
+  });
+});

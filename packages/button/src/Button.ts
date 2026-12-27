@@ -1,5 +1,5 @@
 import { LitElement, css, html } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { customElement, property, query } from 'lit/decorators.js';
 import * as tokens from '@lime-soda/tokens/button';
 
 /**
@@ -10,6 +10,8 @@ import * as tokens from '@lime-soda/tokens/button';
  */
 @customElement('ls-button')
 export class Button extends LitElement {
+  static readonly formAssociated = true;
+
   static override shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
 
   /** How big it is. */
@@ -24,17 +26,75 @@ export class Button extends LitElement {
   @property({ type: Boolean, reflect: true })
   accessor disabled = false;
 
+  /** What it does to the form it is in. */
+  @property()
+  accessor type: 'button' | 'submit' | 'reset' = 'button';
+
+  /** What the form submits under its `name` attribute, when this is what submits it. */
+  @property()
+  accessor value = '';
+
+  @query('button')
+  private accessor button!: HTMLButtonElement | null;
+
+  private readonly internals = this.attachInternals();
+
+  /*
+   * A button does not see a form outside its shadow root, so it has one of its
+   * own that passes on what happens to it. The browser then decides when a press
+   * submits, and a listener can prevent it as on any button.
+   */
   override render() {
     return html`
-      <button part="button" class="${this.size} ${this.variant}" ?disabled=${this.disabled}>
-        <slot></slot>
-      </button>
+      <form @submit=${this.submitForm} @reset=${this.resetForm}>
+        <button part="button" class="${this.size} ${this.variant}" type=${this.type}>
+          <slot></slot>
+        </button>
+      </form>
     `;
   }
+
+  protected override updated(): void {
+    // Asked of the element, because a `<fieldset>` can disable it too.
+    this.button!.disabled = this.matches(':disabled');
+  }
+
+  formDisabledCallback(): void {
+    this.requestUpdate();
+  }
+
+  /** Presses it, as a person would. */
+  override click(): void {
+    if (this.button) this.button.click();
+    else super.click();
+  }
+
+  private readonly submitForm = (event: Event): void => {
+    event.preventDefault();
+    // Only while it submits: a button that was not pressed is not in the data.
+    this.internals.setFormValue(this.value);
+    this.internals.form?.requestSubmit();
+    this.internals.setFormValue(null);
+  };
+
+  private readonly resetForm = (event: Event): void => {
+    event.preventDefault();
+    this.internals.form?.reset();
+  };
 
   static override styles = [
     tokens.props,
     css`
+      /* Flex, or the space in the template shows, and does nothing when clicked. */
+      :host {
+        display: inline-flex;
+        align-items: flex-start;
+      }
+
+      form {
+        display: contents;
+      }
+
       button {
         cursor: pointer;
         transition: all ${tokens.motion.transition};

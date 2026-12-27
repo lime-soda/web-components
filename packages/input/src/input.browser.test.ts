@@ -1,6 +1,7 @@
 import axe from 'axe-core';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { userEvent } from 'vite-plus/test/browser';
+import '@lime-soda/button';
 import './Input.js';
 import type { Input } from './Input.js';
 
@@ -308,5 +309,103 @@ describe('in a form', () => {
     await input.updateComplete;
 
     expect(inner(input).disabled).toBe(false);
+  });
+});
+
+describe('Enter in a form', () => {
+  let submitted: string[][][];
+  const form = () => element!.querySelector('form')!;
+
+  /** Presses Enter in the first input, and returns what each submit would send. */
+  async function enterIn(html: string, before?: (input: Input) => void): Promise<string[][][]> {
+    const input = await mountIn(`<form>${html}</form>`);
+    submitted = [];
+    form().addEventListener('submit', (event) => {
+      event.preventDefault();
+      submitted.push([...new FormData(form())] as string[][]);
+    });
+    await element!.querySelector('ls-button')?.updateComplete;
+    before?.(input);
+    input.focusInput();
+    await userEvent.keyboard('{Enter}');
+    return submitted;
+  }
+
+  const field = '<ls-input name="p" value="5"></ls-input>';
+
+  it.each(['text', 'search', 'number', 'date'])('submits from a %s field', async (type) => {
+    const sent = await enterIn(`<ls-input name="p" type="${type}"></ls-input>`);
+    expect(sent).toEqual([[['p', '']]]);
+  });
+
+  it('presses the first submit button, native or not', async () => {
+    const native = '<button name="b" value="native">Go</button>';
+    const own = '<ls-button type="submit" name="b" value="own">Go</ls-button>';
+    const plain = '<button type="button">No</button><ls-button>No</ls-button>';
+    let clicked = 0;
+
+    await enterIn(field + plain + own + native, () => {
+      element!.querySelector('ls-button[name]')!.addEventListener('click', () => (clicked += 1));
+    });
+    expect(submitted).toEqual([
+      [
+        ['p', '5'],
+        ['b', 'own'],
+      ],
+    ]);
+    expect(clicked).toBe(1);
+
+    element!.remove();
+    await enterIn(field + native + own, () => {
+      element!.querySelector('button')!.addEventListener('click', () => (clicked += 1));
+    });
+    expect(submitted).toHaveLength(1);
+    expect(clicked).toBe(2);
+  });
+
+  it('does nothing when that button is disabled', async () => {
+    expect(await enterIn(`${field}<button disabled>Go</button><button>Two</button>`)).toEqual([]);
+  });
+
+  it('does nothing from one of several fields with no button', async () => {
+    expect(await enterIn(field + field)).toEqual([]);
+    element!.remove();
+    expect(await enterIn(`${field}<input>`)).toEqual([]);
+    element!.remove();
+    expect(await enterIn(`${field}<input type="checkbox">`)).toHaveLength(1);
+  });
+
+  it('leaves it alone when a listener prevents it', async () => {
+    const sent = await enterIn(field, (input) =>
+      input.addEventListener('keydown', (event) => event.preventDefault()),
+    );
+    expect(sent).toEqual([]);
+  });
+
+  it('does not submit what the field cannot read', async () => {
+    const input = await mountIn('<form><ls-input name="p" type="number"></ls-input></form>');
+    let submits = 0;
+    form().addEventListener('submit', (event) => {
+      event.preventDefault();
+      submits += 1;
+    });
+    input.focusInput();
+
+    await userEvent.keyboard('-{Enter}');
+    expect(submits).toBe(0);
+
+    await userEvent.keyboard('5{Enter}');
+    expect(submits).toBe(1);
+  });
+
+  it('says nothing to a page with no form', async () => {
+    const input = await mountIn('<ls-input></ls-input>');
+    let events = 0;
+    for (const type of ['submit', 'click']) element!.addEventListener(type, () => (events += 1));
+    input.focusInput();
+
+    await userEvent.keyboard('{Enter}');
+
+    expect(events).toBe(0);
   });
 });

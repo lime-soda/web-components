@@ -45,6 +45,7 @@
   },
   "devDependencies": {
     "@lime-soda/build": "workspace:*",
+    "@lime-soda/button": "workspace:*",
     "@lime-soda/tsconfig": "workspace:*",
     "@vitest/browser-playwright": "catalog:",
     "axe-core": "^4.14.1",
