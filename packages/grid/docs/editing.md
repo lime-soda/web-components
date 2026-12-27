@@ -59,7 +59,7 @@ and keeps the newest of the others. If the update changed the same value, the re
 A date held as text is saved as `yyyy-mm-dd` if that is how it was written, and otherwise as a
 full ISO timestamp.
 
-Text that is not a number or a date is never saved, and the cell keeps the value it had.
+Text that is not a number or a date is [refused](#when-a-value-is-refused).
 Typing does not open a date or a boolean cell.
 
 ## Checking or changing what is saved
@@ -77,8 +77,23 @@ column with a `valueGetter` needs one, as it has no field to write to.
 }
 ```
 
-When it is refused, the editor closes and the cell shows the value it had. Nothing tells the
-reader why, so show a message of your own.
+## When a value is refused
+
+A value is refused when `valueSetter` returns `undefined`, or when the text is not a number or
+a date.
+
+- **After Enter or Tab**, the editor stays open with a red outline, for the reader to change the
+  value or press Escape. Screen readers are told that it is invalid.
+- **After a click somewhere else**, the editor closes and the cell shows the value it had.
+
+Either way the grid sends `ls-grid-cell-edit-refused`. It cannot know why your `valueSetter`
+refused, so say so yourself:
+
+```ts
+grid.addEventListener('ls-grid-cell-edit-refused', ({ detail }) => {
+  showMessage(detail.reason === 'unreadable' ? 'Enter a number' : 'Enter a price above 0');
+});
+```
 
 ## Your own editor
 
@@ -114,7 +129,8 @@ The grid puts focus on the first field in it. For anything else, override `focus
 editor is as big as the cell, so give it `styles` that fill it.
 
 The value is saved when the cell closes. Call `this.rejectValue()` while what is entered is
-not a value, so that nothing is.
+not a value, so that nothing is. When a value is refused, `this.invalid` is `true`: put
+`aria-invalid` on your field.
 
 ## Options
 
@@ -158,8 +174,9 @@ Set under `edit` in the grid options, or with `setEdit`.
 
 ## Events
 
-| Event                        | Sent when             | `detail`                                     |
-| ---------------------------- | --------------------- | -------------------------------------------- |
-| `ls-grid-cell-edit-started`  | An editor opened      | `{ rowId, colId }`                           |
-| `ls-grid-cell-edit-stopped`  | An editor closed      | `{ rowId, colId, committed }`                |
-| `ls-grid-cell-value-changed` | A new value was saved | `{ rowId, colId, oldValue, newValue, data }` |
+| Event                        | Sent when                | `detail`                                     |
+| ---------------------------- | ------------------------ | -------------------------------------------- |
+| `ls-grid-cell-edit-started`  | An editor opened         | `{ rowId, colId }`                           |
+| `ls-grid-cell-edit-stopped`  | An editor closed         | `{ rowId, colId, committed }`                |
+| `ls-grid-cell-edit-refused`  | A value was not accepted | `{ rowId, colId, value, reason }`            |
+| `ls-grid-cell-value-changed` | A new value was saved    | `{ rowId, colId, oldValue, newValue, data }` |

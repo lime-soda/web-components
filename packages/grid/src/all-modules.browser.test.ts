@@ -148,13 +148,16 @@ describe('all v1 modules together', () => {
   });
 
   describe('teardown', () => {
-    it('destroys cleanly with every module installed', async () => {
+    it('stops cleanly with every module installed, and starts again', async () => {
       const grid = await mount();
+      const before = grid.api.getLayout().instances.map((instance) => instance.rows);
 
       expect(() => host!.remove()).not.toThrow();
       await settle();
+      document.body.append(host!);
+      await settle();
 
-      expect(grid.controller).toBeUndefined();
+      expect(grid.api.getLayout().instances.map((instance) => instance.rows)).toEqual(before);
     });
   });
 });

@@ -1,10 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
+import axe from 'axe-core';
+import { userEvent } from 'vite-plus/test/browser';
 import { html, nothing } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import '../index.js';
 import '../layouts.js';
 import { CellRendererElement } from './cell-renderer-element.js';
 import type { Grid } from './grid.js';
+import { FilterModule } from '../modules/filter/index.js';
+import { SelectionModule } from '../modules/selection/index.js';
+import { SortModule } from '../modules/sort/index.js';
 import type { GridModule } from '../modules/types.js';
 import type { ColumnDef } from '../columns/types.js';
 import type { GridOptions } from '../controller/grid-controller.js';
@@ -24,6 +29,9 @@ const quotes = (count: number): Quote[] =>
   Array.from({ length: count }, (_, i) => ({ id: `q${i}`, instrument: `INS${i}`, price: 100 + i }));
 
 let host: HTMLDivElement | undefined;
+
+/** Long enough for the observers to have reported. */
+const settle = () => new Promise((resolve) => setTimeout(resolve, 120));
 
 /**
  * Waits for a condition, polling by frame.
@@ -86,7 +94,10 @@ const rowText = (row: Element): string =>
     .join(' ');
 
 const firstRow = (grid: Grid<Quote>): Element =>
-  instances(grid)[0]!.shadowRoot!.querySelector('ls-grid-row')!;
+  // Past the headings, which in the stack layout are an instance of their own.
+  [...instances(grid)]
+    .map((instance) => instance.shadowRoot!.querySelector('ls-grid-row'))
+    .find((row) => row !== null)!;
 
 afterEach(() => {
   host?.remove();
@@ -289,6 +300,77 @@ describe('<ls-grid>', () => {
       await waitFor(() => slots(grid).length < before, { description: 'a new layout' });
     });
 
+    it.each(['flow', 'stack'] as const)(
+      'carries on when it is taken out of the page and put back: %s',
+      async (layout) => {
+        const calls: string[] = [];
+        const grid = await mount(
+          {
+            layout,
+            columns: [{ ...columns[0]!, initialSort: 'desc' }, columns[1]!],
+            modules: [
+              new SortModule<Quote>(),
+              new SelectionModule<Quote>(),
+              { id: 'mine', init: () => calls.push('init'), destroy: () => calls.push('destroy') },
+            ],
+          },
+          quotes(400),
+        );
+        const { api } = grid;
+        const scroller = grid.shadowRoot!.querySelector('.scroller') as HTMLElement;
+        const home = grid.parentElement!;
+        api.setSortModel([{ colId: 'price', direction: 'asc' }]);
+        api.setRowsSelected(['q2', 'q399'], true);
+        scroller.scrollTo(900, 900);
+        await settle();
+        const scrolled = [scroller.scrollLeft, scroller.scrollTop];
+
+        grid.remove();
+        await settle();
+        expect(calls).toEqual(['init', 'destroy']);
+        api.applyTransaction({ remove: ['q399'] });
+
+        home.append(grid);
+        await settle();
+
+        expect(calls).toEqual(['init', 'destroy', 'init']);
+        expect(grid.api).toBe(api);
+        expect(api.getSortModel()).toEqual([{ colId: 'price', direction: 'asc' }]);
+        expect(api.getSelectedRows()).toEqual(['q2']);
+        expect([scroller.scrollLeft, scroller.scrollTop]).toEqual(scrolled);
+
+        // Drawn from the feed again, and measured again.
+        api.applyTransaction({ update: [{ id: 'q0', instrument: 'INS0', price: 999 }] });
+        scroller.scrollTo(0, 0);
+        api.setSortModel([{ colId: 'price', direction: 'desc' }]);
+        await waitFor(() => rowText(firstRow(grid)).includes('999.00'), {
+          description: 'an update to reach the grid',
+        });
+        const { height } = grid.controller!.pipeline.viewport;
+        home.style.height = '500px';
+        await waitFor(() => grid.controller!.pipeline.viewport.height > height, {
+          description: 'the new height',
+        });
+      },
+    );
+
+    it('draws when its options and rows come after it is in the page', async () => {
+      host = document.createElement('div');
+      host.style.cssText = 'width:700px;height:360px';
+      document.body.append(host);
+      const grid = document.createElement('ls-grid') as Grid<Quote>;
+      host.append(grid);
+      await grid.updateComplete;
+      grid.rowData = quotes(5);
+      await grid.updateComplete;
+
+      grid.gridOptions = { columns };
+
+      await waitFor(() => instances(grid).length > 0, { description: 'an instance' });
+      await settle();
+      expect(rowText(firstRow(grid))).toContain('INS0');
+    });
+
     it('scrolls the instance holding a row into view', async () => {
       const grid = await mount({}, quotes(400));
       const scroller = grid.shadowRoot!.querySelector('.scroller') as HTMLElement;
@@ -297,6 +379,63 @@ describe('<ls-grid>', () => {
 
       expect(scroller.scrollLeft).toBeGreaterThan(0);
     });
+  });
+});
+
+describe('with no rows to show', () => {
+  const message = (grid: Grid<Quote>) => grid.shadowRoot!.querySelector('.empty');
+  const headings = (grid: Grid<Quote>) =>
+    [...instances(grid)].flatMap((instance) => [
+      ...instance.shadowRoot!.querySelectorAll('ls-grid-header-cell'),
+    ]);
+
+  it.each(['flow', 'stack'] as const)('keeps the headings and says so: %s', async (layout) => {
+    const grid = await mount({ layout, modules: [new FilterModule<Quote>()] });
+    expect(message(grid)).toBeNull();
+
+    grid.api.setFilter(() => false);
+    await settle();
+
+    expect(headings(grid)).toHaveLength(2);
+    expect(message(grid)!.textContent).toContain('No rows to show');
+    const results = await axe.run(grid, { rules: { 'color-contrast': { enabled: false } } });
+    expect(results.violations.map((violation) => violation.id)).toEqual([]);
+
+    grid.api.setFilter(null);
+    await settle();
+
+    expect(message(grid)).toBeNull();
+    expect(rowText(firstRow(grid))).toContain('INS0');
+  });
+
+  it('shows what the application puts there instead, and lets it be used', async () => {
+    const grid = await mount({}, []);
+    let clicks = 0;
+    const clear = document.createElement('button');
+    clear.slot = 'empty';
+    clear.textContent = 'Clear the filter';
+    clear.addEventListener('click', () => (clicks += 1));
+    grid.append(clear);
+
+    await userEvent.click(clear);
+
+    expect(clicks).toBe(1);
+  });
+
+  it('says nothing before any rows are given, as they may be on their way', async () => {
+    host = document.createElement('div');
+    host.style.cssText = 'width:700px;height:360px';
+    document.body.append(host);
+    const grid = document.createElement('ls-grid') as Grid<Quote>;
+    grid.gridOptions = { columns };
+    host.append(grid);
+    await settle();
+    expect(headings(grid)).toHaveLength(2);
+    expect(message(grid)).toBeNull();
+
+    grid.api.setRowData([]);
+    await settle();
+    expect(message(grid)).not.toBeNull();
   });
 });
 

@@ -123,10 +123,19 @@ export abstract class CellEditorElement<TValue = unknown> extends LitElement {
    *
    * Withdraws whatever was reported before, so committing writes nothing.
    * Without it a half-typed value would leave the last whole one standing, and
-   * that is what would be written.
+   * that is what would be written. Enter then keeps the editor open.
    */
   @property({ attribute: false })
   accessor rejectValue: () => void = () => {};
+
+  /**
+   * Whether the value was refused, and the reader is being asked for another.
+   *
+   * The cell is outlined. Say it on the field as well, as `aria-invalid`, which is
+   * what tells a screen reader user.
+   */
+  @property({ attribute: false })
+  accessor invalid = false;
 
   /**
    * Puts the caret where typing should go. Called once the editor is on screen.

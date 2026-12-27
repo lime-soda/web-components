@@ -69,7 +69,18 @@ export class FlowLayoutEngine implements LayoutEngine {
       used += height;
     }
 
-    if (instances.length < maxInstances) {
+    if (rows.length === 0) {
+      // One with no rows, so that there are headings.
+      instances.push({
+        id: 'instance-0',
+        index: 0,
+        rows: [],
+        width: viewport.instanceWidth,
+        height: viewport.height,
+        offset: 0,
+        firstRowIndex: 0,
+      });
+    } else if (instances.length < maxInstances) {
       commit();
     } else if (current.length > 0) {
       truncated = true;

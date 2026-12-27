@@ -46,6 +46,9 @@ export class RowStore<TData = unknown> {
     fieldsChanged: Set<string>;
   } | null = null;
 
+  /** Whether any rows have been given, an empty list included. */
+  loaded = false;
+
   constructor(options: RowStoreOptions<TData>) {
     this.getRowId = options.getRowId;
     this.rows = computed(() => {
@@ -125,6 +128,7 @@ export class RowStore<TData = unknown> {
       updated.push(id);
     }
 
+    if (added.length > 0) this.loaded = true;
     const structural = added.length > 0 || removed.length > 0;
     if (structural) this.structuralVersion.bump();
 
@@ -174,6 +178,7 @@ export class RowStore<TData = unknown> {
       }
     }
 
+    this.loaded = true;
     // A wholesale replace can reorder rows even when membership is unchanged, so
     // it always counts as structural.
     this.structuralVersion.bump();

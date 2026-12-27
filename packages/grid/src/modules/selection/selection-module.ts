@@ -94,6 +94,9 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
    */
   private anchor: string | null = null;
 
+  /** The grid has been taken out of the page, and may be put back. */
+  private stopped = false;
+
   /** Core's own answer, used when no module provides one. */
   private readonly flat: SelectionMembership = new FlatMembership(this);
 
@@ -115,6 +118,14 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
     // register it even for a grid with no selection.
     defineElement('ls-grid-selection-checkbox', GridSelectionCheckbox);
 
+    // Rows removed while the grid was out of the page.
+    if (this.stopped) {
+      this.stopped = false;
+      for (const rowId of this.selected) {
+        if (!context.pipeline.store.has(rowId)) this.selected.delete(rowId);
+      }
+    }
+
     context.addTeardown(
       context.pipeline.store.subscribe((result) => {
         if (!result.structural) return;
@@ -131,6 +142,7 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
    * membership belonging to a module that no longer exists.
    */
   destroy(): void {
+    this.stopped = true;
     this.membershipProvider = undefined;
     this.resolvedMembership = undefined;
   }

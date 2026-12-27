@@ -24,11 +24,11 @@ describe('StackLayoutEngine', () => {
     expect(engine.layout(rows(100), viewport()).instances).toHaveLength(1);
   });
 
-  it('produces no instances for no rows', () => {
+  it('produces an empty instance for no rows, to hold the headings', () => {
     const result = engine.layout([], viewport());
 
-    expect(result.instances).toEqual([]);
-    expect(result.totalHeight).toBe(0);
+    expect(result.instances.map((instance) => instance.rows)).toEqual([[]]);
+    expect(result.totalHeight).toBe(viewport().headerHeight);
   });
 
   it('windows to the visible rows rather than realising all of them', () => {

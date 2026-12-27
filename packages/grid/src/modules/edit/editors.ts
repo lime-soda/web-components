@@ -33,6 +33,7 @@ abstract class InputEditor<TValue> extends CellEditorElement<TValue> {
       class="ls-grid-cell-editor"
       type=${this.type}
       aria-label=${this.label || nothing}
+      aria-invalid=${this.invalid ? 'true' : nothing}
       .value=${this.startingText}
       @ls-input=${this.handleInput}
       @wheel=${this.handleWheel}
@@ -118,10 +119,10 @@ export class DateEditor extends InputEditor<unknown> {
     }
 
     const before = asDate(this.value);
-    // Back to the day it started on. A Date is never identical to another, so
-    // reporting one would be announced as a change.
+    // Back to the day it started on. The same Date, because another would be
+    // announced as a change.
     if (before !== undefined && this.format(before) === text) {
-      this.rejectValue();
+      this.commitValue(this.value);
       return;
     }
 

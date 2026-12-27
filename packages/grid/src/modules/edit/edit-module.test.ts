@@ -289,6 +289,85 @@ describe('EditModule', () => {
     });
   });
 
+  describe('a value that is refused', () => {
+    const refusing: ColumnDefs<Bond> = [
+      {
+        field: 'price',
+        headerName: 'Price',
+        editable: true,
+        valueSetter: ({ value, data }) =>
+          (value as number) > 0 ? { ...data, price: value as number } : undefined,
+      },
+      { field: 'instrument', headerName: 'Instrument', editable: true },
+    ];
+    const press = (edit: EditModule<Bond>, key: string) =>
+      edit.onKeyDown({ key } as unknown as KeyboardEvent);
+    const refusals = (events: { type: string; detail: unknown }[]) =>
+      events.filter((event) => event.type === 'ls-grid-cell-edit-refused').map((e) => e.detail);
+
+    it.each(['Enter', 'Tab'])('stays open to be put right after %s', (key) => {
+      const { edit, events, rowOf } = setup({}, refusing);
+      type(edit, 'a', 'price', -1);
+
+      press(edit, key);
+      press(edit, key);
+
+      expect(edit.getEditingCell()).toEqual({ rowId: 'a', colId: 'price' });
+      // Said once, however often it is asked for.
+      expect(refusals(events)).toEqual([
+        { rowId: 'a', colId: 'price', value: -1, reason: 'refused' },
+      ]);
+
+      reportFromEditor(edit, 5);
+      press(edit, key);
+
+      expect(edit.getEditingCell()).toBeNull();
+      expect(rowOf('a').price).toBe(5);
+      expect(events.filter((e) => e.type === 'ls-grid-cell-value-changed')).toHaveLength(1);
+    });
+
+    it('is dropped when the editor is closed any other way', () => {
+      const { edit, events, rowOf } = setup({}, refusing);
+      type(edit, 'a', 'price', -1);
+
+      edit.stopEditing(true);
+
+      expect(edit.getEditingCell()).toBeNull();
+      expect(rowOf('a').price).toBe(101.25);
+      expect(refusals(events)).toHaveLength(1);
+      expect(events.at(-1)!.detail).toMatchObject({ committed: false });
+    });
+
+    it('is not announced again by closing after it was', () => {
+      const { edit, events } = setup({}, refusing);
+      type(edit, 'a', 'price', -1);
+      press(edit, 'Enter');
+
+      edit.stopEditing(true);
+
+      expect(refusals(events)).toHaveLength(1);
+    });
+  });
+
+  it('leaves an editor open that was opened on hearing of a save', () => {
+    for (const close of [
+      (edit: EditModule<Bond>) => edit.stopEditing(true),
+      (edit: EditModule<Bond>) => void edit.onKeyDown({ key: 'Enter' } as unknown as KeyboardEvent),
+    ]) {
+      const { edit, events } = setup();
+      const push = events.push.bind(events);
+      events.push = (event) => {
+        if (event.type === 'ls-grid-cell-value-changed') edit.startEditing('b', 'instrument');
+        return push(event);
+      };
+      type(edit, 'a', 'instrument', 'UKT 5% 2035');
+
+      close(edit);
+
+      expect(edit.getEditingCell()).toEqual({ rowId: 'b', colId: 'instrument' });
+    }
+  });
+
   describe('one at a time', () => {
     it('commits the open edit when another opens', () => {
       // Two editors is not a state to reconcile: which value won would depend

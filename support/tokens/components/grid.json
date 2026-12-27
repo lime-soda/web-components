@@ -43,6 +43,18 @@
         "$description": "Figure settings for cells: tabular widths so a column of prices aligns, and a slashed zero so 0 and O are not confusable in an instrument code"
       }
     },
+    "empty": {
+      "text": {
+        "$type": "color",
+        "$value": "{color.text.muted}",
+        "$description": "Text shown when there are no rows"
+      },
+      "padding": {
+        "$type": "dimension",
+        "$value": "{spacing.component.md}",
+        "$description": "Space around it"
+      }
+    },
     "row": {
       "height": {
         "$type": "dimension",
@@ -171,6 +183,11 @@
         "$type": "color",
         "$value": "{color.focus}",
         "$description": "Colour of the focus ring"
+      },
+      "colorInvalid": {
+        "$type": "color",
+        "$value": "{color.text.error}",
+        "$description": "Colour of the ring around a cell whose new value was refused"
       }
     },
     "flash": {

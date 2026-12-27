@@ -74,6 +74,7 @@ export class SortModule<TData = unknown> implements GridModule<TData, SortModelE
   private options: SortModuleOptions = {};
   private context?: ModuleContext<TData>;
   private model: SortModelEntry[] = [];
+  private seeded = false;
 
   configure(options: SortModuleOptions | undefined): void {
     this.options = options ?? {};
@@ -83,9 +84,13 @@ export class SortModule<TData = unknown> implements GridModule<TData, SortModelE
   init(context: ModuleContext<TData>): void {
     this.context = context;
 
-    for (const column of context.getColumns()) {
-      if (column.initialSort)
-        this.model.push({ colId: column.colId, direction: column.initialSort });
+    // Once, so a grid put back in the page keeps the order it had.
+    if (!this.seeded) {
+      this.seeded = true;
+      for (const column of context.getColumns()) {
+        if (column.initialSort)
+          this.model.push({ colId: column.colId, direction: column.initialSort });
+      }
     }
 
     context.addStage(this.createStage());

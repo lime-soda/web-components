@@ -22,7 +22,10 @@ import { InstanceVirtualizer } from '../virtualize/instance-virtualizer.js';
  * decides which instances are worth rendering. Everything below reads from the
  * context, so nothing is drilled down the tree.
  *
+ * @slot empty - What to show when there are no rows, in place of "No rows to show"
+ *
  * @csspart scroller - The scrolling viewport
+ * @csspart empty - The message shown when there are no rows
  * @csspart instance - One instance: a block of rows filled to the viewport height
  * @csspart instance-header - The static column header, in the stacked layout only
  * @csspart instance-sticky - The pinned group heading band, in the stacked layout only
@@ -47,6 +50,7 @@ import { InstanceVirtualizer } from '../virtualize/instance-virtualizer.js';
  * @fires ls-grid-selection-changed - The selection changed (selection module)
  * @fires ls-grid-cell-edit-started - An editor was opened (edit module)
  * @fires ls-grid-cell-edit-stopped - An editor was closed, committed or not (edit module)
+ * @fires ls-grid-cell-edit-refused - An edit was not saved, as its value was not accepted (edit module)
  * @fires ls-grid-cell-value-changed - An edit wrote a value to the row (edit module)
  *
  * @customElement ls-grid
@@ -71,6 +75,7 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
 
       /* Chrome above, scrolling body below. Only the body scrolls. */
       .viewport {
+        position: relative;
         display: flex;
         flex-direction: column;
         width: 100%;
@@ -134,6 +139,24 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
         background: ${tokens.instance.placeholderBackground};
         border: ${tokens.instance.border};
         border-radius: ${tokens.instance.radius};
+      }
+
+      /* Over the rows' place, whichever layout, and in view however wide it is. */
+      .empty {
+        position: absolute;
+        inset: ${tokens.header.height} 0 0;
+        display: grid;
+        place-content: center;
+        box-sizing: border-box;
+        padding: ${tokens.empty.padding};
+        color: ${tokens.empty.text};
+        text-align: center;
+        /* It covers the scrollbar, and the headings scroll sideways with it. */
+        pointer-events: none;
+      }
+
+      .empty ::slotted(*) {
+        pointer-events: auto;
       }
 
       /* Holds the size tokens, so that they can be measured. Never drawn. */
@@ -231,12 +254,14 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
   private readonly gapRef = createRef<HTMLElement>();
   private sizeObserver?: ResizeObserver;
   private virtualizer?: InstanceVirtualizer;
-  private resizeObserver?: ResizeObserver;
+  private resizeObserver: ResizeObserver | undefined;
   // Explicit `| undefined` rather than `?`: exactOptionalPropertyTypes forbids
   // assigning undefined back to an optional property, and these are cleared on
   // teardown.
   private scrollHandler: (() => void) | undefined;
   private readyDispatched = false;
+  /** Kept because the browser forgets it when the grid leaves the page. */
+  private scrolledTo = { left: 0, top: 0 };
 
   /** The grid's methods. Throws until `gridOptions` has been set and the grid has rendered. */
   get api(): GridApi<TData> {
@@ -257,14 +282,25 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
       }
     }
 
-    if (changed.has('rowData') && this.rowData && this.controller) {
+    // Also when the controller is new: the rows may have been set before the options.
+    if (
+      this.controller &&
+      this.rowData &&
+      (changed.has('rowData') || !this.controller.pipeline.store.loaded)
+    ) {
       this.controller.pipeline.store.setRowData(this.rowData);
     }
   }
 
-  override firstUpdated(): void {
+  /**
+   * Starts measuring, once there is something to measure.
+   *
+   * Not in `firstUpdated`, as nothing is drawn until there are options, and a grid
+   * that is put back in the page has to start again.
+   */
+  private observe(): void {
     const scroller = this.scrollerRef.value;
-    if (!scroller) return;
+    if (!scroller || this.resizeObserver || !this.isConnected) return;
 
     this.resizeObserver = new ResizeObserver(([entry]) => {
       if (!entry) return;
@@ -293,12 +329,12 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
       },
       { root: scroller },
     );
-
-    this.syncScrollBehaviour();
-    this.dispatchReady();
+    // Drawn before there was anything to watch them with.
+    for (const slot of scroller.querySelectorAll('.instance-slot')) this.virtualizer.observe(slot);
   }
 
   override updated(): void {
+    this.observe();
     this.syncScrollBehaviour();
     this.dispatchReady();
   }
@@ -325,6 +361,9 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
 
   override connectedCallback(): void {
     super.connectedCallback();
+    // It may be back in the page, or have been moved within it.
+    this.controller?.start();
+    this.scrollerRef.value?.scrollTo({ ...this.scrolledTo, behavior: 'instant' });
     // The rows are one list however they are arranged, so the element holding
     // all of them is the grid. Instances are groups of rows within it.
     this.setAttribute('role', 'grid');
@@ -345,24 +384,25 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
     this.removeEventListener('focusout', this.handleFocusOut);
     this.removeEventListener('keydown', this.handleKeyDown);
     // Deferred, because moving an element disconnects it and connects it again
-    // in the same task. A panel docked somewhere else keeps its grid, with its
-    // rows, its selection and whatever the api has set.
+    // in the same task, which is nothing to stop for.
     queueMicrotask(() => {
-      if (!this.isConnected) this.tearDown();
+      if (!this.isConnected) this.stop();
     });
   }
 
-  private tearDown(): void {
+  /**
+   * Lets go of everything outside the grid, so that it can be collected.
+   *
+   * The controller stays, with the rows, the settings and the api the application
+   * holds, because a panel that is closed may be opened again.
+   */
+  private stop(): void {
     this.resizeObserver?.disconnect();
+    this.resizeObserver = undefined;
     this.sizeObserver?.disconnect();
     this.virtualizer?.disconnect();
-    if (this.scrollHandler && this.scrollerRef.value) {
-      this.scrollerRef.value.removeEventListener('scroll', this.scrollHandler);
-      this.scrollHandler = undefined;
-    }
-    this.controller?.destroy();
-    this.controller = undefined;
-    this.readyDispatched = false;
+    this.controller?.focus.setWithinGrid(false);
+    this.controller?.stop();
   }
 
   override render(): unknown {
@@ -404,6 +444,26 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
         ${mode === 'stack' ? this.renderStackChrome(layout) : nothing}
         <div class="scroller" part="scroller" data-layout=${mode} ${ref(this.scrollerRef)}>
           ${mode === 'stack' ? this.renderStack(layout) : this.renderFlow(layout)}
+        </div>
+        ${this.isEmpty(layout) ? this.renderEmpty(controller) : nothing}
+      </div>
+    `;
+  }
+
+  /** Whether rows were given and none are shown. Before any are, they may be loading. */
+  private isEmpty(layout: ReturnType<GridController<TData>['layout']['get']>): boolean {
+    return (
+      this.controller?.pipeline.store.loaded === true &&
+      layout.instances.every((instance) => instance.rows.length === 0)
+    );
+  }
+
+  /** In a row and a cell, as a grid may hold nothing else. */
+  private renderEmpty(controller: GridController<TData>): unknown {
+    return html`
+      <div class="empty" part="empty" role="row">
+        <div role="gridcell" aria-colspan=${controller.columns.get().length}>
+          <div role="status"><slot name="empty">No rows to show</slot></div>
         </div>
       </div>
     `;
@@ -612,11 +672,12 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
     const controller = this.controller;
     if (!scroller || !controller) return;
 
-    // The stack engine windows rows from the scroll position, and the static
-    // header follows the horizontal one.
-    const needsScrollTracking = (controller.options.layout ?? 'flow') === 'stack';
-    if (needsScrollTracking && !this.scrollHandler) {
+    if (!this.scrollHandler) {
       this.scrollHandler = () => {
+        this.scrolledTo = { left: scroller.scrollLeft, top: scroller.scrollTop };
+        // The stack engine windows rows from the scroll position, and the static
+        // header follows the horizontal one.
+        if ((controller.options.layout ?? 'flow') !== 'stack') return;
         this.bodyScrollLeft = scroller.scrollLeft;
         controller.pipeline.setViewport({
           ...controller.pipeline.viewport,

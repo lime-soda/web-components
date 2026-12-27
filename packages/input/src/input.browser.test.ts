@@ -312,6 +312,15 @@ describe('in a form', () => {
   });
 });
 
+it('says on the field that what it holds is wrong', async () => {
+  const input = await mountIn('<ls-input aria-invalid="true"></ls-input>');
+  expect(inner(input).getAttribute('aria-invalid')).toBe('true');
+
+  input.ariaInvalid = null;
+  await input.updateComplete;
+  expect(inner(input).hasAttribute('aria-invalid')).toBe(false);
+});
+
 describe('Enter in a form', () => {
   let submitted: string[][][];
   const form = () => element!.querySelector('form')!;

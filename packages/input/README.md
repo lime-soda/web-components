@@ -43,6 +43,8 @@ Name it with a `<label>`, or with `aria-label` or `aria-labelledby` where no tex
 shown. A placeholder is not a name. A `<label>` added after the input has rendered is
 picked up when the input next renders or is focused.
 
+Set `aria-invalid="true"` when what it holds is wrong, and screen readers say so.
+
 ## Numbers and dates
 
 `value` is always a string. That of a number is plain digits and that of a date is

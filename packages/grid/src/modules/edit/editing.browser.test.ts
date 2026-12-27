@@ -147,6 +147,47 @@ describe('an open editor', () => {
   });
 });
 
+describe('a value that is refused', () => {
+  const cell = () => find<HTMLElement>('ls-grid-cell')!;
+
+  it('says so on the field and the cell until it is changed', async () => {
+    await mount({ field: 'price', valueType: 'number', valueSetter: () => undefined });
+    const ring = getComputedStyle(cell()).outlineColor;
+
+    await press('7{Enter}');
+
+    expect(field()!.getAttribute('aria-invalid')).toBe('true');
+    expect(cell().getAttribute('aria-invalid')).toBe('true');
+    expect(getComputedStyle(cell()).outlineColor).not.toBe(ring);
+    expect(field()!.value).toBe('7');
+
+    await press('1');
+
+    expect(field()!.hasAttribute('aria-invalid')).toBe(false);
+    expect(cell().hasAttribute('aria-invalid')).toBe(false);
+
+    await press('{Enter}{Escape}');
+    expect(field()).toBeUndefined();
+    expect(cell().hasAttribute('aria-invalid')).toBe(false);
+    expect(row().price).toBe(100);
+  });
+
+  it('includes text that is not a number, which can be finished', async () => {
+    await mount({ field: 'price', valueType: 'number' });
+    const reasons: string[] = [];
+    grid!.addEventListener('ls-grid-cell-edit-refused', (event) =>
+      reasons.push(event.detail.reason),
+    );
+
+    await press('-{Enter}');
+    expect(field()).toBeDefined();
+    expect(reasons).toEqual(['unreadable']);
+
+    await press('5{Enter}');
+    expect(row().price).toBe(-5);
+  });
+});
+
 describe('a number cell', () => {
   it('is a number input', async () => {
     await mount({ field: 'price', valueType: 'number' });

@@ -44,11 +44,11 @@ describe('FlowLayoutEngine', () => {
       expect(result.instances[0]!.rows).toHaveLength(3);
     });
 
-    it('produces no instances for no rows', () => {
+    it('produces an empty instance for no rows, to hold the headings', () => {
       const result = engine.layout([], viewport());
 
-      expect(result.instances).toEqual([]);
-      expect(result.totalWidth).toBe(0);
+      expect(result.instances.map((instance) => instance.rows)).toEqual([[]]);
+      expect(result.totalWidth).toBe(viewport().instanceWidth);
     });
 
     it('respects per-row heights instead of assuming a uniform row height', () => {

@@ -24,6 +24,8 @@ grid.gridOptions = {
 };
 ```
 
+When nothing matches, the grid [says so](./rows.md#when-there-are-none).
+
 There is one filter. To filter by several things, test for all of them in one function.
 
 Rows are tested again as they change. If the function reads something outside the row, and

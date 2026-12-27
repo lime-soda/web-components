@@ -1,4 +1,5 @@
-import type { TemplateResult } from 'lit';
+import * as tokens from '@lime-soda/tokens/grid';
+import { type TemplateResult, css } from 'lit';
 import { ref } from 'lit/directives/ref.js';
 import { literal, html as staticHtml, unsafeStatic } from 'lit/static-html.js';
 import { getCellValue } from '../../columns/resolve-columns.js';
@@ -27,7 +28,15 @@ export interface CellEditDetail {
 }
 
 export interface CellEditStoppedDetail extends CellEditDetail {
+  /** Whether it was saved, rather than discarded or refused. */
   readonly committed: boolean;
+}
+
+export interface CellEditRefusedDetail extends CellEditDetail {
+  /** What was refused. Undefined when it could not be read. */
+  readonly value: unknown;
+  /** `unreadable` is text that is not a number or a date. `refused` is the `valueSetter`'s answer. */
+  readonly reason: 'unreadable' | 'refused';
 }
 
 export interface CellValueChangedDetail<TData = unknown> extends CellEditDetail {
@@ -39,6 +48,7 @@ export interface CellValueChangedDetail<TData = unknown> extends CellEditDetail 
 export const EDIT_EVENTS = {
   EDIT_STARTED: 'ls-grid-cell-edit-started',
   EDIT_STOPPED: 'ls-grid-cell-edit-stopped',
+  EDIT_REFUSED: 'ls-grid-cell-edit-refused',
   VALUE_CHANGED: 'ls-grid-cell-value-changed',
 } as const;
 
@@ -73,6 +83,9 @@ export interface EditModuleOptions {
   readonly editOnTyping?: boolean;
 }
 
+/** What an editor reported: a value, or that there is none to be had. */
+type Draft = { readonly value: unknown } | 'unreadable';
+
 /** The editor a value type gets when its column does not name one. */
 const DEFAULT_EDITORS: Record<ColumnValueType, string> = {
   text: 'ls-grid-text-editor',
@@ -92,17 +105,27 @@ const DEFAULT_EDITORS: Record<ColumnValueType, string> = {
  * Committing on blur is the one genuinely contested choice here, and is
  * deliberate: clicking away from a half-typed value and losing it is what
  * people report as a bug. Escape stays the way to discard on purpose.
+ *
+ * A value that is refused keeps the editor open when a key asked for it to be
+ * saved, so it can be put right. Clicking away still closes it, and drops it.
  */
 export class EditModule<TData = unknown> implements GridModule<TData> {
   readonly id = 'edit';
   readonly optionKey = 'edit';
   readonly parts = ['cell-editor'];
+  readonly styles = css`
+    :host([data-editing][aria-invalid][data-focused]) {
+      outline-color: ${tokens.focus.colorInvalid};
+    }
+  `;
 
   private options: EditModuleOptions = {};
   private ctx: ModuleContext<TData> | undefined;
   private editing: EditingCell | null = null;
   /** What the editor has reported. Undefined until it reports anything at all. */
-  private draft: { value: unknown } | undefined;
+  private draft: Draft | undefined;
+  /** Whether that has been refused, and nothing reported since. */
+  private refused = false;
   private initialInput: string | undefined;
   /**
    * The value the open edit started from.
@@ -145,8 +168,7 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
   }
 
   destroy(): void {
-    this.editing = null;
-    this.draft = undefined;
+    this.stopEditing(false);
     this.ctx = undefined;
   }
 
@@ -182,17 +204,18 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
     const editing = this.editing;
     if (!editing) return;
 
+    // Closed first: what is told of the save may open another.
+    const { draft, refused } = this;
     this.editing = null;
-    const draft = this.draft;
     this.draft = undefined;
+    this.refused = false;
     this.initialInput = undefined;
     this.startingValue = undefined;
-
-    if (commit && draft !== undefined) this.write(editing, draft.value);
+    const committed = commit && !refused && this.save(editing, draft);
 
     this.ctx?.dispatch(EDIT_EVENTS.EDIT_STOPPED, {
       ...editing,
-      committed: commit,
+      committed,
     } satisfies CellEditStoppedDetail);
     this.ctx?.requestRender();
   }
@@ -213,6 +236,7 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
       .initialInput=${this.initialInput}
       .commitValue=${this.report}
       .rejectValue=${this.withdraw}
+      .invalid=${this.refused}
       ${ref(this.takeFocus)}
     ></${tag}>`;
   }
@@ -222,7 +246,9 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
       // Announced, not merely drawn. A cell whose contents have become a text
       // box has to say so, or a reader is told the old value and then types
       // into something nobody mentioned.
-      return { attributes: { 'data-editing': 'true' } };
+      return {
+        attributes: { 'data-editing': 'true', ...(this.refused ? { 'aria-invalid': 'true' } : {}) },
+      };
     }
 
     const node = this.ctx?.pipeline.store.getRowNode(ctx.row.rowId);
@@ -262,6 +288,8 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
   }
 
   private handleKeyWhileEditing(event: KeyboardEvent): boolean {
+    if ((event.key === 'Enter' || event.key === 'Tab') && !this.saveOpen()) return true;
+
     switch (event.key) {
       case 'Escape':
         this.stopEditing(false);
@@ -298,21 +326,56 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
 
   // --- writing --------------------------------------------------------------
 
-  private write(editing: EditingCell, value: unknown): void {
+  /** Saves the open edit without closing it. False when it is to stay open. */
+  private saveOpen(): boolean {
+    const { editing, draft } = this;
+    if (!editing || this.refused) return false;
+
+    // Forgotten, so that closing the editor does not save it again.
+    this.draft = undefined;
+    const saved = this.save(editing, draft);
+    // Whoever was told of it may have closed this, or opened another.
+    if (this.editing !== editing) return false;
+    if (saved) return true;
+
+    this.draft = draft;
+    this.refused = true;
+    this.ctx?.requestRender();
+    return false;
+  }
+
+  /** Writes what was reported, if anything. False when it was refused, which it announces. */
+  private save(editing: EditingCell, draft: Draft | undefined): boolean {
+    if (draft === undefined) return true;
+
+    const unreadable = draft === 'unreadable';
+    if (!unreadable && this.write(editing, draft.value)) return true;
+
+    this.ctx?.dispatch(EDIT_EVENTS.EDIT_REFUSED, {
+      ...editing,
+      value: unreadable ? undefined : draft.value,
+      reason: unreadable ? 'unreadable' : 'refused',
+    } satisfies CellEditRefusedDetail);
+    return false;
+  }
+
+  /** Puts a value in the row. False when it was refused. */
+  private write(editing: EditingCell, value: unknown): boolean {
     const store = this.ctx?.pipeline.store;
     const node = store?.getRowNode(editing.rowId);
     const column = this.columnById(editing.colId);
-    if (!store || !node || !column) return;
+    // Gone while it was being edited, so there is nothing to put right.
+    if (!store || !node || !column) return true;
 
     const oldValue = getCellValue(column, node);
     // Writing an unchanged value would still emit a change event, and a
     // listener takes that as a reason to act.
-    if (Object.is(oldValue, value)) return;
+    if (Object.is(oldValue, value)) return true;
 
     const data = column.valueSetter
       ? column.valueSetter({ value, data: node.data, node, column })
       : writePath(node.data, column.field, value);
-    if (data === undefined) return;
+    if (data === undefined) return false;
 
     store.applyTransaction({ update: [data] });
     this.ctx?.dispatch(EDIT_EVENTS.VALUE_CHANGED, {
@@ -322,6 +385,7 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
       newValue: value,
       data,
     } satisfies CellValueChangedDetail<TData>);
+    return true;
   }
 
   // --- plumbing -------------------------------------------------------------
@@ -333,13 +397,16 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
     );
   }
 
-  private readonly report = (value: unknown): void => {
-    this.draft = { value };
-  };
+  private readonly report = (value: unknown): void => this.setDraft({ value });
 
-  private readonly withdraw = (): void => {
-    this.draft = undefined;
-  };
+  private readonly withdraw = (): void => this.setDraft('unreadable');
+
+  private setDraft(draft: Draft): void {
+    this.draft = draft;
+    // Something else now, so not yet refused.
+    if (this.refused) this.ctx?.requestRender();
+    this.refused = false;
+  }
 
   /**
    * Keys pressed in the editor stop there, except the three that end an edit.

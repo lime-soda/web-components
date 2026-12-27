@@ -17,8 +17,11 @@ events, and lists what it adds on its own page.
 
 <!-- /api -->
 
-The grid can be moved to another place in the page. Taking it out of the page ends it, so to
-show it again later, hide it with CSS instead, or make a new one.
+`rowData` and `gridOptions` can be set in either order, before or after the grid is in the page.
+
+The grid can be moved, or taken out of the page and put back later. It keeps its rows, its
+settings and its scroll position, and the same `api`, which works while it is out of the page
+too. An open editor is closed without saving.
 
 ## Options
 
@@ -81,17 +84,18 @@ Sent from the element. They bubble.
 
 <!-- api element ls-grid events -->
 
-| Event                        | Sent when                                            |
-| ---------------------------- | ---------------------------------------------------- |
-| `ls-grid-ready`              | The grid is ready and its api can be used            |
-| `ls-grid-data-changed`       | A transaction was applied                            |
-| `ls-grid-sort-changed`       | The sort model changed (sort module)                 |
-| `ls-grid-filter-changed`     | A filter was set or cleared (filter module)          |
-| `ls-grid-expansion-changed`  | A row was expanded or collapsed (tree module)        |
-| `ls-grid-selection-changed`  | The selection changed (selection module)             |
-| `ls-grid-cell-edit-started`  | An editor was opened (edit module)                   |
-| `ls-grid-cell-edit-stopped`  | An editor was closed, committed or not (edit module) |
-| `ls-grid-cell-value-changed` | An edit wrote a value to the row (edit module)       |
+| Event                        | Sent when                                                          |
+| ---------------------------- | ------------------------------------------------------------------ |
+| `ls-grid-ready`              | The grid is ready and its api can be used                          |
+| `ls-grid-data-changed`       | A transaction was applied                                          |
+| `ls-grid-sort-changed`       | The sort model changed (sort module)                               |
+| `ls-grid-filter-changed`     | A filter was set or cleared (filter module)                        |
+| `ls-grid-expansion-changed`  | A row was expanded or collapsed (tree module)                      |
+| `ls-grid-selection-changed`  | The selection changed (selection module)                           |
+| `ls-grid-cell-edit-started`  | An editor was opened (edit module)                                 |
+| `ls-grid-cell-edit-stopped`  | An editor was closed, committed or not (edit module)               |
+| `ls-grid-cell-edit-refused`  | An edit was not saved, as its value was not accepted (edit module) |
+| `ls-grid-cell-value-changed` | An edit wrote a value to the row (edit module)                     |
 
 <!-- /api -->
 

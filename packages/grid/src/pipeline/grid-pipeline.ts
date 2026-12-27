@@ -65,8 +65,4 @@ export class GridPipeline<TData = unknown> {
   addStage(stage: ProjectionStage<TData>): () => void {
     return this.projector.addStage(stage);
   }
-
-  destroy(): void {
-    this.projector.destroy();
-  }
 }

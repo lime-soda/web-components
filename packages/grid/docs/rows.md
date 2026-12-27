@@ -21,6 +21,20 @@ Set `rowData`. Setting it again replaces every row.
 grid.rowData = quotes;
 ```
 
+## When there are none
+
+The headings stay, with "No rows to show" under them: when `rowData` is empty, and when a
+[filter](./filtering.md) matches nothing. Put your own message in the `empty` slot, with a
+control if you like:
+
+```html
+<ls-grid>
+  <p slot="empty">Nothing matches. <ls-button size="sm">Clear the filter</ls-button></p>
+</ls-grid>
+```
+
+Until any rows have been given there is no message, as they may still be loading.
+
 ## Updating them
 
 For a live feed, send only what changed:

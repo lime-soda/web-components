@@ -196,9 +196,14 @@ export class GridController<TData = unknown> {
     return this.pipeline.layout;
   }
 
-  destroy(): void {
+  /** Ends the modules, for a grid that has left the page. The rows and settings stay. */
+  stop(): void {
     this.registry.destroy();
-    this.pipeline.destroy();
+  }
+
+  /** Begins them again, for one that is back. Does nothing while they are running. */
+  start(): void {
+    this.registry.start();
   }
 
   private syncViewport(): void {

@@ -170,9 +170,13 @@ export interface GridModule<TData = unknown, TState = unknown> {
    */
   configure?(value: unknown): void;
 
-  /** Called once, when the grid is made. Keep the context to use later. */
+  /** Called when the grid is made, and again if it is put back in the page after being taken out. Keep the context to use later. */
   init?(ctx: ModuleContext<TData>): void;
-  /** Called when the grid is removed for good. */
+  /**
+   * Called when the grid is taken out of the page: stop timers and close connections.
+   *
+   * `init` is called again if it is put back, so keep what the reader has done.
+   */
   destroy?(): void;
 
   /**

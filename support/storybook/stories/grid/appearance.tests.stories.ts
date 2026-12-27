@@ -21,6 +21,7 @@ import {
   pressKey,
   settleRenders,
   tabInto,
+  typeInto,
 } from './shadow-queries.js';
 
 /**
@@ -112,4 +113,45 @@ export const AnOpenEditor: Story = {
     await settleRenders(canvasElement);
     await expect(getByRole(canvasElement, 'textbox')).toBeTruthy();
   },
+};
+
+/** Still open and outlined after Enter, for the value to be put right. */
+export const ARefusedEdit: Story = {
+  globals: { theme: 'light' },
+  render: () =>
+    mountGrid({
+      data: instruments(4),
+      width: 500,
+      height: 170,
+      options: {
+        layout: 'stack',
+        columns: columns.map((column) => ({ ...column, valueSetter: () => undefined })),
+        modules: [new EditModule<Instrument>()],
+        edit: { editable: true },
+      },
+    }),
+  play: async ({ canvasElement }) => {
+    await gridReady(canvasElement);
+    tabInto(canvasElement);
+    await pressKey('Enter');
+    await settleRenders(canvasElement);
+    await typeInto(getByRole(canvasElement, 'textbox') as HTMLInputElement, 'No');
+    await pressKey('Enter');
+    await settleRenders(canvasElement);
+    await expect(getByRole(canvasElement, 'textbox').getAttribute('aria-invalid')).toBe('true');
+  },
+};
+
+const empty = (layout: 'flow' | 'stack') => () =>
+  mountGrid({ data: [], width: 700, height: 170, options: { layout, columns } });
+
+/** The headings stay, and the message is in the middle of the grid rather than of a block. */
+export const NoRowsInTheFlowLayout: Story = {
+  globals: { theme: 'light' },
+  render: empty('flow'),
+};
+
+export const NoRowsInTheStackLayout: Story = {
+  globals: { theme: 'dark' },
+  render: empty('stack'),
 };

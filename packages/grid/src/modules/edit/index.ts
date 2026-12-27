@@ -1,6 +1,7 @@
 export { EditModule, EDIT_EVENTS } from './edit-module.js';
 export type {
   CellEditDetail,
+  CellEditRefusedDetail,
   CellEditStoppedDetail,
   CellValueChangedDetail,
   EditableParams,
@@ -14,6 +15,7 @@ export { BooleanEditor, DateEditor, NumberEditor, TextEditor } from './editors.j
 import { EDIT_EVENTS } from './edit-module.js';
 import type {
   CellEditDetail,
+  CellEditRefusedDetail,
   CellEditStoppedDetail,
   CellValueChangedDetail,
   EditModuleOptions,
@@ -39,8 +41,8 @@ declare module '../../index.js' {
      *
      * Needed whenever the value is not simply the field: a column with a
      * `valueGetter` has no field to write back to, and a value split across
-     * two properties has to be recombined. Returning undefined abandons the
-     * write.
+     * two properties has to be recombined. Returning undefined refuses the
+     * value.
      */
     valueSetter?: (params: ValueSetterParams<TData, TValue>) => TData | undefined;
   }
@@ -65,6 +67,7 @@ declare module '../../index.js' {
   interface GridEventMap {
     [EDIT_EVENTS.EDIT_STARTED]: CustomEvent<CellEditDetail>;
     [EDIT_EVENTS.EDIT_STOPPED]: CustomEvent<CellEditStoppedDetail>;
+    [EDIT_EVENTS.EDIT_REFUSED]: CustomEvent<CellEditRefusedDetail>;
     [EDIT_EVENTS.VALUE_CHANGED]: CustomEvent<CellValueChangedDetail>;
   }
 }

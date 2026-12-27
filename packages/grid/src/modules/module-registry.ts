@@ -131,15 +131,14 @@ export class ModuleRegistry<TData = unknown> {
     for (const id of this.order) this.initModule(this.modules.get(id)!);
   }
 
+  /** Destroys every module. They are kept, and {@link start} begins them again. */
   destroy(): void {
+    if (!this.started) return;
     for (const id of [...this.order].reverse()) {
       for (const teardown of this.teardowns.get(id) ?? []) teardown();
       this.teardowns.delete(id);
       this.modules.get(id)?.destroy?.();
     }
-    this.modules.clear();
-    this.order = [];
-    this.cachedModuleParts = undefined;
     this.started = false;
   }
 

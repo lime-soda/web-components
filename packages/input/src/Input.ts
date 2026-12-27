@@ -129,6 +129,9 @@ export class Input extends LitElement {
   @property({ attribute: 'aria-labelledby' })
   private accessor givenLabelledBy: string | null = null;
 
+  @property({ attribute: 'aria-invalid' })
+  private accessor givenInvalid: string | null = null;
+
   /*
    * `inputmode` is forwarded from the host's own attribute rather than declared
    * as a property. HTMLElement already has `inputMode`, and shadowing an
@@ -169,6 +172,7 @@ export class Input extends LitElement {
         part="field"
         type=${this.type}
         aria-label=${this.givenLabel ?? nothing}
+        aria-invalid=${this.givenInvalid ?? nothing}
         placeholder=${this.placeholder}
         inputmode=${this.getAttribute('inputmode') ?? nothing}
         step=${this.type === 'number' ? 'any' : nothing}

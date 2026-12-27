@@ -40,21 +40,19 @@ export class StackLayoutEngine implements LayoutEngine {
     const last = this.withOverscan(lastVisible + 1, overscan, rows.length);
 
     const windowed = rows.slice(first, last);
-    const instances: readonly LayoutInstance[] =
-      windowed.length === 0
-        ? []
-        : [
-            {
-              id: 'instance-0',
-              index: 0,
-              rows: windowed,
-              width: viewport.instanceWidth,
-              height: contentHeight,
-              offset: offsets[first] ?? 0,
-              // The window's start is where these rows sit in the data.
-              firstRowIndex: first,
-            },
-          ];
+    // One even with no rows, so that there are headings.
+    const instances: readonly LayoutInstance[] = [
+      {
+        id: 'instance-0',
+        index: 0,
+        rows: windowed,
+        width: viewport.instanceWidth,
+        height: contentHeight,
+        offset: offsets[first] ?? 0,
+        // The window's start is where these rows sit in the data.
+        firstRowIndex: first,
+      },
+    ];
 
     // The chain applying at the top of the viewport.
     //
@@ -67,8 +65,8 @@ export class StackLayoutEngine implements LayoutEngine {
 
     return {
       instances,
-      totalWidth: rows.length === 0 ? 0 : viewport.instanceWidth,
-      totalHeight: rows.length === 0 ? 0 : contentHeight + viewport.headerHeight,
+      totalWidth: viewport.instanceWidth,
+      totalHeight: contentHeight + viewport.headerHeight,
       truncated: false,
       stickyRows,
     };

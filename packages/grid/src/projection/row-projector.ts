@@ -22,7 +22,6 @@ export class RowProjector<TData = unknown> {
   private readonly configVersion = new Version();
   private readonly dataVersion = new Version();
   private readonly listeners = new Set<() => void>();
-  private readonly unsubscribe: () => void;
   private readonly context: StageContext<TData>;
 
   readonly rows: ReadableSignal<readonly DisplayRow[]>;
@@ -37,7 +36,7 @@ export class RowProjector<TData = unknown> {
       return this.project();
     });
 
-    this.unsubscribe = store.subscribe((result) => {
+    store.subscribe((result) => {
       // Both checks always run. Notifications are coalesced, so one delivery can
       // report a structural change *and* a value change at once — common on a
       // live feed, where a tick lands in the same batch as an add. Returning
@@ -71,12 +70,6 @@ export class RowProjector<TData = unknown> {
   subscribe(listener: () => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
-  }
-
-  destroy(): void {
-    this.unsubscribe();
-    this.listeners.clear();
-    this.stages.length = 0;
   }
 
   private project(): readonly DisplayRow[] {
