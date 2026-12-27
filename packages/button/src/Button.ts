@@ -22,9 +22,13 @@ export class Button extends LitElement {
   @property({ type: String })
   accessor variant: 'primary' | 'secondary' | 'outline' | 'ghost' = 'primary';
 
+  /** Stops it being pressed, and dims it. */
+  @property({ type: Boolean, reflect: true })
+  accessor disabled = false;
+
   override render() {
     return html`
-      <button part="button" class="${this.size} ${this.variant}">
+      <button part="button" class="${this.size} ${this.variant}" ?disabled=${this.disabled}>
         <slot></slot>
       </button>
     `;
@@ -68,11 +72,11 @@ export class Button extends LitElement {
           color: ${tokens.variant.primaryText};
           border: ${tokens.variant.primaryBorder};
 
-          &:hover {
+          &:hover:enabled {
             background: ${tokens.variant.primaryBackgroundHover};
           }
 
-          &:active {
+          &:active:enabled {
             background: ${tokens.variant.primaryBackgroundActive};
           }
         }
@@ -82,11 +86,11 @@ export class Button extends LitElement {
           color: ${tokens.variant.secondaryText};
           border: ${tokens.variant.secondaryBorder};
 
-          &:hover {
+          &:hover:enabled {
             background: ${tokens.variant.secondaryBackgroundHover};
           }
 
-          &:active {
+          &:active:enabled {
             background: ${tokens.variant.secondaryBackgroundActive};
           }
         }
@@ -96,11 +100,11 @@ export class Button extends LitElement {
           color: ${tokens.variant.outlineText};
           border: ${tokens.variant.outlineBorder};
 
-          &:hover {
+          &:hover:enabled {
             background: ${tokens.variant.outlineBackgroundHover};
           }
 
-          &:active {
+          &:active:enabled {
             background: ${tokens.variant.outlineBackgroundActive};
           }
         }
@@ -110,11 +114,11 @@ export class Button extends LitElement {
           color: ${tokens.variant.ghostText};
           border: ${tokens.variant.ghostBorder};
 
-          &:hover {
+          &:hover:enabled {
             background: ${tokens.variant.ghostBackgroundHover};
           }
 
-          &:active {
+          &:active:enabled {
             background: ${tokens.variant.ghostBackgroundActive};
           }
         }

@@ -2,13 +2,14 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { fn } from 'storybook/test';
 import { html } from 'lit';
 import '@lime-soda/button';
-import { choiceControl } from '../story-controls.js';
+import { choiceControl, disabledControl } from '../story-controls.js';
 import { demoStoryParameters } from '../story-parameters.js';
 
 interface Args {
   content: string;
   size: 'sm' | 'md' | 'lg';
   variant: 'primary' | 'secondary' | 'outline' | 'ghost';
+  disabled: boolean;
   onClick: () => void;
 }
 
@@ -31,8 +32,10 @@ const meta: Meta<Args> = {
   title: 'Button/Demo',
   tags: ['autodocs'],
   parameters: demoStoryParameters,
-  render: ({ content, onClick, size, variant }) =>
-    html`<ls-button size=${size} variant=${variant} @click=${onClick}>${content}</ls-button>`,
+  render: ({ content, disabled, onClick, size, variant }) =>
+    html`<ls-button size=${size} variant=${variant} ?disabled=${disabled} @click=${onClick}
+      >${content}</ls-button
+    >`,
   argTypes: {
     content: {
       control: 'text',
@@ -47,9 +50,11 @@ const meta: Meta<Args> = {
       ['primary', 'secondary', 'outline', 'ghost'],
       'How much it stands out. Changing it never changes the size of the button.',
     ),
+    disabled: disabledControl,
   },
   args: {
     content: 'Button',
+    disabled: false,
     onClick: fn(),
     size: 'md',
     variant: 'primary',

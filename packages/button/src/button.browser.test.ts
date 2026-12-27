@@ -1,5 +1,6 @@
 import axe from 'axe-core';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { userEvent } from 'vite-plus/test/browser';
 import './Button.js';
 import type { Button } from './Button.js';
 
@@ -128,6 +129,25 @@ describe('behaviour', () => {
     for (const box of rest) {
       expect(box, `variant boxes differ: ${JSON.stringify(sizes)}`).toEqual(first);
     }
+  });
+});
+
+describe('disabled', () => {
+  it('cannot be pressed, and can again once enabled', async () => {
+    const button = mount();
+    button.disabled = true;
+    await button.updateComplete;
+    let clicks = 0;
+    button.addEventListener('click', () => (clicks += 1));
+
+    await userEvent.click(button, { force: true });
+    expect(clicks).toBe(0);
+    expect(inner(button).disabled).toBe(true);
+
+    button.disabled = false;
+    await button.updateComplete;
+    await userEvent.click(button);
+    expect(clicks).toBe(1);
   });
 });
 

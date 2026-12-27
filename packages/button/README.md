@@ -35,10 +35,14 @@ button.variant = 'outline';
 
 ### Attributes and properties
 
-| Name      | Type                                               | Default     |
-| --------- | -------------------------------------------------- | ----------- |
-| `variant` | `'primary' \| 'secondary' \| 'outline' \| 'ghost'` | `'primary'` |
-| `size`    | `'sm' \| 'md' \| 'lg'`                             | `'md'`      |
+| Name       | Type                                               | Default     |
+| ---------- | -------------------------------------------------- | ----------- |
+| `variant`  | `'primary' \| 'secondary' \| 'outline' \| 'ghost'` | `'primary'` |
+| `size`     | `'sm' \| 'md' \| 'lg'`                             | `'md'`      |
+| `disabled` | `boolean`                                          | `false`     |
+
+Its text is its name. For a button with only an icon, use
+[`ls-icon-button`](../icon-button/).
 
 ### CSS Parts
 

@@ -59,6 +59,15 @@ export const EveryVariantAtEverySizeDark: Story = {
   render: everyCombination,
 };
 
+export const Disabled: Story = {
+  globals: { theme: 'light' },
+  render: () => html`
+    <div style="display: flex; gap: 1rem;">
+      ${VARIANTS.map((variant) => html`<ls-button variant=${variant} disabled>${variant}</ls-button>`)}
+    </div>
+  `,
+};
+
 export const TheFocusRing: Story = {
   globals: { theme: 'light' },
   // The ring sits outside the button by its offset, so the story gives it room
