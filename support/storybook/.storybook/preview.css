@@ -29,3 +29,9 @@ body {
     background-color 0.2s ease,
     color 0.2s ease;
 }
+
+/* Storybook draws a docs page light whatever the theme, so an example brings its own. */
+.docs-story {
+  background: var(--ls-color-background-default);
+  color: var(--ls-color-text-default);
+}
