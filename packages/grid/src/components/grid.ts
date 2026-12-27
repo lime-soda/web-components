@@ -344,6 +344,15 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
     this.removeEventListener('focusin', this.handleFocusIn);
     this.removeEventListener('focusout', this.handleFocusOut);
     this.removeEventListener('keydown', this.handleKeyDown);
+    // Deferred, because moving an element disconnects it and connects it again
+    // in the same task. A panel docked somewhere else keeps its grid, with its
+    // rows, its selection and whatever the api has set.
+    queueMicrotask(() => {
+      if (!this.isConnected) this.tearDown();
+    });
+  }
+
+  private tearDown(): void {
     this.resizeObserver?.disconnect();
     this.sizeObserver?.disconnect();
     this.virtualizer?.disconnect();

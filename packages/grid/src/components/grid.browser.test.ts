@@ -264,6 +264,31 @@ describe('<ls-grid>', () => {
       expect(slots(grid)).toHaveLength(3);
     });
 
+    it('carries on when it is moved to another place in the page', async () => {
+      const grid = await mount({}, quotes(20));
+      const api = grid.api;
+      api.applyTransaction({ add: [{ id: 'new', instrument: 'NEW', price: 1 }] });
+
+      const elsewhere = document.createElement('div');
+      elsewhere.style.cssText = 'width:800px;height:400px';
+      host!.append(elsewhere);
+      elsewhere.append(grid);
+      await grid.updateComplete;
+
+      expect(grid.api).toBe(api);
+      expect(api.getRow('new')).toBeDefined();
+
+      api.applyTransaction({ update: [{ id: 'q0', instrument: 'INS0', price: 999 }] });
+      await waitFor(() => rowText(firstRow(grid)).includes('999.00'), {
+        description: 'an update to reach the moved grid',
+      });
+
+      // Still measured: a taller box holds more rows in each instance.
+      const before = slots(grid).length;
+      elsewhere.style.height = '1200px';
+      await waitFor(() => slots(grid).length < before, { description: 'a new layout' });
+    });
+
     it('scrolls the instance holding a row into view', async () => {
       const grid = await mount({}, quotes(400));
       const scroller = grid.shadowRoot!.querySelector('.scroller') as HTMLElement;

@@ -74,15 +74,15 @@ State for a module that is not installed is ignored. A module of your own can
 
 What each adds to a page, minified and gzipped. An import that is not used adds nothing.
 
-| Imports              | Size    |
-| -------------------- | ------- |
-| The grid and its Lit | 33.8 kB |
-| `sort`               | 2.0 kB  |
-| `filter`             | 0.3 kB  |
-| `tree`               | 2.7 kB  |
-| `selection`          | 4.9 kB  |
-| `selection/tree`     | 1.0 kB  |
-| `edit`               | 6.8 kB  |
-| `clipboard`          | 0.9 kB  |
-| `cell-flash`         | 0.7 kB  |
-| Everything           | 48.6 kB |
+| Imports            | Size    |
+| ------------------ | ------- |
+| The grid, with Lit | 33.2 kB |
+| `sort`             | 1.9 kB  |
+| `filter`           | 0.3 kB  |
+| `tree`             | 2.6 kB  |
+| `selection`        | 5.3 kB  |
+| `selection/tree`   | 0.9 kB  |
+| `edit`             | 7.2 kB  |
+| `clipboard`        | 0.9 kB  |
+| `cell-flash`       | 0.7 kB  |
+| Everything         | 48.1 kB |

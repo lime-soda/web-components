@@ -17,6 +17,9 @@ events, and lists what it adds on its own page.
 
 <!-- /api -->
 
+The grid can be moved to another place in the page. Taking it out of the page ends it, so to
+show it again later, hide it with CSS instead, or make a new one.
+
 ## Options
 
 `grid.gridOptions`. To change something, set a new object. What it leaves out stays as it was.
