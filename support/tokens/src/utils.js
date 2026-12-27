@@ -14,8 +14,8 @@ export function createCSSProperties(propsMap, selector = ':root') {
   // means an application's own form controls match the components without
   // anyone wiring it up per control.
   const accent =
-    selector === ':root' && '--theme-color-accent' in propsMap
-      ? '\n  accent-color: var(--theme-color-accent);'
+    selector === ':root' && '--ls-color-accent' in propsMap
+      ? '\n  accent-color: var(--ls-color-accent);'
       : '';
 
   return `${selector} {\n${declarations}${accent}\n}`;

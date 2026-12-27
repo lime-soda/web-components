@@ -14,15 +14,31 @@ import '@lime-soda/tokens/variables.css';
 
 ## Three tiers
 
-| Tier       | Source                | Example                            | Where it ends up              |
-| ---------- | --------------------- | ---------------------------------- | ----------------------------- |
-| Primitives | `definitions/`        | `--color-teal-600`                 | `variables.css`               |
-| Semantic   | `theme/{light,dark}/` | `--theme-color-background-default` | `variables.css`               |
-| Component  | `components/`         | `--button-variant-primary-border`  | One module for each component |
+| Tier       | Source                | Example                         | Where it ends up              |
+| ---------- | --------------------- | ------------------------------- | ----------------------------- |
+| Primitives | `definitions/`        | `--ls-color-teal-600`           | `variables.css`               |
+| Semantic   | `theme/{light,dark}/` | `--ls-color-background-default` | `variables.css`               |
+| Component  | `components/`         | `--button-primary-border`       | One module for each component |
 
-Each component has its own tokens, named after the parts, variants and states of
-that component. Most are aliases, and an alias can point at either of the other
-tiers.
+Each component has its own tokens. Most are aliases, and an alias can point at
+either of the other tiers.
+
+## Names
+
+| Tier                  | Pattern                                     | Example                               |
+| --------------------- | ------------------------------------------- | ------------------------------------- |
+| Primitives            | `ls`, group, step                           | `--ls-color-red-600`                  |
+| Semantic colours      | `ls-color`, use, role or variation, state   | `--ls-color-background-primary-hover` |
+| Other semantic tokens | `ls`, group, step                           | `--ls-spacing-component-md`           |
+| Component             | component, part or variant, property, state | `--button-primary-background-hover`   |
+
+The build adds `ls` to the first two tiers, which are set on `:root` beside an
+application's own properties. Leave it out of the JSON, where a reference is the
+path alone: `{color.background.primaryHover}`. A component's tokens go without
+it, as they start with the component's name.
+
+A token cannot also be a group, so a state is part of the last key:
+`primaryHover` beside `primary`, not inside it.
 
 ## Light and dark
 
@@ -50,8 +66,8 @@ class Button extends LitElement {
     tokens.props,
     css`
       button.primary {
-        background: ${tokens.variant.primaryBackground};
-        border: ${tokens.variant.primaryBorder};
+        background: ${tokens.primary.background};
+        border: ${tokens.primary.border};
       }
     `,
   ];
@@ -65,7 +81,7 @@ To restyle a component, set its properties on the element:
 
 ```css
 ls-button {
-  --button-variant-primary-background: rebeccapurple;
+  --button-primary-background: rebeccapurple;
 }
 ```
 
@@ -80,7 +96,7 @@ build. Group the tokens by part:
     "border": {
       "$type": "border",
       "$value": {
-        "color": "{theme.color.border.default}",
+        "color": "{color.border.default}",
         "width": "{size.borderWidth.thin}",
         "style": "{size.borderStyle.solid}"
       },
@@ -89,7 +105,7 @@ build. Group the tokens by part:
     "header": {
       "text": {
         "$type": "color",
-        "$value": "{theme.color.text.default}",
+        "$value": "{color.text.default}",
         "$description": "Header text"
       }
     }

@@ -1,166 +1,152 @@
 {
-  "theme": {
-    "color": {
-      "$type": "color",
+  "color": {
+    "$type": "color",
+    "background": {
+      "default": {
+        "$value": "{color.white}",
+        "$description": "Page background"
+      },
+      "surface": {
+        "$value": "{color.gray.50}",
+        "$description": "Raised surface"
+      },
+      "muted": {
+        "$value": "{color.gray.100}",
+        "$description": "Muted fill, such as a hovered row"
+      },
       "primary": {
-        "background": {
-          "$value": "{color.teal.600}",
-          "$description": "Teal background"
-        },
-        "backgroundHover": {
-          "$value": "{color.teal.700}",
-          "$description": "Background on hover"
-        },
-        "backgroundActive": {
-          "$value": "{color.teal.800}",
-          "$description": "Background when active"
-        },
-        "backgroundSubtle": {
-          "$value": "{color.teal.50}",
-          "$description": "Subtle background wash"
-        },
-        "text": {
-          "$value": "{color.teal.700}",
-          "$description": "Text colour on a plain background"
-        },
-        "textOnBackground": {
-          "$value": "{color.white}",
-          "$description": "Text colour on the accent background"
-        }
+        "$value": "{color.teal.600}",
+        "$description": "Teal background"
+      },
+      "primaryHover": {
+        "$value": "{color.teal.700}",
+        "$description": "Background on hover"
+      },
+      "primaryActive": {
+        "$value": "{color.teal.800}",
+        "$description": "Background when active"
+      },
+      "primarySubtle": {
+        "$value": "{color.teal.50}",
+        "$description": "Subtle background wash"
       },
       "secondary": {
-        "background": {
-          "$value": "{color.taupe.600}",
-          "$description": "Taupe background"
-        },
-        "backgroundHover": {
-          "$value": "{color.taupe.700}",
-          "$description": "Background on hover"
-        },
-        "backgroundActive": {
-          "$value": "{color.taupe.800}",
-          "$description": "Background when active"
-        },
-        "backgroundSubtle": {
-          "$value": "{color.taupe.50}",
-          "$description": "Subtle background wash"
-        },
-        "text": {
-          "$value": "{color.taupe.700}",
-          "$description": "Text colour on a plain background"
-        },
-        "textOnBackground": {
-          "$value": "{color.white}",
-          "$description": "Text colour on the accent background"
-        }
+        "$value": "{color.taupe.600}",
+        "$description": "Taupe background"
       },
-      "accent": {
-        "$value": "{theme.color.primary.background}",
-        "$description": "Colour of a control in its selected state \u2014 a ticked checkbox, a chosen radio, a range thumb. Follows the primary by default; retarget it here to move every such control at once"
+      "secondaryHover": {
+        "$value": "{color.taupe.700}",
+        "$description": "Background on hover"
       },
-      "accentSubtle": {
-        "$value": "color-mix(in srgb, {theme.color.primary.background} 12%, transparent)",
-        "$description": "Wash behind a selected row or option. The accent at low opacity, so the row underneath still reads and several selected rows in a run do not become a solid block"
+      "secondaryActive": {
+        "$value": "{color.taupe.800}",
+        "$description": "Background when active"
       },
-      "focus": {
-        "$value": "{color.blue.600}",
-        "$description": "Focus ring. Deliberately not the accent: an accent says \"this is selected\" and a ring says \"the keyboard is here\", and a keyboard user needs to tell those apart on the same row. Blue also stays legible against the teal it will often sit next to"
+      "secondarySubtle": {
+        "$value": "{color.taupe.50}",
+        "$description": "Subtle background wash"
       },
       "success": {
-        "background": {
-          "$value": "{color.emerald.600}"
-        },
-        "backgroundHover": {
-          "$value": "{color.emerald.700}"
-        },
-        "backgroundSubtle": {
-          "$value": "{color.emerald.50}"
-        },
-        "text": {
-          "$value": "{color.emerald.700}"
-        }
+        "$value": "{color.emerald.600}"
+      },
+      "successHover": {
+        "$value": "{color.emerald.700}"
+      },
+      "successSubtle": {
+        "$value": "{color.emerald.50}"
       },
       "warning": {
-        "background": {
-          "$value": "{color.amber.600}"
-        },
-        "backgroundHover": {
-          "$value": "{color.amber.700}"
-        },
-        "backgroundSubtle": {
-          "$value": "{color.amber.50}"
-        },
-        "text": {
-          "$value": "{color.amber.700}"
-        }
+        "$value": "{color.amber.600}"
+      },
+      "warningHover": {
+        "$value": "{color.amber.700}"
+      },
+      "warningSubtle": {
+        "$value": "{color.amber.50}"
       },
       "error": {
-        "background": {
-          "$value": "{color.red.600}"
-        },
-        "backgroundHover": {
-          "$value": "{color.red.700}"
-        },
-        "backgroundSubtle": {
-          "$value": "{color.red.50}"
-        },
-        "text": {
-          "$value": "{color.red.700}"
-        }
+        "$value": "{color.red.600}"
+      },
+      "errorHover": {
+        "$value": "{color.red.700}"
+      },
+      "errorSubtle": {
+        "$value": "{color.red.50}"
       },
       "info": {
-        "background": {
-          "$value": "{color.blue.600}"
-        },
-        "backgroundHover": {
-          "$value": "{color.blue.700}"
-        },
-        "backgroundSubtle": {
-          "$value": "{color.blue.50}"
-        },
-        "text": {
-          "$value": "{color.blue.700}"
-        }
+        "$value": "{color.blue.600}"
       },
-      "background": {
-        "default": {
-          "$value": "{color.white}",
-          "$description": "Page background"
-        },
-        "surface": {
-          "$value": "{color.gray.50}",
-          "$description": "Raised surface"
-        },
-        "muted": {
-          "$value": "{color.gray.100}",
-          "$description": "Muted fill, such as a hovered row"
-        }
+      "infoHover": {
+        "$value": "{color.blue.700}"
       },
-      "text": {
-        "default": {
-          "$value": "{color.gray.950}",
-          "$description": "Body text"
-        },
-        "muted": {
-          "$value": "{color.gray.600}",
-          "$description": "Secondary text; clears AA in both modes"
-        },
-        "inverse": {
-          "$value": "{color.gray.50}",
-          "$description": "Text on an inverted surface"
-        }
-      },
-      "border": {
-        "default": {
-          "$value": "{color.gray.200}"
-        },
-        "muted": {
-          "$value": "{color.gray.100}"
-        },
-        "strong": {
-          "$value": "{color.gray.300}"
-        }
+      "infoSubtle": {
+        "$value": "{color.blue.50}"
       }
+    },
+    "text": {
+      "default": {
+        "$value": "{color.gray.950}",
+        "$description": "Body text"
+      },
+      "muted": {
+        "$value": "{color.gray.600}",
+        "$description": "Secondary text; clears AA in both modes"
+      },
+      "inverse": {
+        "$value": "{color.gray.50}",
+        "$description": "Text on an inverted surface"
+      },
+      "primary": {
+        "$value": "{color.teal.700}",
+        "$description": "Text colour on a plain background"
+      },
+      "onPrimary": {
+        "$value": "{color.white}",
+        "$description": "Text colour on the accent background"
+      },
+      "secondary": {
+        "$value": "{color.taupe.700}",
+        "$description": "Text colour on a plain background"
+      },
+      "onSecondary": {
+        "$value": "{color.white}",
+        "$description": "Text colour on the accent background"
+      },
+      "success": {
+        "$value": "{color.emerald.700}"
+      },
+      "warning": {
+        "$value": "{color.amber.700}"
+      },
+      "error": {
+        "$value": "{color.red.700}"
+      },
+      "info": {
+        "$value": "{color.blue.700}"
+      }
+    },
+    "border": {
+      "default": {
+        "$value": "{color.gray.200}"
+      },
+      "muted": {
+        "$value": "{color.gray.100}"
+      },
+      "strong": {
+        "$value": "{color.gray.300}"
+      }
+    },
+    "accent": {
+      "$value": "{color.background.primary}",
+      "$description": "Colour of a control in its selected state \u2014 a ticked checkbox, a chosen radio, a range thumb. Follows the primary by default; retarget it here to move every such control at once"
+    },
+    "accentSubtle": {
+      "$value": "color-mix(in srgb, {color.background.primary} 12%, transparent)",
+      "$description": "Wash behind a selected row or option. The accent at low opacity, so the row underneath still reads and several selected rows in a run do not become a solid block"
+    },
+    "focus": {
+      "$value": "{color.blue.600}",
+      "$description": "Focus ring. Deliberately not the accent: an accent says \"this is selected\" and a ring says \"the keyboard is here\", and a keyboard user needs to tell those apart on the same row. Blue also stays legible against the teal it will often sit next to"
     }
   }
 }

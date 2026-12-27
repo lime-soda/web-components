@@ -3,7 +3,7 @@
     "$description": "Design tokens for the data grid, grouped by the part they style",
     "background": {
       "$type": "color",
-      "$value": "{theme.color.background.surface}",
+      "$value": "{color.background.surface}",
       "$description": "Behind the whole grid, including the gaps between instances"
     },
     "font": {
@@ -21,18 +21,18 @@
     "cell": {
       "text": {
         "$type": "color",
-        "$value": "{theme.color.text.default}",
+        "$value": "{color.text.default}",
         "$description": "Cell text"
       },
       "padding": {
         "$type": "dimension",
-        "$value": "{size.space.0} {theme.spacing.component.sm}",
+        "$value": "{size.space.0} {spacing.component.sm}",
         "$description": "Space around a cell's content. The row's height stays as it is"
       },
       "border": {
         "$type": "border",
         "$value": {
-          "color": "{theme.color.border.muted}",
+          "color": "{color.border.muted}",
           "width": "{size.borderWidth.thin}",
           "style": "{size.borderStyle.solid}"
         },
@@ -51,12 +51,12 @@
       },
       "backgroundHover": {
         "$type": "color",
-        "$value": "{theme.color.background.muted}",
+        "$value": "{color.background.muted}",
         "$description": "Background of a hovered row"
       },
       "backgroundSelected": {
         "$type": "color",
-        "$value": "{theme.color.accentSubtle}",
+        "$value": "{color.accentSubtle}",
         "$description": "Background of a selected row. The design system accent wash, so selection reads the same here as it does on any other control"
       }
     },
@@ -68,12 +68,12 @@
       },
       "background": {
         "$type": "color",
-        "$value": "{theme.color.background.muted}",
+        "$value": "{color.background.muted}",
         "$description": "Background of the headings"
       },
       "text": {
         "$type": "color",
-        "$value": "{theme.color.text.default}",
+        "$value": "{color.text.default}",
         "$description": "Heading text"
       },
       "fontSize": {
@@ -88,7 +88,7 @@
       },
       "padding": {
         "$type": "dimension",
-        "$value": "{size.space.0} {theme.spacing.component.sm}",
+        "$value": "{size.space.0} {spacing.component.sm}",
         "$description": "Space around a heading's content. The header's height stays as it is"
       },
       "gap": {
@@ -104,7 +104,7 @@
       "border": {
         "$type": "border",
         "$value": {
-          "color": "{theme.color.border.muted}",
+          "color": "{color.border.muted}",
           "width": "{size.borderWidth.thin}",
           "style": "{size.borderStyle.solid}"
         },
@@ -113,7 +113,7 @@
       "divider": {
         "$type": "border",
         "$value": {
-          "color": "{theme.color.border.default}",
+          "color": "{color.border.default}",
           "width": "{size.borderWidth.medium}",
           "style": "{size.borderStyle.solid}"
         },
@@ -123,18 +123,18 @@
     "instance": {
       "background": {
         "$type": "color",
-        "$value": "{theme.color.background.default}",
+        "$value": "{color.background.default}",
         "$description": "Background of an instance"
       },
       "placeholderBackground": {
         "$type": "color",
-        "$value": "{theme.color.background.default}",
+        "$value": "{color.background.default}",
         "$description": "Background of an instance that is offscreen"
       },
       "border": {
         "$type": "border",
         "$value": {
-          "color": "{theme.color.border.default}",
+          "color": "{color.border.default}",
           "width": "{size.borderWidth.thin}",
           "style": "{size.borderStyle.solid}"
         },
@@ -142,12 +142,12 @@
       },
       "radius": {
         "$type": "dimension",
-        "$value": "{theme.radius.sm}",
+        "$value": "{radius.sm}",
         "$description": "Corner radius of an instance"
       },
       "gap": {
         "$type": "dimension",
-        "$value": "{theme.spacing.component.md}",
+        "$value": "{spacing.component.md}",
         "$description": "Space between instances in the flow layout. The instanceGap option overrides it"
       }
     },
@@ -169,24 +169,24 @@
       },
       "color": {
         "$type": "color",
-        "$value": "{theme.color.focus}",
+        "$value": "{color.focus}",
         "$description": "Colour of the focus ring"
       }
     },
     "flash": {
       "up": {
         "$type": "color",
-        "$value": "color-mix(in srgb, {theme.color.success.background} 35%, transparent)",
+        "$value": "color-mix(in srgb, {color.background.success} 35%, transparent)",
         "$description": "Flash colour when a value rises, following the trading convention of green for up"
       },
       "down": {
         "$type": "color",
-        "$value": "color-mix(in srgb, {theme.color.error.background} 35%, transparent)",
+        "$value": "color-mix(in srgb, {color.background.error} 35%, transparent)",
         "$description": "Flash colour when a value falls"
       },
       "neutral": {
         "$type": "color",
-        "$value": "color-mix(in srgb, {theme.color.text.muted} 35%, transparent)",
+        "$value": "color-mix(in srgb, {color.text.muted} 35%, transparent)",
         "$description": "Flash colour when the direction is unknown or disabled"
       },
       "duration": {
@@ -203,7 +203,7 @@
     "tree": {
       "indent": {
         "$type": "dimension",
-        "$value": "{theme.spacing.component.lg}",
+        "$value": "{spacing.component.lg}",
         "$description": "Indent for each level of a tree"
       }
     },
@@ -220,7 +220,7 @@
       },
       "color": {
         "$type": "color",
-        "$value": "{theme.color.text.muted}",
+        "$value": "{color.text.muted}",
         "$description": "Colour of its chevron"
       },
       "transition": {
@@ -236,7 +236,7 @@
     "sort": {
       "color": {
         "$type": "color",
-        "$value": "{theme.color.text.muted}",
+        "$value": "{color.text.muted}",
         "$description": "Colour of the sort arrow"
       },
       "iconSize": {
@@ -263,7 +263,7 @@
       },
       "color": {
         "$type": "color",
-        "$value": "{theme.color.accent}",
+        "$value": "{color.accent}",
         "$description": "Colour of a ticked checkbox"
       },
       "disabledOpacity": {

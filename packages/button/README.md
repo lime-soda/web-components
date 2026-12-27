@@ -57,7 +57,7 @@ the element itself. The full list is in `custom-elements.json`.
 
 ```css
 ls-button {
-  --button-variant-primary-background: rebeccapurple;
+  --button-primary-background: rebeccapurple;
 }
 
 ls-button::part(button) {

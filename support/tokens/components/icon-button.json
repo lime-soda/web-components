@@ -19,7 +19,7 @@
       },
       "color": {
         "$type": "color",
-        "$value": "{theme.color.focus}",
+        "$value": "{color.focus}",
         "$description": "Focus ring colour"
       }
     },
@@ -46,179 +46,52 @@
       "sm": {
         "typography": {
           "$type": "typography",
-          "$value": "{theme.typography.body.sm}",
+          "$value": "{typography.body.sm}",
           "$description": "Sizes the small icon, which is as tall as a line of this text"
         },
         "padding": {
           "$type": "dimension",
-          "$value": "{theme.spacing.component.xs}",
+          "$value": "{spacing.component.xs}",
           "$description": "Around the small icon, the same on every side"
         },
         "borderRadius": {
           "$type": "dimension",
-          "$value": "{theme.radius.sm}",
+          "$value": "{radius.sm}",
           "$description": "Corner radius of the small icon button"
         }
       },
       "md": {
         "typography": {
           "$type": "typography",
-          "$value": "{theme.typography.body.default}",
+          "$value": "{typography.body.default}",
           "$description": "Sizes the medium icon, which is as tall as a line of this text"
         },
         "padding": {
           "$type": "dimension",
-          "$value": "{theme.spacing.component.sm}",
+          "$value": "{spacing.component.sm}",
           "$description": "Around the medium icon, the same on every side"
         },
         "borderRadius": {
           "$type": "dimension",
-          "$value": "{theme.radius.md}",
+          "$value": "{radius.md}",
           "$description": "Corner radius of the medium icon button"
         }
       },
       "lg": {
         "typography": {
           "$type": "typography",
-          "$value": "{theme.typography.body.lg}",
+          "$value": "{typography.body.lg}",
           "$description": "Sizes the large icon, which is as tall as a line of this text"
         },
         "padding": {
           "$type": "dimension",
-          "$value": "{theme.spacing.component.md}",
+          "$value": "{spacing.component.md}",
           "$description": "Around the large icon, the same on every side"
         },
         "borderRadius": {
           "$type": "dimension",
-          "$value": "{theme.radius.md}",
+          "$value": "{radius.md}",
           "$description": "Corner radius of the large icon button"
-        }
-      }
-    },
-    "variant": {
-      "$description": "Color variants",
-      "primary": {
-        "background": {
-          "$type": "color",
-          "$value": "{theme.color.primary.background}",
-          "$description": "Primary icon button background color"
-        },
-        "backgroundHover": {
-          "$type": "color",
-          "$value": "{theme.color.primary.backgroundHover}",
-          "$description": "Primary icon button hover background color"
-        },
-        "backgroundActive": {
-          "$type": "color",
-          "$value": "{theme.color.primary.backgroundActive}",
-          "$description": "Primary icon button active background color"
-        },
-        "text": {
-          "$type": "color",
-          "$value": "{theme.color.primary.textOnBackground}",
-          "$description": "Primary icon color"
-        },
-        "border": {
-          "$type": "border",
-          "$value": {
-            "color": "transparent",
-            "width": "{size.borderWidth.thin}",
-            "style": "{size.borderStyle.solid}"
-          },
-          "$description": "Primary icon button border. Transparent, but present, so every variant is the same size"
-        }
-      },
-      "secondary": {
-        "background": {
-          "$type": "color",
-          "$value": "{theme.color.secondary.background}",
-          "$description": "Secondary icon button background color"
-        },
-        "backgroundHover": {
-          "$type": "color",
-          "$value": "{theme.color.secondary.backgroundHover}",
-          "$description": "Secondary icon button hover background color"
-        },
-        "backgroundActive": {
-          "$type": "color",
-          "$value": "{theme.color.secondary.backgroundActive}",
-          "$description": "Secondary icon button active background color"
-        },
-        "text": {
-          "$type": "color",
-          "$value": "{theme.color.secondary.textOnBackground}",
-          "$description": "Secondary icon color"
-        },
-        "border": {
-          "$type": "border",
-          "$value": {
-            "color": "transparent",
-            "width": "{size.borderWidth.thin}",
-            "style": "{size.borderStyle.solid}"
-          },
-          "$description": "Secondary icon button border. Transparent, but present, so every variant is the same size"
-        }
-      },
-      "outline": {
-        "background": {
-          "$type": "color",
-          "$value": "transparent",
-          "$description": "Outline icon button background color"
-        },
-        "backgroundHover": {
-          "$type": "color",
-          "$value": "{theme.color.background.muted}",
-          "$description": "Outline icon button hover background color"
-        },
-        "backgroundActive": {
-          "$type": "color",
-          "$value": "{theme.color.background.surface}",
-          "$description": "Outline icon button active background color"
-        },
-        "text": {
-          "$type": "color",
-          "$value": "{theme.color.primary.text}",
-          "$description": "Outline icon color"
-        },
-        "border": {
-          "$type": "border",
-          "$value": {
-            "color": "{theme.color.border.default}",
-            "width": "{size.borderWidth.thin}",
-            "style": "{size.borderStyle.solid}"
-          },
-          "$description": "Outline icon button border"
-        }
-      },
-      "ghost": {
-        "background": {
-          "$type": "color",
-          "$value": "transparent",
-          "$description": "Ghost icon button background color"
-        },
-        "backgroundHover": {
-          "$type": "color",
-          "$value": "{theme.color.background.muted}",
-          "$description": "Ghost icon button hover background color"
-        },
-        "backgroundActive": {
-          "$type": "color",
-          "$value": "{theme.color.background.surface}",
-          "$description": "Ghost icon button active background color"
-        },
-        "text": {
-          "$type": "color",
-          "$value": "{theme.color.text.default}",
-          "$description": "Ghost icon color"
-        },
-        "border": {
-          "$type": "border",
-          "$value": {
-            "color": "transparent",
-            "width": "{size.borderWidth.thin}",
-            "style": "{size.borderStyle.solid}"
-          },
-          "$description": "Ghost icon button border. Transparent, but present, so every variant is the same size"
         }
       }
     },
@@ -231,6 +104,130 @@
       "$type": "number",
       "$value": "2",
       "$description": "Thickness of the icon's lines, on the 16 by 16 grid it is drawn on"
+    },
+    "primary": {
+      "background": {
+        "$type": "color",
+        "$value": "{color.background.primary}",
+        "$description": "Primary icon button background color"
+      },
+      "backgroundHover": {
+        "$type": "color",
+        "$value": "{color.background.primaryHover}",
+        "$description": "Primary icon button hover background color"
+      },
+      "backgroundActive": {
+        "$type": "color",
+        "$value": "{color.background.primaryActive}",
+        "$description": "Primary icon button active background color"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{color.text.onPrimary}",
+        "$description": "Primary icon color"
+      },
+      "border": {
+        "$type": "border",
+        "$value": {
+          "color": "transparent",
+          "width": "{size.borderWidth.thin}",
+          "style": "{size.borderStyle.solid}"
+        },
+        "$description": "Primary icon button border. Transparent, but present, so every variant is the same size"
+      }
+    },
+    "secondary": {
+      "background": {
+        "$type": "color",
+        "$value": "{color.background.secondary}",
+        "$description": "Secondary icon button background color"
+      },
+      "backgroundHover": {
+        "$type": "color",
+        "$value": "{color.background.secondaryHover}",
+        "$description": "Secondary icon button hover background color"
+      },
+      "backgroundActive": {
+        "$type": "color",
+        "$value": "{color.background.secondaryActive}",
+        "$description": "Secondary icon button active background color"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{color.text.onSecondary}",
+        "$description": "Secondary icon color"
+      },
+      "border": {
+        "$type": "border",
+        "$value": {
+          "color": "transparent",
+          "width": "{size.borderWidth.thin}",
+          "style": "{size.borderStyle.solid}"
+        },
+        "$description": "Secondary icon button border. Transparent, but present, so every variant is the same size"
+      }
+    },
+    "outline": {
+      "background": {
+        "$type": "color",
+        "$value": "transparent",
+        "$description": "Outline icon button background color"
+      },
+      "backgroundHover": {
+        "$type": "color",
+        "$value": "{color.background.muted}",
+        "$description": "Outline icon button hover background color"
+      },
+      "backgroundActive": {
+        "$type": "color",
+        "$value": "{color.background.surface}",
+        "$description": "Outline icon button active background color"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{color.text.primary}",
+        "$description": "Outline icon color"
+      },
+      "border": {
+        "$type": "border",
+        "$value": {
+          "color": "{color.border.default}",
+          "width": "{size.borderWidth.thin}",
+          "style": "{size.borderStyle.solid}"
+        },
+        "$description": "Outline icon button border"
+      }
+    },
+    "ghost": {
+      "background": {
+        "$type": "color",
+        "$value": "transparent",
+        "$description": "Ghost icon button background color"
+      },
+      "backgroundHover": {
+        "$type": "color",
+        "$value": "{color.background.muted}",
+        "$description": "Ghost icon button hover background color"
+      },
+      "backgroundActive": {
+        "$type": "color",
+        "$value": "{color.background.surface}",
+        "$description": "Ghost icon button active background color"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{color.text.default}",
+        "$description": "Ghost icon color"
+      },
+      "border": {
+        "$type": "border",
+        "$value": {
+          "color": "transparent",
+          "width": "{size.borderWidth.thin}",
+          "style": "{size.borderStyle.solid}"
+        },
+        "$description": "Ghost icon button border. Transparent, but present, so every variant is the same size"
+      }
     }
   }
 }

@@ -20,7 +20,7 @@
       },
       "color": {
         "$type": "color",
-        "$value": "{theme.color.focus}",
+        "$value": "{color.focus}",
         "$description": "Focus ring colour"
       }
     },
@@ -47,180 +47,177 @@
       "sm": {
         "typography": {
           "$type": "typography",
-          "$value": "{theme.typography.body.sm}",
+          "$value": "{typography.body.sm}",
           "$description": "Typography for small button"
         },
         "padding": {
           "$type": "dimension",
-          "$value": "{theme.spacing.component.xs} {theme.spacing.component.sm}",
+          "$value": "{spacing.component.xs} {spacing.component.sm}",
           "$description": "Padding for small button"
         },
         "borderRadius": {
           "$type": "dimension",
-          "$value": "{theme.radius.sm}",
+          "$value": "{radius.sm}",
           "$description": "Border radius for small button"
         }
       },
       "md": {
         "typography": {
           "$type": "typography",
-          "$value": "{theme.typography.body.default}",
+          "$value": "{typography.body.default}",
           "$description": "Typography for medium button"
         },
         "padding": {
           "$type": "dimension",
-          "$value": "{theme.spacing.component.sm} {theme.spacing.component.md}",
+          "$value": "{spacing.component.sm} {spacing.component.md}",
           "$description": "Padding for medium button"
         },
         "borderRadius": {
           "$type": "dimension",
-          "$value": "{theme.radius.md}",
+          "$value": "{radius.md}",
           "$description": "Border radius for medium button"
         }
       },
       "lg": {
         "typography": {
           "$type": "typography",
-          "$value": "{theme.typography.body.lg}",
+          "$value": "{typography.body.lg}",
           "$description": "Typography for large button"
         },
         "padding": {
           "$type": "dimension",
-          "$value": "{theme.spacing.component.md} {theme.spacing.component.lg}",
+          "$value": "{spacing.component.md} {spacing.component.lg}",
           "$description": "Padding for large button"
         },
         "borderRadius": {
           "$type": "dimension",
-          "$value": "{theme.radius.md}",
+          "$value": "{radius.md}",
           "$description": "Border radius for large button"
         }
       }
     },
-    "variant": {
-      "$description": "Button color variants",
-      "primary": {
-        "background": {
-          "$type": "color",
-          "$value": "{theme.color.primary.background}",
-          "$description": "Primary button background color"
-        },
-        "backgroundHover": {
-          "$type": "color",
-          "$value": "{theme.color.primary.backgroundHover}",
-          "$description": "Primary button hover background color"
-        },
-        "backgroundActive": {
-          "$type": "color",
-          "$value": "{theme.color.primary.backgroundActive}",
-          "$description": "Primary button active background color"
-        },
-        "text": {
-          "$type": "color",
-          "$value": "{theme.color.primary.textOnBackground}",
-          "$description": "Primary button text color"
-        },
-        "border": {
-          "$type": "border",
-          "$value": {
-            "color": "transparent",
-            "width": "{size.borderWidth.thin}",
-            "style": "{size.borderStyle.solid}"
-          },
-          "$description": "Primary button border. Transparent, but present: a button is intrinsically sized, so a border on the outline variant alone would make it wider and taller than the rest"
-        }
+    "primary": {
+      "background": {
+        "$type": "color",
+        "$value": "{color.background.primary}",
+        "$description": "Primary button background color"
       },
-      "secondary": {
-        "background": {
-          "$type": "color",
-          "$value": "{theme.color.secondary.background}",
-          "$description": "Secondary button background color"
-        },
-        "backgroundHover": {
-          "$type": "color",
-          "$value": "{theme.color.secondary.backgroundHover}",
-          "$description": "Secondary button hover background color"
-        },
-        "backgroundActive": {
-          "$type": "color",
-          "$value": "{theme.color.secondary.backgroundActive}",
-          "$description": "Secondary button active background color"
-        },
-        "text": {
-          "$type": "color",
-          "$value": "{theme.color.secondary.textOnBackground}",
-          "$description": "Secondary button text color"
-        },
-        "border": {
-          "$type": "border",
-          "$value": {
-            "color": "transparent",
-            "width": "{size.borderWidth.thin}",
-            "style": "{size.borderStyle.solid}"
-          },
-          "$description": "Secondary button border. Transparent, but present: a button is intrinsically sized, so a border on the outline variant alone would make it wider and taller than the rest"
-        }
+      "backgroundHover": {
+        "$type": "color",
+        "$value": "{color.background.primaryHover}",
+        "$description": "Primary button hover background color"
       },
-      "outline": {
-        "background": {
-          "$type": "color",
-          "$value": "transparent",
-          "$description": "Outline button background color"
-        },
-        "backgroundHover": {
-          "$type": "color",
-          "$value": "{theme.color.background.muted}",
-          "$description": "Outline button hover background color"
-        },
-        "backgroundActive": {
-          "$type": "color",
-          "$value": "{theme.color.background.surface}",
-          "$description": "Outline button active background color"
-        },
-        "text": {
-          "$type": "color",
-          "$value": "{theme.color.primary.text}",
-          "$description": "Outline button text color"
-        },
-        "border": {
-          "$type": "border",
-          "$value": {
-            "color": "{theme.color.border.default}",
-            "width": "{size.borderWidth.thin}",
-            "style": "{size.borderStyle.solid}"
-          },
-          "$description": "Outline button border"
-        }
+      "backgroundActive": {
+        "$type": "color",
+        "$value": "{color.background.primaryActive}",
+        "$description": "Primary button active background color"
       },
-      "ghost": {
-        "background": {
-          "$type": "color",
-          "$value": "transparent",
-          "$description": "Ghost button background color"
+      "text": {
+        "$type": "color",
+        "$value": "{color.text.onPrimary}",
+        "$description": "Primary button text color"
+      },
+      "border": {
+        "$type": "border",
+        "$value": {
+          "color": "transparent",
+          "width": "{size.borderWidth.thin}",
+          "style": "{size.borderStyle.solid}"
         },
-        "backgroundHover": {
-          "$type": "color",
-          "$value": "{theme.color.background.muted}",
-          "$description": "Ghost button hover background color"
+        "$description": "Primary button border. Transparent, but present: a button is intrinsically sized, so a border on the outline variant alone would make it wider and taller than the rest"
+      }
+    },
+    "secondary": {
+      "background": {
+        "$type": "color",
+        "$value": "{color.background.secondary}",
+        "$description": "Secondary button background color"
+      },
+      "backgroundHover": {
+        "$type": "color",
+        "$value": "{color.background.secondaryHover}",
+        "$description": "Secondary button hover background color"
+      },
+      "backgroundActive": {
+        "$type": "color",
+        "$value": "{color.background.secondaryActive}",
+        "$description": "Secondary button active background color"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{color.text.onSecondary}",
+        "$description": "Secondary button text color"
+      },
+      "border": {
+        "$type": "border",
+        "$value": {
+          "color": "transparent",
+          "width": "{size.borderWidth.thin}",
+          "style": "{size.borderStyle.solid}"
         },
-        "backgroundActive": {
-          "$type": "color",
-          "$value": "{theme.color.background.surface}",
-          "$description": "Ghost button active background color"
+        "$description": "Secondary button border. Transparent, but present: a button is intrinsically sized, so a border on the outline variant alone would make it wider and taller than the rest"
+      }
+    },
+    "outline": {
+      "background": {
+        "$type": "color",
+        "$value": "transparent",
+        "$description": "Outline button background color"
+      },
+      "backgroundHover": {
+        "$type": "color",
+        "$value": "{color.background.muted}",
+        "$description": "Outline button hover background color"
+      },
+      "backgroundActive": {
+        "$type": "color",
+        "$value": "{color.background.surface}",
+        "$description": "Outline button active background color"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{color.text.primary}",
+        "$description": "Outline button text color"
+      },
+      "border": {
+        "$type": "border",
+        "$value": {
+          "color": "{color.border.default}",
+          "width": "{size.borderWidth.thin}",
+          "style": "{size.borderStyle.solid}"
         },
-        "text": {
-          "$type": "color",
-          "$value": "{theme.color.text.default}",
-          "$description": "Ghost button text color"
+        "$description": "Outline button border"
+      }
+    },
+    "ghost": {
+      "background": {
+        "$type": "color",
+        "$value": "transparent",
+        "$description": "Ghost button background color"
+      },
+      "backgroundHover": {
+        "$type": "color",
+        "$value": "{color.background.muted}",
+        "$description": "Ghost button hover background color"
+      },
+      "backgroundActive": {
+        "$type": "color",
+        "$value": "{color.background.surface}",
+        "$description": "Ghost button active background color"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{color.text.default}",
+        "$description": "Ghost button text color"
+      },
+      "border": {
+        "$type": "border",
+        "$value": {
+          "color": "transparent",
+          "width": "{size.borderWidth.thin}",
+          "style": "{size.borderStyle.solid}"
         },
-        "border": {
-          "$type": "border",
-          "$value": {
-            "color": "transparent",
-            "width": "{size.borderWidth.thin}",
-            "style": "{size.borderStyle.solid}"
-          },
-          "$description": "Ghost button border. Transparent, but present: a button is intrinsically sized, so a border on the outline variant alone would make it wider and taller than the rest"
-        }
+        "$description": "Ghost button border. Transparent, but present: a button is intrinsically sized, so a border on the outline variant alone would make it wider and taller than the rest"
       }
     }
   }

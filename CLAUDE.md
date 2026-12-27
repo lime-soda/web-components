@@ -89,17 +89,25 @@ This is a pnpm workspace monorepo with packages organized into:
 
 Three tiers, and each only ever references the one below it:
 
-1. **Primitives** in `support/tokens/definitions/` — `--color-teal-600`, the
+1. **Primitives** in `support/tokens/definitions/` — `--ls-color-teal-600`, the
    raw palette and scales. Teal is the primary hue and taupe the secondary,
    both muted: the screens this system dresses are mostly coloured data, and a
    saturated accent competes with it
 2. **Semantic** in `support/tokens/theme/{light,dark}/` —
-   `--theme-color-background-default`. Combined into a single stylesheet where
+   `--ls-color-background-default`. Combined into a single stylesheet where
    the two modes differ by CSS `light-dark()`, so light and dark follow
-   `color-scheme` rather than a class or a media query of their own
+   `color-scheme` rather than a class or a media query of their own. A colour is
+   named by its use, then its role or variation, then its state:
+   `--ls-color-background-primary-hover`, `--ls-color-text-on-primary`
 3. **Component** in `support/tokens/components/<name>.json` — `--button-*`,
    `--grid-*`, named after the element minus its `ls-` prefix, which is the
-   mapping `@lime-soda/cem-plugin-css-properties` relies on
+   mapping `@lime-soda/cem-plugin-css-properties` relies on. Then the part or
+   variant, the property and the state: `--button-primary-background-hover`
+
+The first two tiers start with `ls`, because they are set on `:root` beside an
+application's own properties. The build adds it, so it is not in the JSON or in
+a reference: `{color.text.default}`. A component token does not take it, as it
+already starts with the component's name.
 
 **No literal values in component styles.** A component imports
 `@lime-soda/tokens/<name>`, puts `tokens.props` first in its `static styles`,
@@ -114,7 +122,7 @@ Two things to preserve when changing the palette or the scales:
 
 - **Contrast.** Every foreground/background pairing in the semantic tier clears
   WCAG AA (4.5:1) in both modes; the tightest is 5.48:1. Note that the accent
-  inverts between modes — `primary.textOnBackground` is white on light and
+  inverts between modes — `--ls-color-text-on-primary` is white on light and
   near-black on dark, because white on the lighter dark-mode teal is 2.87:1.
   The Storybook a11y addon gates on this, so a regression fails the test run.
 - **Density.** The scales sit one step below a typical UI: 13px body text, 2px

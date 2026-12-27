@@ -24,22 +24,22 @@
     },
     "radius": {
       "$type": "dimension",
-      "$value": "{theme.radius.sm}",
+      "$value": "{radius.sm}",
       "$description": "Corner radius"
     },
     "background": {
       "$type": "color",
-      "$value": "{theme.color.background.default}",
+      "$value": "{color.background.default}",
       "$description": "The well the text sits in"
     },
     "text": {
       "$type": "color",
-      "$value": "{theme.color.text.default}",
+      "$value": "{color.text.default}",
       "$description": "The text the reader types"
     },
     "placeholder": {
       "$type": "color",
-      "$value": "{theme.color.text.muted}",
+      "$value": "{color.text.muted}",
       "$description": "The hint shown while the input is empty"
     },
     "border": {
@@ -55,12 +55,12 @@
       },
       "color": {
         "$type": "color",
-        "$value": "{theme.color.border.default}",
+        "$value": "{color.border.default}",
         "$description": "Colour of the outline at rest"
       },
       "colorActive": {
         "$type": "color",
-        "$value": "{theme.color.focus}",
+        "$value": "{color.focus}",
         "$description": "Colour of the outline when the input holds something worth noticing"
       }
     },
@@ -82,7 +82,7 @@
       },
       "color": {
         "$type": "color",
-        "$value": "{theme.color.focus}",
+        "$value": "{color.focus}",
         "$description": "Colour of the focus ring"
       }
     },

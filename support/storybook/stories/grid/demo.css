@@ -11,17 +11,17 @@
   height: 100vh;
   display: flex;
   flex-direction: column;
-  gap: var(--theme-spacing-component-lg);
-  padding: var(--theme-spacing-layout-xs);
-  background: var(--theme-color-background-default);
-  font-family: var(--font-family-sans);
-  font-size: var(--font-size-base);
-  color: var(--theme-color-text-default);
+  gap: var(--ls-spacing-component-lg);
+  padding: var(--ls-spacing-layout-xs);
+  background: var(--ls-color-background-default);
+  font-family: var(--ls-font-family-sans);
+  font-size: var(--ls-font-size-base);
+  color: var(--ls-color-text-default);
 }
 
 .demo__toolbar {
   display: flex;
-  gap: var(--theme-spacing-component-md);
+  gap: var(--ls-spacing-component-md);
   flex-wrap: wrap;
   align-items: center;
   flex: 0 0 auto;
@@ -38,27 +38,27 @@
  * design system's, and bring their own tokens.
  */
 .demo input[type='search'] {
-  background: var(--theme-color-background-default);
-  color: var(--theme-color-text-default);
-  border: 1px solid var(--theme-color-border-default);
-  padding: var(--theme-spacing-component-sm) var(--theme-spacing-component-md);
-  border-radius: var(--theme-radius-md);
+  background: var(--ls-color-background-default);
+  color: var(--ls-color-text-default);
+  border: 1px solid var(--ls-color-border-default);
+  padding: var(--ls-spacing-component-sm) var(--ls-spacing-component-md);
+  border-radius: var(--ls-radius-md);
   font: inherit;
 }
 
 .demo input[type='search']:focus-visible {
-  outline: var(--size-border-width-medium) solid var(--theme-color-primary-background);
-  outline-offset: var(--size-border-width-medium);
+  outline: var(--ls-size-border-width-medium) solid var(--ls-color-background-primary);
+  outline-offset: var(--ls-size-border-width-medium);
 }
 
 .demo__stat {
-  padding: var(--theme-spacing-component-sm) var(--theme-spacing-component-lg);
-  border: 1px solid var(--theme-color-border-default);
-  border-radius: var(--theme-radius-md);
-  color: var(--theme-color-text-muted);
+  padding: var(--ls-spacing-component-sm) var(--ls-spacing-component-lg);
+  border: 1px solid var(--ls-color-border-default);
+  border-radius: var(--ls-radius-md);
+  color: var(--ls-color-text-muted);
 }
 
 .demo__stat strong {
-  color: var(--theme-color-text-default);
-  font-weight: var(--font-weight-medium);
+  color: var(--ls-color-text-default);
+  font-weight: var(--ls-font-weight-medium);
 }

@@ -2,15 +2,15 @@ import StyleDictionary from 'style-dictionary';
 import { transforms } from 'style-dictionary/enums';
 import { typescriptLitFormat, javascriptLitFormat } from './formats.js';
 
+/** Whether a token is a primitive or semantic one, which are set on `:root`. */
+const isGlobal = (token) =>
+  !token.filePath.includes('components/') &&
+  (token.filePath.includes('definitions/') || token.filePath.includes('theme/'));
+
 /**
  * Creates Style Dictionary configuration for a specific mode
  */
 function createStyleDictionaryConfig(mode, components) {
-  // Filter for theme and definition tokens (excludes components)
-  const globalVariablesFilter = (token) =>
-    !token.filePath.includes('components/') &&
-    (token.filePath.includes('definitions/') || token.filePath.includes('theme/'));
-
   // Filter for component-specific tokens
   const componentFilter = (componentName) => (token) =>
     token.filePath.includes(`components/${componentName}.json`);
@@ -23,7 +23,7 @@ function createStyleDictionaryConfig(mode, components) {
       options: {
         outputReferences: true,
       },
-      filter: globalVariablesFilter,
+      filter: isGlobal,
     },
     // Component-specific JS exports
     ...components.map((component) => ({
@@ -76,7 +76,7 @@ function createStyleDictionaryConfig(mode, components) {
     platforms: {
       css: {
         transformGroup: 'css',
-        transforms: [transforms.sizeRem],
+        transforms: [transforms.sizeRem, 'name/ls'],
         buildPath: `dist/${mode}/`,
         files,
       },
@@ -90,6 +90,15 @@ function createStyleDictionaryConfig(mode, components) {
 function createStyleDictionary(mode, components) {
   const config = createStyleDictionaryConfig(mode, components);
   const sd = new StyleDictionary(config, { verbosity: 'verbose' });
+
+  // Style Dictionary's own `prefix` would go on the component tokens too, which
+  // start with the component's name instead.
+  sd.registerTransform({
+    name: 'name/ls',
+    type: 'name',
+    filter: isGlobal,
+    transform: (token) => `ls-${token.name}`,
+  });
 
   sd.registerFormat({
     name: 'typescript/lit',

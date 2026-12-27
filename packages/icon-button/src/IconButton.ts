@@ -53,58 +53,58 @@ export class IconButton extends LitElement {
         }
 
         &.primary {
-          background: ${tokens.variant.primaryBackground};
-          color: ${tokens.variant.primaryText};
-          border: ${tokens.variant.primaryBorder};
+          background: ${tokens.primary.background};
+          color: ${tokens.primary.text};
+          border: ${tokens.primary.border};
 
           &:hover:enabled {
-            background: ${tokens.variant.primaryBackgroundHover};
+            background: ${tokens.primary.backgroundHover};
           }
 
           &:active:enabled {
-            background: ${tokens.variant.primaryBackgroundActive};
+            background: ${tokens.primary.backgroundActive};
           }
         }
 
         &.secondary {
-          background: ${tokens.variant.secondaryBackground};
-          color: ${tokens.variant.secondaryText};
-          border: ${tokens.variant.secondaryBorder};
+          background: ${tokens.secondary.background};
+          color: ${tokens.secondary.text};
+          border: ${tokens.secondary.border};
 
           &:hover:enabled {
-            background: ${tokens.variant.secondaryBackgroundHover};
+            background: ${tokens.secondary.backgroundHover};
           }
 
           &:active:enabled {
-            background: ${tokens.variant.secondaryBackgroundActive};
+            background: ${tokens.secondary.backgroundActive};
           }
         }
 
         &.outline {
-          background: ${tokens.variant.outlineBackground};
-          color: ${tokens.variant.outlineText};
-          border: ${tokens.variant.outlineBorder};
+          background: ${tokens.outline.background};
+          color: ${tokens.outline.text};
+          border: ${tokens.outline.border};
 
           &:hover:enabled {
-            background: ${tokens.variant.outlineBackgroundHover};
+            background: ${tokens.outline.backgroundHover};
           }
 
           &:active:enabled {
-            background: ${tokens.variant.outlineBackgroundActive};
+            background: ${tokens.outline.backgroundActive};
           }
         }
 
         &.ghost {
-          background: ${tokens.variant.ghostBackground};
-          color: ${tokens.variant.ghostText};
-          border: ${tokens.variant.ghostBorder};
+          background: ${tokens.ghost.background};
+          color: ${tokens.ghost.text};
+          border: ${tokens.ghost.border};
 
           &:hover:enabled {
-            background: ${tokens.variant.ghostBackgroundHover};
+            background: ${tokens.ghost.backgroundHover};
           }
 
           &:active:enabled {
-            background: ${tokens.variant.ghostBackgroundActive};
+            background: ${tokens.ghost.backgroundActive};
           }
         }
 

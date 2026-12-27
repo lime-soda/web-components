@@ -802,7 +802,7 @@ takes effect straight away.
 
 The defaults come from the design system. Each token is declared in
 `support/tokens/components/grid.json` as an alias, so `--grid-focus-color` is
-`var(--theme-color-focus)`, and changing the design system's focus colour changes
+`var(--ls-color-focus)`, and changing the design system's focus colour changes
 the grid's. The grid adopts these declarations itself, so there is no stylesheet
 to import for them.
 

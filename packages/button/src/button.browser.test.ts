@@ -162,8 +162,8 @@ describe('focus ring', () => {
     const button = mount();
     const styles = getComputedStyle(button);
     const ring = styles.getPropertyValue('--button-focus-color').trim();
-    const accent = styles.getPropertyValue('--theme-color-accent').trim();
-    const themeFocus = styles.getPropertyValue('--theme-color-focus').trim();
+    const accent = styles.getPropertyValue('--ls-color-accent').trim();
+    const themeFocus = styles.getPropertyValue('--ls-color-focus').trim();
 
     expect(ring).toBe(themeFocus);
     expect(ring).not.toBe(accent);

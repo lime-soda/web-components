@@ -12,17 +12,17 @@
     },
     "background": {
       "$type": "color",
-      "$value": "{theme.color.background.default}",
+      "$value": "{color.background.default}",
       "$description": "Inside the box while it is empty"
     },
     "backgroundChecked": {
       "$type": "color",
-      "$value": "{theme.color.accent}",
+      "$value": "{color.accent}",
       "$description": "Inside the box, and its outline, while it is ticked or partly ticked"
     },
     "mark": {
       "$type": "color",
-      "$value": "{theme.color.primary.textOnBackground}",
+      "$value": "{color.text.onPrimary}",
       "$description": "The tick, or the dash of a partly ticked box"
     },
     "border": {
@@ -38,7 +38,7 @@
       },
       "color": {
         "$type": "color",
-        "$value": "{theme.color.text.muted}",
+        "$value": "{color.text.muted}",
         "$description": "Colour of the outline while it is empty. As strong as muted text, because the outline is all there is to see"
       }
     },
@@ -60,7 +60,7 @@
       },
       "color": {
         "$type": "color",
-        "$value": "{theme.color.focus}",
+        "$value": "{color.focus}",
         "$description": "Colour of the focus ring"
       }
     },

@@ -1,74 +1,72 @@
 {
-  "theme": {
-    "spacing": {
-      "$type": "dimension",
-      "component": {
-        "xs": {
-          "$value": "{size.space.half}",
-          "$description": "Extra small component spacing"
-        },
-        "sm": {
-          "$value": "{size.space.1}",
-          "$description": "Small component spacing"
-        },
-        "md": {
-          "$value": "{size.space.2}",
-          "$description": "Medium component spacing"
-        },
-        "lg": {
-          "$value": "{size.space.3}",
-          "$description": "Large component spacing"
-        },
-        "xl": {
-          "$value": "{size.space.4}",
-          "$description": "Extra large component spacing"
-        }
-      },
-      "layout": {
-        "xs": {
-          "$value": "{size.space.2}",
-          "$description": "Extra small layout spacing"
-        },
-        "sm": {
-          "$value": "{size.space.3}",
-          "$description": "Small layout spacing"
-        },
-        "md": {
-          "$value": "{size.space.4}",
-          "$description": "Medium layout spacing"
-        },
-        "lg": {
-          "$value": "{size.space.6}",
-          "$description": "Large layout spacing"
-        },
-        "xl": {
-          "$value": "{size.space.8}",
-          "$description": "Extra large layout spacing"
-        }
-      }
-    },
-    "radius": {
-      "$type": "dimension",
+  "spacing": {
+    "$type": "dimension",
+    "component": {
       "xs": {
-        "$value": "{size.radius.none}",
-        "$description": "Extra small border radius"
+        "$value": "{size.space.half}",
+        "$description": "Extra small component spacing"
       },
       "sm": {
-        "$value": "{size.radius.xs}",
-        "$description": "Small border radius"
+        "$value": "{size.space.1}",
+        "$description": "Small component spacing"
       },
       "md": {
-        "$value": "{size.radius.sm}",
-        "$description": "Medium border radius"
+        "$value": "{size.space.2}",
+        "$description": "Medium component spacing"
       },
       "lg": {
-        "$value": "{size.radius.md}",
-        "$description": "Large border radius"
+        "$value": "{size.space.3}",
+        "$description": "Large component spacing"
       },
-      "full": {
-        "$value": "{size.radius.full}",
-        "$description": "Fully rounded"
+      "xl": {
+        "$value": "{size.space.4}",
+        "$description": "Extra large component spacing"
       }
+    },
+    "layout": {
+      "xs": {
+        "$value": "{size.space.2}",
+        "$description": "Extra small layout spacing"
+      },
+      "sm": {
+        "$value": "{size.space.3}",
+        "$description": "Small layout spacing"
+      },
+      "md": {
+        "$value": "{size.space.4}",
+        "$description": "Medium layout spacing"
+      },
+      "lg": {
+        "$value": "{size.space.6}",
+        "$description": "Large layout spacing"
+      },
+      "xl": {
+        "$value": "{size.space.8}",
+        "$description": "Extra large layout spacing"
+      }
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "xs": {
+      "$value": "{size.radius.none}",
+      "$description": "Extra small border radius"
+    },
+    "sm": {
+      "$value": "{size.radius.xs}",
+      "$description": "Small border radius"
+    },
+    "md": {
+      "$value": "{size.radius.sm}",
+      "$description": "Medium border radius"
+    },
+    "lg": {
+      "$value": "{size.radius.md}",
+      "$description": "Large border radius"
+    },
+    "full": {
+      "$value": "{size.radius.full}",
+      "$description": "Fully rounded"
     }
   }
 }

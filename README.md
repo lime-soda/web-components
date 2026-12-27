@@ -227,7 +227,7 @@ Lit exports:
 
 ```bash
 # Edit component tokens (includes $description properties)
-vim support/tokens/theme/light/components/button.json
+vim support/tokens/components/button.json
 
 # Rebuild tokens and component manifests
 cd support/tokens && pnpm build
@@ -242,11 +242,11 @@ Token exports provide both CSS custom properties and grouped Lit objects:
 import * as styles from '@lime-soda/tokens/button';
 
 // Use CSS custom properties
-styles.props; // :host { --button-sm-padding: 0.375rem 0.75rem; }
+styles.props; // :host { --button-size-sm-padding: …; }
 
 // Use grouped token objects
-styles.sm.padding; // css`var(--button-sm-padding)`
-styles.primary.backgroundColor; // css`var(--button-primary-background-color)`
+styles.size.smPadding; // css`var(--button-size-sm-padding)`
+styles.primary.background; // css`var(--button-primary-background)`
 ```
 
 ## License
