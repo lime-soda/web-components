@@ -47,6 +47,19 @@ Say which modes the page supports. The components follow `color-scheme`:
 
 Use `light` or `dark` alone to fix the mode, on the page or on any element.
 
+To set it on an element other than `:root`, with Vite 8 or later, tell Vite which browsers
+you build for. By default it rewrites the tokens' `light-dark()` for older ones, and what
+it writes follows `:root` alone:
+
+```ts
+// vite.config.ts
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  build: { cssTarget: ['chrome123', 'edge123', 'firefox120', 'safari17.5'] },
+});
+```
+
 ## Use a component
 
 ```html
