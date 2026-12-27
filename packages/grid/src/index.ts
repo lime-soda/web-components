@@ -8,12 +8,7 @@
 //   ls-grid/flow    the horizontal layout alone
 //   ls-grid/stack   the vertical layout alone
 import type { CoreGridApi } from './api/types.js';
-import type {
-  DataChangedDetail,
-  GRID_EVENTS,
-  GridReadyDetail,
-  LayoutChangedDetail,
-} from './api/events.js';
+import type { DataChangedDetail, GRID_EVENTS, GridReadyDetail } from './api/events.js';
 import type {
   CellContext,
   CellFormatContext,
@@ -107,7 +102,7 @@ export { InstanceVirtualizer } from './virtualize/instance-virtualizer.js';
 
 // API and events.
 export { GRID_EVENTS } from './api/events.js';
-export type { GridReadyDetail, DataChangedDetail, LayoutChangedDetail } from './api/events.js';
+export type { GridReadyDetail, DataChangedDetail } from './api/events.js';
 
 // Reactivity — exported so modules and renderers can hold their own signals.
 export { signal, computed, SignalWatcher } from './reactive/index.js';
@@ -167,15 +162,16 @@ export interface GridState {}
 export interface GridEventMap {
   [GRID_EVENTS.READY]: CustomEvent<GridReadyDetail>;
   [GRID_EVENTS.DATA_CHANGED]: CustomEvent<DataChangedDetail>;
-  [GRID_EVENTS.LAYOUT_CHANGED]: CustomEvent<LayoutChangedDetail>;
 }
 
 /** A column, as an application describes it. */
 export interface ColumnDef<TData = unknown, TValue = unknown> {
+  /** Names the column in the api and in events. Defaults to `field`. */
   colId?: string;
   /**
    * Id of the module that contributed this column, stamped by the registry.
    *
+   * @internal
    * Not for consumers to set. It lets a module tell a data column from another
    * module's furniture — the tree module puts its expander on the first column
    * the application declared, rather than on the selection module's checkbox.
@@ -183,6 +179,7 @@ export interface ColumnDef<TData = unknown, TValue = unknown> {
   readonly providedBy?: string;
   /** Property name, or a dot path such as `quote.bid.price`. */
   field?: string;
+  /** The heading. Defaults to `field`, written as words. */
   headerName?: string;
   /** Fixed width in px. Mutually exclusive with `flex`; `width` wins if both are set. */
   width?: number;
@@ -215,10 +212,13 @@ export interface ColumnDef<TData = unknown, TValue = unknown> {
    * should read as a label, a status column centred to break up a wall of text.
    */
   align?: ColumnAlign;
+  /** Works the value out, for a column that is not simply a field. */
   valueGetter?: (params: CellValueContext<TData>) => TValue;
+  /** The value as text. Sorting and flashing still use the value. */
   valueFormatter?: (params: CellFormatContext<TData, TValue>) => string;
   /** A custom element tag name, or a function returning a Lit template. */
   cellRenderer?: string | CellRendererFn<TData, TValue>;
+  /** Passed to the renderer element as its `params`. */
   cellRendererParams?: Record<string, unknown>;
 
   /**
@@ -234,4 +234,10 @@ export interface ColumnDef<TData = unknown, TValue = unknown> {
    * not reachable, and should not be somewhere data hides.
    */
   colSpan?: number | ((context: CellContext<TData, TValue>) => number);
+}
+
+declare global {
+  // What gives `addEventListener` the type of each event. Global because they
+  // bubble, so any element around a grid can be the one listening.
+  interface HTMLElementEventMap extends GridEventMap {}
 }

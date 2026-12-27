@@ -18,13 +18,19 @@ declare module '../../index.js' {
   }
 
   interface GridApi<TData> {
+    /** The tree settings. */
     getTree(): Readonly<TreeModuleOptions<TData>>;
     /** Replaces the settings, as `tree` in the grid options does. */
     setTree(options: TreeModuleOptions<TData>): void;
+    /** Whether a row is expanded. */
     isExpanded(id: string): boolean;
+    /** Expands or collapses a row. */
     setExpanded(id: string, expanded: boolean): void;
+    /** Expands a collapsed row, and collapses an expanded one. */
     toggleExpanded(id: string): void;
+    /** Expands every row that has children. */
     expandAll(): void;
+    /** Collapses every row. */
     collapseAll(): void;
     /** Ancestor ids from root down to the row's parent. */
     getPath(id: string): readonly string[];
@@ -45,5 +51,11 @@ declare module '../../index.js' {
   interface GridOptions<TData> {
     /** How rows relate, and which start open. Required by the tree module. */
     tree?: TreeModuleOptions<TData>;
+  }
+}
+
+declare module '../../index.js' {
+  interface GridEventMap {
+    'ls-grid-expansion-changed': CustomEvent<ExpansionChangedDetail>;
   }
 }

@@ -6,7 +6,6 @@ export type { GridEventMap };
 export const GRID_EVENTS = {
   READY: 'ls-grid-ready',
   DATA_CHANGED: 'ls-grid-data-changed',
-  LAYOUT_CHANGED: 'ls-grid-layout-changed',
 } as const;
 
 export interface GridReadyDetail<TData = unknown> {
@@ -15,9 +14,4 @@ export interface GridReadyDetail<TData = unknown> {
 
 export interface DataChangedDetail {
   result: TransactionResult;
-}
-
-export interface LayoutChangedDetail {
-  instanceCount: number;
-  truncated: boolean;
 }

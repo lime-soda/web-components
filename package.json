@@ -16,6 +16,8 @@
     "test:browsers": "pnpm --filter @lime-soda/grid exec playwright install --with-deps chromium",
     "bench": "turbo run bench",
     "size": "size-limit",
+    "docs:api": "node tools/build/build-docs.js",
+    "docs:check": "node tools/build/build-docs.js --check",
     "bench:node": "turbo run bench:node",
     "bench:browser": "turbo run bench:browser",
     "typecheck": "turbo run typecheck",

@@ -16,25 +16,33 @@ export type { GridApi, GridState };
  * must not be required to implement them.
  */
 export interface CoreGridApi<TData = unknown> {
+  /** Adds, updates and removes rows. An update replaces the row with the same id. */
   applyTransaction(transaction: RowTransaction<TData>): TransactionResult;
+  /** Replaces every row. */
   setRowData(data: readonly TData[]): TransactionResult;
+  /** A row's data. */
   getRow(id: string): TData | undefined;
+  /** How many rows the grid holds, shown or not. */
   getRowCount(): number;
 
+  /** The keyboard settings. */
   getKeyboard(): Readonly<KeyboardOptions<TData>>;
   /** Replaces the settings, as `keyboard` in the grid options does. */
   setKeyboard(options: KeyboardOptions<TData>): void;
 
+  /** Replaces the columns, which is how to reorder, resize or hide them. */
   setColumnDefs(defs: ColumnDefs<TData>): void;
+  /** The columns with their defaults filled in, including any a module added. */
   getColumns(): readonly ResolvedColumn<TData>[];
 
-  /** Current instance layout. Mainly for tests and diagnostics. */
+  /** Which rows are in which block. Mainly for tests. */
   getLayout(): LayoutResult;
-  /** Brings the instance containing a row into view. */
+  /** Scrolls until the row is in view. */
   scrollToRow(id: string): void;
-  /** Forces a re-projection and repaint. */
+  /** Filters, sorts and draws again. For when something they read from outside the rows changed. */
   refresh(): void;
 
+  /** An installed module, by its id. */
   getModule<T extends GridModule<TData>>(id: string): T | undefined;
   /**
    * Everything worth persisting, keyed by the module that owns it.

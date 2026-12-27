@@ -40,7 +40,7 @@ export default function (plop) {
         destination: 'support/tokens/components',
         templateFiles: 'templates/tokens/**',
       },
-      () => 'Next: run pnpm install and pnpm build',
+      () => 'Next: run pnpm install, pnpm build and pnpm docs:api',
     ],
   });
 }

@@ -50,6 +50,9 @@ jobs:
       # to no package: the root config, the workflow, the docs.
       - run: pnpm check
 
+      # The tables in the docs are made from the source, and committed.
+      - run: pnpm docs:check
+
       # Everything that does not need a browser. The rest is a job of its own,
       # below, because only that part needs anything unusual to run.
       - run: pnpm test:node

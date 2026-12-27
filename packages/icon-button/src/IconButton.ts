@@ -131,9 +131,11 @@ export class IconButton extends LitElement {
   @property({ reflect: true })
   accessor icon = '';
 
+  /** How big it is: as tall as the `ls-button` of the same size. */
   @property()
   accessor size: 'sm' | 'md' | 'lg' = 'md';
 
+  /** How much it stands out. */
   @property()
   accessor variant: 'primary' | 'secondary' | 'outline' | 'ghost' = 'ghost';
 

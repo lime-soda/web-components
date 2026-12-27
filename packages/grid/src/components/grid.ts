@@ -41,14 +41,13 @@ import { InstanceVirtualizer } from '../virtualize/instance-virtualizer.js';
  *
  * @fires ls-grid-ready - The grid is ready and its api can be used
  * @fires ls-grid-data-changed - A transaction was applied
- * @fires ls-grid-layout-changed - The instances were laid out again
  * @fires ls-grid-sort-changed - The sort model changed (sort module)
  * @fires ls-grid-filter-changed - A filter was set or cleared (filter module)
  * @fires ls-grid-expansion-changed - A row was expanded or collapsed (tree module)
  * @fires ls-grid-selection-changed - The selection changed (selection module)
  * @fires ls-grid-cell-edit-started - An editor was opened (edit module)
  * @fires ls-grid-cell-edit-stopped - An editor was closed, committed or not (edit module)
- * @fires ls-grid-cell-value-changed - A cell's value was written: by an edit, a paste or a fill (edit module)
+ * @fires ls-grid-cell-value-changed - An edit wrote a value to the row (edit module)
  *
  * @customElement ls-grid
  */
@@ -189,12 +188,15 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
     `,
   ];
 
+  /** The columns, the modules and every setting. Set a new object to change it. */
   @property({ attribute: false })
   accessor gridOptions: GridOptions<TData> | undefined;
 
+  /** The rows. Setting it replaces them all; for a feed, use `api.applyTransaction`. */
   @property({ attribute: false })
   accessor rowData: readonly TData[] | undefined;
 
+  /** @internal */
   @provide({ context: gridContext })
   accessor controller: GridController<TData> | undefined;
 
@@ -236,7 +238,7 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
   private scrollHandler: (() => void) | undefined;
   private readyDispatched = false;
 
-  /** Throws until `gridOptions` has been set. */
+  /** The grid's methods. Throws until `gridOptions` has been set and the grid has rendered. */
   get api(): GridApi<TData> {
     if (!this.controller) {
       throw new Error('The grid has no options yet. Set .gridOptions before reading .api.');

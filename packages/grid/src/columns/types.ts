@@ -114,6 +114,7 @@ export interface ResolvedColumn<TData = unknown, TValue = unknown> extends Omit<
 }
 
 export interface ColumnResolutionOptions<TData = unknown> {
+  /** Settings every column starts from. A column's own win. */
   defaultColDef?: ColumnDef<TData>;
 }
 

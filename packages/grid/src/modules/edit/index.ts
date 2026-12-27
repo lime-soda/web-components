@@ -48,6 +48,7 @@ declare module '../../index.js' {
 
 declare module '../../index.js' {
   interface GridApi<TData> {
+    /** The edit settings. */
     getEdit(): Readonly<EditModuleOptions>;
     /** Replaces the settings, as `edit` in the grid options does. */
     setEdit(options: EditModuleOptions): void;
@@ -55,6 +56,7 @@ declare module '../../index.js' {
     startEditingCell(rowId: string, colId: string): boolean;
     /** Closes the open editor, writing its value unless `commit` is false. */
     stopEditing(commit?: boolean): void;
+    /** The cell being edited, or null. */
     getEditingCell(): EditingCell | null;
   }
 }

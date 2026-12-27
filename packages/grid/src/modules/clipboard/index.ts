@@ -6,6 +6,7 @@ import type { ClipboardModuleOptions, ExportOptions } from './clipboard-module.j
 /** Api methods this module adds. They exist only when it is imported. */
 declare module '../../index.js' {
   interface GridApi<TData> {
+    /** The clipboard settings. */
     getClipboard(): Readonly<ClipboardModuleOptions>;
     /** Replaces the settings, as `clipboard` in the grid options does. */
     setClipboard(options: ClipboardModuleOptions): void;

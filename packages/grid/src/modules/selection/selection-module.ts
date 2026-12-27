@@ -27,6 +27,7 @@ export type SelectionMode = 'single' | 'multi';
 const SELECTION_COL_ID = 'ls-grid-selection';
 
 export interface SelectionModuleOptions {
+  /** `multi` or `single`. Defaults to `multi`. */
   mode?: SelectionMode;
   /**
    * Add a leading checkbox column. On by default, in either mode.

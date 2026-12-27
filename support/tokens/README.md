@@ -5,6 +5,10 @@ Design tokens for the Lime Soda design system, built with
 
 ## Setup
 
+```sh
+npm install @lime-soda/tokens
+```
+
 Load the root stylesheet once in an application. Component tokens refer to the
 values in it, so without it components have no colours or sizes.
 

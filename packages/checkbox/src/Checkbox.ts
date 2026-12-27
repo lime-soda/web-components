@@ -24,8 +24,8 @@ export interface CheckboxChangeDetail {
  * @csspart field - The input element, which is the box
  * @csspart icon - The tick or the dash
  *
- * @fires ls-change - It is being ticked or unticked. `detail` is a
- * `CheckboxChangeDetail`. Cancel it to keep the state as it is, when the host
+ * @fires ls-change - It is being ticked or unticked. `detail` is
+ * `{ checked, shiftKey }`. Cancel it to keep the state as it is, when the host
  * holds the state and sets `checked` itself.
  *
  * @customElement ls-checkbox
@@ -91,6 +91,7 @@ export class Checkbox extends LitElement {
     `,
   ];
 
+  /** Whether it is ticked. */
   @property({ type: Boolean, reflect: true })
   accessor checked = false;
 
@@ -98,6 +99,7 @@ export class Checkbox extends LitElement {
   @property({ type: Boolean, reflect: true })
   accessor indeterminate = false;
 
+  /** Stops it being changed, and dims it. */
   @property({ type: Boolean, reflect: true })
   accessor disabled = false;
 
@@ -202,5 +204,9 @@ export class Checkbox extends LitElement {
 declare global {
   interface HTMLElementTagNameMap {
     'ls-checkbox': Checkbox;
+  }
+
+  interface HTMLElementEventMap {
+    'ls-change': CustomEvent<CheckboxChangeDetail>;
   }
 }

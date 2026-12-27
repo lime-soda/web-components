@@ -1,65 +1,32 @@
 # @lime-soda/build
 
-Build tool for Lime Soda web components using esbuild.
+Two scripts that describe the components, from their source.
 
-## Usage
+## `build-manifest`
 
-This package provides a `build-component` command that bundles web component
-packages using esbuild.
+Run in a component's package, as `pnpm build:manifest`. It writes `custom-elements.json`,
+which lists each element's attributes, properties, events, slots, parts and CSS custom
+properties. The last come from the design tokens, through
+[`@lime-soda/cem-plugin-css-properties`](../../support/cem-plugin-css-properties/). The
+file is published with the package.
 
-### As a CLI tool
+## `build-docs.js`
 
-```bash
-# From a component package directory
-build-component
+Run from the root, as `pnpm docs:api`, after `pnpm build`. It fills in the API tables in the
+docs, which are committed. A page says where each goes and what it is of:
+
+```md
+<!-- api element ls-button -->
+<!-- /api -->
 ```
 
-### In package.json scripts
+| Marker                      | Lists                                                                             |
+| --------------------------- | --------------------------------------------------------------------------------- |
+| `api element <tag> [table]` | An element's attributes, methods, events and so on, or one such as `events`       |
+| `api tokens <tag>`          | Its CSS custom properties, and what each is set to                                |
+| `api type <Name> [folder]`  | An interface's members, or only those declared in a folder of the package's `src` |
 
-```json
-{
-  "scripts": {
-    "build": "build-component"
-  }
-}
-```
+A description is the first paragraph of the comment in the source. So to change what a table
+says, change the comment.
 
-## What it does
-
-The build tool:
-
-1. **Bundles TypeScript** - Compiles and bundles TypeScript source files
-2. **Creates ES modules** - Outputs modern ES module format
-3. **Handles imports** - Resolves and bundles dependencies appropriately
-4. **Optimizes output** - Minifies and optimizes the final bundle
-5. **Preserves exports** - Maintains proper ES module exports for consumption
-6. **Generates manifests** - Creates Custom Elements Manifests using plugins
-
-## Configuration
-
-The build tool uses esbuild under the hood with sensible defaults for web
-components:
-
-- **Entry point**: `src/index.ts`
-- **Output**: `dist/index.js`
-- **Format**: ES modules
-- **Target**: Modern browsers (ES2020+)
-- **Bundle**: Yes (with external peer dependencies)
-
-## Dependencies
-
-- **esbuild** - Fast JavaScript bundler and minifier
-- **glob** - File pattern matching for finding source files
-- **@custom-elements-manifest/analyzer** - Custom Elements Manifest generation
-- **@lime-soda/cem-plugin-css-properties** - Plugin for adding design token CSS
-  properties
-
-## Integration
-
-This tool is designed to work with the Lime Soda monorepo build system:
-
-- Used by component packages in their build scripts
-- Integrates with Turbo for parallel builds
-- Works with TypeScript declaration generation
-- Generates Custom Elements Manifests with design token CSS properties via
-  plugin architecture
+`pnpm docs:check` fails if a page is out of date, and CI runs it.

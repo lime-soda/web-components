@@ -17,6 +17,7 @@ declare module '../../index.js' {
   }
 
   interface GridApi<TData> {
+    /** The selection settings. For the rows, use `getSelectedRows`. */
     getSelection(): Readonly<SelectionModuleOptions>;
     /** Replaces the settings, as `selection` in the grid options does. */
     setSelection(options: SelectionModuleOptions): void;
@@ -29,14 +30,19 @@ declare module '../../index.js' {
      * flat row is either selected or it is not.
      */
     getRowSelectionState(rowId: string): SelectionState;
+    /** Ids of the selected rows, in the order they were selected. */
     getSelectedRows(): readonly string[];
+    /** How many rows are selected. */
     getSelectedCount(): number;
+    /** Selects or deselects one row. */
     setRowSelected(rowId: string, selected: boolean): void;
     /** Selects or deselects several rows as one change. */
     setRowsSelected(rowIds: readonly string[], selected: boolean): void;
+    /** Selects the row if it is not selected, and deselects it if it is. */
     toggleRowSelected(rowId: string): void;
     /** Selects every row in the current projection, so filters are respected. */
     selectAll(): void;
+    /** Deselects every row. */
     clearSelection(): void;
   }
 }
@@ -53,5 +59,11 @@ declare module '../../index.js' {
   interface GridOptions<TData> {
     /** How rows are selected. Which rows are is set with `setRowSelected`. */
     selection?: SelectionModuleOptions;
+  }
+}
+
+declare module '../../index.js' {
+  interface GridEventMap {
+    'ls-grid-selection-changed': CustomEvent<SelectionChangedDetail>;
   }
 }

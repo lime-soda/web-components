@@ -3,22 +3,18 @@ import { customElement, property } from 'lit/decorators.js';
 import * as tokens from '@lime-soda/tokens/button';
 
 /**
- * Button element.
+ * A button, named by the text inside it.
  *
- * @slot - Default slot for button content
+ * @slot - What the button shows
  * @csspart button - The button
  */
 @customElement('ls-button')
 export class Button extends LitElement {
-  /**
-   * The size of the button.
-   */
+  /** How big it is. */
   @property({ type: String })
   accessor size: 'sm' | 'md' | 'lg' = 'md';
 
-  /**
-   * The variant of the button.
-   */
+  /** How much it stands out. */
   @property({ type: String })
   accessor variant: 'primary' | 'secondary' | 'outline' | 'ghost' = 'primary';
 

@@ -20,6 +20,7 @@ export interface TreeModuleOptions<TData = unknown> extends TreeIndexOptions<TDa
    * column. `null` draws neither, for a module that draws its own.
    */
   treeColumn?: string | null;
+  /** Which rows start expanded. `true` for all of them, or a test. None by default. */
   defaultExpanded?: boolean | ((data: TData) => boolean);
   /**
    * Keep ancestors of surviving rows even when a filter dropped them, so a match

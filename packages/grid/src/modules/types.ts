@@ -20,6 +20,7 @@ export type GetRowNode<TData = unknown> = (id: string) => RowNode<TData> | undef
 
 /** What a module is handed at init. Its whole view of the grid. */
 export interface ModuleContext<TData = unknown> {
+  /** The rows and how they are laid out. The rows' data is in `pipeline.store`. */
   readonly pipeline: GridPipeline<TData>;
   /** Registers a projection stage. Removed automatically when the module is destroyed. */
   addStage(stage: ProjectionStage<TData>): void;
@@ -34,6 +35,7 @@ export interface ModuleContext<TData = unknown> {
   readonly focus: FocusController;
   /** Resolved columns, including any contributed by modules. */
   getColumns(): readonly ResolvedColumn<TData>[];
+  /** Another module, by its id. */
   getModule<T extends GridModule<TData>>(id: string): T | undefined;
   /**
    * Every registered module, for finding the ones that provide a capability
@@ -45,7 +47,9 @@ export interface ModuleContext<TData = unknown> {
    * single place to notice two modules claiming the same job.
    */
   getModules(): readonly GridModule<TData>[];
+  /** Sends an event from the grid. */
   dispatch(type: string, detail: unknown): void;
+  /** Something to do when the module is destroyed. */
   addTeardown(fn: () => void): void;
 }
 
@@ -74,7 +78,9 @@ export interface HeaderSlotContext<TData = unknown> {
  * coexist in one cell precisely because neither replaces it.
  */
 export interface CellDecoration {
+  /** Classes for the cell, for the module's own `styles`. */
   readonly classes?: readonly string[];
+  /** Attributes for the cell. */
   readonly attributes?: Readonly<Record<string, string>>;
   /**
    * CSS custom properties set on the cell.
@@ -145,6 +151,7 @@ export interface HeaderDecoration {
  * no knowledge of what is installed, and a grid with nothing installed still works.
  */
 export interface GridModule<TData = unknown, TState = unknown> {
+  /** What the module is called. No other in the grid can have the same. */
   readonly id: string;
   /** Ids of modules that must be registered first. */
   readonly dependsOn?: readonly string[];
@@ -163,7 +170,9 @@ export interface GridModule<TData = unknown, TState = unknown> {
    */
   configure?(value: unknown): void;
 
+  /** Called once, when the grid is made. Keep the context to use later. */
   init?(ctx: ModuleContext<TData>): void;
+  /** Called when the grid is removed for good. */
   destroy?(): void;
 
   /**
@@ -203,8 +212,11 @@ export interface GridModule<TData = unknown, TState = unknown> {
    * recomputes when the registry version or the options change.
    */
   transformColumns?(columns: readonly ResolvedColumn<TData>[]): readonly ResolvedColumn<TData>[];
+  /** Something to draw after a heading's text. */
   headerSlot?(ctx: HeaderSlotContext<TData>): TemplateResult | null;
+  /** Classes and attributes for a heading, and what pressing it does. */
   headerDecorator?(ctx: HeaderSlotContext<TData>): HeaderDecoration | null;
+  /** Classes and attributes for a cell, and what to draw around its content. */
   cellDecorator?(ctx: CellContext<TData>): CellDecoration | null;
   /**
    * Takes over a cell's content, for the one cell being edited.
@@ -225,6 +237,7 @@ export interface GridModule<TData = unknown, TState = unknown> {
    * nothing else.
    */
   cellContent?(ctx: CellContext<TData>): TemplateResult | null;
+  /** Classes and attributes for a row, and what clicking it does. */
   rowDecorator?(ctx: RowContextInfo<TData>): RowDecoration | null;
   /**
    * Handles a key pressed inside the grid. Return true when handled, which
@@ -253,6 +266,8 @@ export interface GridModule<TData = unknown, TState = unknown> {
   /** Methods merged onto the GridApi, typed by declaration merging. */
   apiExtension?(): Record<string, unknown>;
 
+  /** What to save. It is under the module's `id` in `api.getState()`. */
   getState?(): TState;
+  /** Takes back what `getState` gave. */
   setState?(state: TState): void;
 }

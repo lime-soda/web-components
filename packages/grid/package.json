@@ -93,6 +93,7 @@
   "files": [
     "dist",
     "custom-elements.json",
+    "docs",
     "README.md",
     "LICENSE"
   ],

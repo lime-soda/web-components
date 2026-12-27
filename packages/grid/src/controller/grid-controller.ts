@@ -19,9 +19,13 @@ export type LayoutMode = 'flow' | 'stack';
 
 /** The options core reads. Each module adds a key of its own to `GridOptions`. */
 export interface CoreGridOptions<TData = unknown> extends ColumnResolutionOptions<TData> {
+  /** The columns, in the order they are shown. */
   columns: ColumnDefs<TData>;
+  /** A row's id. Unset, it is the row's own `id`, and a row without one throws. */
   getRowId?: (data: TData) => string;
+  /** The features to add. Each is imported from its own entry point. */
   modules?: readonly GridModule<TData>[];
+  /** `flow` fills the height and then starts another block beside it. `stack` scrolls down. */
   layout?: LayoutMode;
   /** Height of a row, in px. Unset, it comes from the `--grid-row-height` token. */
   rowHeight?: number;
@@ -29,9 +33,11 @@ export interface CoreGridOptions<TData = unknown> extends ColumnResolutionOption
   headerHeight?: number;
   /** Space between instances, in px. Unset, `--grid-instance-gap`. */
   instanceGap?: number;
+  /** The most blocks the `flow` layout makes. Rows past the last are not shown. */
   maxInstances?: number;
   /** How the keyboard moves between cells. */
   keyboard?: KeyboardOptions<TData>;
+  /** The grid's name, read out by screen readers. Defaults to `Data grid`. */
   ariaLabel?: string;
 }
 

@@ -1,0 +1,81 @@
+# Copy and export
+
+```ts
+import { ClipboardModule } from '@lime-soda/grid/clipboard';
+
+grid.gridOptions = { columns, modules: [new ClipboardModule<Quote>()] };
+```
+
+Ctrl-C, or Cmd-C on macOS, copies the selected rows, or every row shown if none are
+selected. They paste into a spreadsheet as cells.
+
+From code:
+
+```ts
+await grid.api.copyToClipboard();
+
+const csv = grid.api.getDataAsCsv({ rows: 'all', columns: ['instrument', 'price'] });
+```
+
+To save it as a file:
+
+```ts
+const link = document.createElement('a');
+link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+link.download = 'quotes.csv';
+link.click();
+URL.revokeObjectURL(link.href);
+```
+
+Values are written as they read on screen, with each column's `valueFormatter`.
+
+`rows` says which to take:
+
+| `rows`     | Takes                                                       |
+| ---------- | ----------------------------------------------------------- |
+| not set    | The selected rows, or the filtered ones if none are         |
+| `selected` | The selected rows, including any the filter now hides       |
+| `filtered` | The rows the filter shows, including those in closed groups |
+| `all`      | Every row, filtered out or not                              |
+
+All are in the order the grid is sorted in.
+
+## Options
+
+Set under `clipboard` in the grid options, or with `setClipboard`.
+
+<!-- api type ClipboardModuleOptions modules/clipboard -->
+
+| Name              | Type                | Description                                       |
+| ----------------- | ------------------- | ------------------------------------------------- |
+| `copyOnKeyboard?` | `boolean`           | Bind Ctrl-C, and Cmd-C on macOS. On by default.   |
+| `excludeColumns?` | `readonly string[]` | Columns never copied, whatever else is asked for. |
+
+<!-- /api -->
+
+## Methods
+
+<!-- api type GridApi modules/clipboard -->
+
+| Method                                                       | Description                                                          |
+| ------------------------------------------------------------ | -------------------------------------------------------------------- |
+| `getClipboard(): Readonly<ClipboardModuleOptions>`           | The clipboard settings.                                              |
+| `setClipboard(options: ClipboardModuleOptions): void`        | Replaces the settings, as `clipboard` in the grid options does.      |
+| `getDataAsCsv(options?: ExportOptions): string`              | The grid as comma-separated text, formatted as it appears on screen. |
+| `getDataAsTsv(options?: ExportOptions): string`              | The same, tab-separated — what a spreadsheet pastes natively.        |
+| `copyToClipboard(options?: ExportOptions): Promise<boolean>` | Writes to the system clipboard. False when the clipboard refused.    |
+
+<!-- /api -->
+
+Each takes these:
+
+<!-- api type ExportOptions modules/clipboard -->
+
+| Name              | Type                                | Description                                                             |
+| ----------------- | ----------------------------------- | ----------------------------------------------------------------------- |
+| `rows?`           | `'selected' \| 'filtered' \| 'all'` | Which rows to take.                                                     |
+| `columns?`        | `readonly string[]`                 | Column ids to include, in this order. Defaults to every visible column. |
+| `includeHeaders?` | `boolean`                           | Prepend the column headings. On by default.                             |
+| `delimiter?`      | `string`                            | Between fields. A comma for a file, a tab for the clipboard.            |
+
+<!-- /api -->

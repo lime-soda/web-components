@@ -23,6 +23,9 @@ code in this repository.
 - `pnpm bench` - Run the grid's performance budgets
 - `pnpm size` - Check what crosses the wire against its budget (`size-limit`).
   Needs `pnpm build` first, since it measures the published files
+- `pnpm docs:api` - Fill in the API tables in the docs, from the source comments.
+  Needs `pnpm build` first. `pnpm docs:check` fails if they are out of date, and
+  CI runs it
 - `pnpm check` - Formatting, lint and types in one pass (`check:fix` to fix)
 
 ### Component Generation
@@ -62,6 +65,10 @@ This is a pnpm workspace monorepo with packages organized into:
 
 ### Testing & Documentation
 
+- **Docs** are Markdown and ship in the npm packages: `docs/getting-started.md`,
+  each package's `README.md`, and `packages/grid/docs/` with a page per feature.
+  What is between `<!-- api … -->` markers is generated: change the source comment, never
+  the page
 - **Storybook** for component documentation and visual testing, with Chromatic
   for visual regression
 - **Vitest** with browser testing using Playwright

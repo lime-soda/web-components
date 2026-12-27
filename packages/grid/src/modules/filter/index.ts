@@ -12,6 +12,7 @@ declare module '../../index.js' {
 
 declare module '../../index.js' {
   interface GridApi<TData> {
+    /** The filter, or null when every row is shown. */
     getFilter(): RowFilter<TData> | null;
     /**
      * Shows only the rows the test accepts, or every row when given null.
@@ -27,4 +28,10 @@ declare module '../../index.js' {
 export interface FilterChangedDetail {
   /** Whether a filter is now set. */
   active: boolean;
+}
+
+declare module '../../index.js' {
+  interface GridEventMap {
+    'ls-grid-filter-changed': CustomEvent<FilterChangedDetail>;
+  }
 }

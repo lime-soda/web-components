@@ -18,7 +18,7 @@ This monorepo contains a complete design system including:
 - **Web Components** - Reusable UI components built with Lit
 - **Design Tokens** - Consistent styling with CSS custom properties
 - **Developer Tools** - Build system, linting, testing, and component generation
-- **Documentation** - Storybook for interactive component documentation
+- **Documentation** - A page for each component and grid feature, and Storybook
 
 ## Quick Start
 
@@ -35,6 +35,8 @@ pnpm build
 # Generate a new component
 pnpm create-component
 ```
+
+To use the components in an application, see [Getting started](./docs/getting-started.md).
 
 ## Packages
 
@@ -123,6 +125,7 @@ web-components/
 ├── packages/          # Public web components
 │   ├── button/       # Individual component packages
 │   └── grid/         # Horizontal-flow data grid
+├── docs/              # Getting started
 ├── support/          # Internal support packages
 │   ├── storybook/    # Documentation and testing
 │   └── tokens/       # Design tokens
@@ -137,7 +140,7 @@ web-components/
 ### Technology Stack
 
 - **Lit 3** - Web component framework with decorators and reactive properties
-- **TypeScript 5.9** - Type safety and modern JavaScript features
+- **TypeScript 7** - Type safety and modern JavaScript features
 - **Style Dictionary** - Design token compilation and CSS generation
 - **Storybook 10** - Component documentation and testing
 - **Vitest 4** - Fast unit testing with browser environment

@@ -1,34 +1,35 @@
 # @lime-soda/icon
 
-Icons for the Lime Soda design system.
+`ls-icon` draws an icon by its name, in the colour of the text around it.
 
-## Installation
+Use it beside text, or inside a control that has a name. It is always hidden from screen
+readers, so never let an icon alone say something. For a button that is only an icon, use
+[`ls-icon-button`](../icon-button/).
 
-```bash
-npm install @lime-soda/icon
+## Install
+
+```sh
+npm install @lime-soda/icon @lime-soda/tokens lit
 ```
-
-## Usage
 
 ```ts
 import '@lime-soda/tokens/variables.css';
 import '@lime-soda/icon';
 ```
 
+The stylesheet has the design tokens every component is made of. An application loads
+it once.
+
+## Example
+
 ```html
-<ls-icon name="check"></ls-icon>
+<p><ls-icon name="check"></ls-icon> Order filled</p>
 ```
-
-The stylesheet defines the design tokens every component is built on, and an
-application loads it once.
-
-An icon is always hidden from assistive technology. Say what it means in the text
-beside it, or in the name of the control it sits in.
 
 ## Icons
 
-`arrow-down`, `arrow-up`, `check`, `chevron-right` and `minus`: the ones the other
-components use. Add your own, or replace one of these by using its name:
+It comes with the ones the other components use: `arrow-down`, `arrow-up`, `check`,
+`chevron-right` and `minus`. Add your own before they are first drawn:
 
 ```ts
 import { registerIcons } from '@lime-soda/icon';
@@ -37,19 +38,43 @@ import { svg } from 'lit';
 registerIcons({ close: svg`<path d="M4 4l8 8M12 4l-8 8" />` });
 ```
 
-Draw it on a 16 by 16 grid. Shapes are outlined in the icon's colour. For a solid
-one, set `fill="currentColor"` on the shape. Register icons before they are first
-drawn.
+Draw it on a 16 by 16 grid, as shapes and without the `<svg>` around them. Shapes are
+outlined in the icon's colour. For a solid one, set `fill="currentColor"` on the shape.
+
+An icon with a name that is already used replaces it, in every component that draws it.
 
 `iconTemplate(name)` returns the `<svg>` alone, for a component that draws many.
 
 ## API
 
-| Name   | Type     | Default | Description                                               |
-| ------ | -------- | ------- | --------------------------------------------------------- |
-| `name` | `string` | `''`    | Which icon to draw. A name it does not know draws nothing |
+The class is exported as `Icon`.
+
+<!-- api element ls-icon -->
+
+**Attributes and properties**
+
+| Name   | Type     | Default | Description                                                           |
+| ------ | -------- | ------- | --------------------------------------------------------------------- |
+| `name` | `string` | `''`    | Which icon to draw. A name nothing is registered under draws nothing. |
+
+**Parts**
+
+| Part   | Description |
+| ------ | ----------- |
+| `icon` | The `<svg>` |
+
+<!-- /api -->
 
 ## Styling
 
-`--icon-size`, `--icon-color` and `--icon-stroke-width`. The colour is that of the
-text around it, unless set. The `<svg>` is `::part(icon)`.
+Set any of these on the element, or on a class that you give it.
+
+<!-- api tokens ls-icon -->
+
+| Property              | Default                  | Description                                                      |
+| --------------------- | ------------------------ | ---------------------------------------------------------------- |
+| `--icon-size`         | `var(--ls-size-space-4)` | Width and height of the icon                                     |
+| `--icon-color`        | `currentColor`           | Colour of the icon. The text around it, unless set               |
+| `--icon-stroke-width` | `2`                      | Thickness of the lines, on the 16 by 16 grid an icon is drawn on |
+
+<!-- /api -->

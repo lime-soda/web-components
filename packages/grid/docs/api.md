@@ -1,0 +1,91 @@
+# API
+
+What the grid itself has. A block of rows is called an instance here. Each module adds to the options, the columns, the methods and the
+events, and lists what it adds on its own page.
+
+## The element
+
+`ls-grid` has three properties and no attributes.
+
+<!-- api element ls-grid properties -->
+
+| Name          | Type                              | Description                                                                            |
+| ------------- | --------------------------------- | -------------------------------------------------------------------------------------- |
+| `gridOptions` | `GridOptions<TData> \| undefined` | The columns, the modules and every setting. Set a new object to change it.             |
+| `rowData`     | `readonly TData[] \| undefined`   | The rows. Setting it replaces them all; for a feed, use `api.applyTransaction`.        |
+| `api`         | `GridApi<TData>`                  | The grid's methods. Throws until `gridOptions` has been set and the grid has rendered. |
+
+<!-- /api -->
+
+## Options
+
+`grid.gridOptions`. To change something, set a new object. What it leaves out stays as it was.
+
+<!-- api type CoreGridOptions -->
+
+| Name             | Type                           | Description                                                                            |
+| ---------------- | ------------------------------ | -------------------------------------------------------------------------------------- |
+| `defaultColDef?` | `ColumnDef<TData>`             | Settings every column starts from. A column's own win.                                 |
+| `columns`        | `ColumnDefs<TData>`            | The columns, in the order they are shown.                                              |
+| `getRowId?`      | `(data: TData) => string`      | A row's id. Unset, it is the row's own `id`, and a row without one throws.             |
+| `modules?`       | `readonly GridModule<TData>[]` | The features to add. Each is imported from its own entry point.                        |
+| `layout?`        | `'flow' \| 'stack'`            | `flow` fills the height and then starts another block beside it. `stack` scrolls down. |
+| `rowHeight?`     | `number`                       | Height of a row, in px. Unset, it comes from the `--grid-row-height` token.            |
+| `headerHeight?`  | `number`                       | Height of the headings, in px. Unset, `--grid-header-height`.                          |
+| `instanceGap?`   | `number`                       | Space between instances, in px. Unset, `--grid-instance-gap`.                          |
+| `maxInstances?`  | `number`                       | The most blocks the `flow` layout makes. Rows past the last are not shown.             |
+| `keyboard?`      | `KeyboardOptions<TData>`       | How the keyboard moves between cells.                                                  |
+| `ariaLabel?`     | `string`                       | The grid's name, read out by screen readers. Defaults to `Data grid`.                  |
+
+<!-- /api -->
+
+Column settings are in [Columns](./columns.md#every-setting).
+
+## Methods
+
+`grid.api`.
+
+<!-- api type CoreGridApi -->
+
+| Method                                                                    | Description                                                                                 |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `applyTransaction(transaction: RowTransaction<TData>): TransactionResult` | Adds, updates and removes rows. An update replaces the row with the same id.                |
+| `setRowData(data: readonly TData[]): TransactionResult`                   | Replaces every row.                                                                         |
+| `getRow(id: string): TData \| undefined`                                  | A row's data.                                                                               |
+| `getRowCount(): number`                                                   | How many rows the grid holds, shown or not.                                                 |
+| `getKeyboard(): Readonly<KeyboardOptions<TData>>`                         | The keyboard settings.                                                                      |
+| `setKeyboard(options: KeyboardOptions<TData>): void`                      | Replaces the settings, as `keyboard` in the grid options does.                              |
+| `setColumnDefs(defs: ColumnDefs<TData>): void`                            | Replaces the columns, which is how to reorder, resize or hide them.                         |
+| `getColumns(): readonly ResolvedColumn<TData>[]`                          | The columns with their defaults filled in, including any a module added.                    |
+| `getLayout(): LayoutResult`                                               | Which rows are in which block. Mainly for tests.                                            |
+| `scrollToRow(id: string): void`                                           | Scrolls until the row is in view.                                                           |
+| `refresh(): void`                                                         | Filters, sorts and draws again. For when something they read from outside the rows changed. |
+| `getModule<T extends GridModule<TData>>(id: string): T \| undefined`      | An installed module, by its id.                                                             |
+| `getState(): GridState`                                                   | Everything worth persisting, keyed by the module that owns it.                              |
+| `setState(state: GridState): void`                                        | Restores state produced by `getState`.                                                      |
+
+<!-- /api -->
+
+## Events
+
+Sent from the element. They bubble.
+
+<!-- api element ls-grid events -->
+
+| Event                        | Sent when                                            |
+| ---------------------------- | ---------------------------------------------------- |
+| `ls-grid-ready`              | The grid is ready and its api can be used            |
+| `ls-grid-data-changed`       | A transaction was applied                            |
+| `ls-grid-sort-changed`       | The sort model changed (sort module)                 |
+| `ls-grid-filter-changed`     | A filter was set or cleared (filter module)          |
+| `ls-grid-expansion-changed`  | A row was expanded or collapsed (tree module)        |
+| `ls-grid-selection-changed`  | The selection changed (selection module)             |
+| `ls-grid-cell-edit-started`  | An editor was opened (edit module)                   |
+| `ls-grid-cell-edit-stopped`  | An editor was closed, committed or not (edit module) |
+| `ls-grid-cell-value-changed` | An edit wrote a value to the row (edit module)       |
+
+<!-- /api -->
+
+`ls-grid-ready` has `{ api }` as its `detail`, and `ls-grid-data-changed` has `{ result }`, the
+[result of the transaction](./rows.md#a-transaction-and-its-result). It is sent when the rows are
+changed through the api. The page of each module has the `detail` of its events.

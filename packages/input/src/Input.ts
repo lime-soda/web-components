@@ -22,18 +22,6 @@ import { live } from 'lit/directives/live.js';
  *
  * @csspart field - The input element itself
  *
- * @cssprop --input-padding - Inside the input, around its text
- * @cssprop --input-radius - Corner radius
- * @cssprop --input-background - The well the text sits in
- * @cssprop --input-text - The text the reader types
- * @cssprop --input-placeholder - The hint shown while the input is empty
- * @cssprop --input-border-width - Thickness of the outline
- * @cssprop --input-border-color - Colour of the outline at rest
- * @cssprop --input-border-color-active - Colour of the outline when `active` is set
- * @cssprop --input-focus-width - Thickness of the focus ring
- * @cssprop --input-focus-offset - Gap between the input and its focus ring
- * @cssprop --input-focus-color - Colour of the focus ring
- *
  * @fires ls-input - The value changed. `detail` is the new value.
  *
  * @customElement ls-input
@@ -99,7 +87,7 @@ export class Input extends LitElement {
   ];
 
   /**
-   * Mirrors the input's own `type`, and with it the role it is announced as.
+   * What it accepts, and what screen readers call it.
    *
    * A search field is a `searchbox` rather than a `textbox`, which is a real
    * difference to a reader and to anything looking for one, so it is the
@@ -113,9 +101,11 @@ export class Input extends LitElement {
   @property({ reflect: true })
   accessor type: 'text' | 'search' | 'number' | 'date' = 'text';
 
+  /** What it holds. A number is plain digits, and a date is `yyyy-mm-dd`. */
   @property()
   accessor value = '';
 
+  /** The hint shown while it is empty. */
   @property()
   accessor placeholder = '';
 
@@ -123,6 +113,7 @@ export class Input extends LitElement {
   @property({ type: Boolean, reflect: true })
   accessor active = false;
 
+  /** Stops it being typed into, and dims it. */
   @property({ type: Boolean, reflect: true })
   accessor disabled = false;
 
@@ -254,5 +245,9 @@ export class Input extends LitElement {
 declare global {
   interface HTMLElementTagNameMap {
     'ls-input': Input;
+  }
+
+  interface HTMLElementEventMap {
+    'ls-input': CustomEvent<string>;
   }
 }

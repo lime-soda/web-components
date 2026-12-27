@@ -26,7 +26,8 @@ packages/<name>/
 support/tokens/components/<name>.json   # The component's design tokens
 ```
 
-Then run `pnpm install` and `pnpm build`. The tokens have to be built before the
+Then run `pnpm install`, `pnpm build` and `pnpm docs:api`, which fills in the README's
+API tables. The tokens have to be built before the
 component compiles.
 
 ## Templates

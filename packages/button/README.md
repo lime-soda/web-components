@@ -1,66 +1,123 @@
 # @lime-soda/button
 
-A customizable button web component for the Lime Soda design system.
+`ls-button` is a button with a text label. It works like a native `<button>`: it takes
+focus, and Enter, Space and a click press it.
 
-## Installation
+Use it for an action on the page. For a button that shows only an icon, use
+[`ls-icon-button`](../icon-button/). To go to another page, use a link.
 
-```bash
-npm install @lime-soda/button
+## Install
+
+```sh
+npm install @lime-soda/button @lime-soda/tokens lit
 ```
-
-## Usage
 
 ```ts
 import '@lime-soda/tokens/variables.css';
 import '@lime-soda/button';
 ```
 
+The stylesheet has the design tokens every component is made of. An application loads
+it once.
+
+## Example
+
 ```html
-<ls-button>Save</ls-button> <ls-button variant="secondary" size="sm">Cancel</ls-button>
+<ls-button id="save">Save</ls-button> <ls-button variant="secondary" size="sm">Cancel</ls-button>
 ```
-
-The stylesheet defines the design tokens every component is built on, and an
-application loads it once.
-
-The class is exported as `Button`, for typing a reference to the element:
 
 ```ts
-import type { Button } from '@lime-soda/button';
-
-const button = document.querySelector<Button>('ls-button')!;
-button.variant = 'outline';
+const save = document.querySelector('ls-button')!;
+save.addEventListener('click', () => console.log('saved'));
+save.disabled = true;
 ```
+
+Listen for `click`, as on any button. Its text is its name for screen readers.
+
+It does not submit the form it is in. Do that when it is clicked:
+
+```ts
+save.addEventListener('click', () => save.closest('form')?.requestSubmit());
+```
+
+Use one `primary` button for the main action, and the others for the rest.
 
 ## API
 
-### Attributes and properties
+The class is exported as `Button`.
 
-| Name       | Type                                               | Default     |
-| ---------- | -------------------------------------------------- | ----------- |
-| `variant`  | `'primary' \| 'secondary' \| 'outline' \| 'ghost'` | `'primary'` |
-| `size`     | `'sm' \| 'md' \| 'lg'`                             | `'md'`      |
-| `disabled` | `boolean`                                          | `false`     |
+<!-- api element ls-button -->
 
-Its text is its name. For a button with only an icon, use
-[`ls-icon-button`](../icon-button/).
+**Attributes and properties**
 
-### CSS Parts
+| Name       | Type                                               | Default     | Description                          |
+| ---------- | -------------------------------------------------- | ----------- | ------------------------------------ |
+| `size`     | `'sm' \| 'md' \| 'lg'`                             | `'md'`      | How big it is.                       |
+| `variant`  | `'primary' \| 'secondary' \| 'outline' \| 'ghost'` | `'primary'` | How much it stands out.              |
+| `disabled` | `boolean`                                          | `false`     | Stops it being pressed, and dims it. |
 
-| Part     | Description                 |
-| -------- | --------------------------- |
-| `button` | The internal button element |
+**Slots**
+
+| Slot    | Description           |
+| ------- | --------------------- |
+| default | What the button shows |
+
+**Parts**
+
+| Part     | Description |
+| -------- | ----------- |
+| `button` | The button  |
+
+<!-- /api -->
 
 ## Styling
 
-Every part of the button's appearance is a `--button-*` custom property, set on
-the element itself. The full list is in `custom-elements.json`.
+Set any of these on the element, or on a class that you give it:
 
 ```css
 ls-button {
   --button-primary-background: rebeccapurple;
 }
-
-ls-button::part(button) {
-  text-transform: uppercase;
-}
 ```
+
+<!-- api tokens ls-button -->
+
+| Property                               | Default                                                                                             | Description                                                                                                                                                               |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--button-focus-width`                 | `var(--ls-size-border-width-medium)`                                                                | Thickness of the focus ring                                                                                                                                               |
+| `--button-focus-style`                 | `var(--ls-size-border-style-solid)`                                                                 | Line style of the focus ring                                                                                                                                              |
+| `--button-focus-offset`                | `var(--ls-size-border-width-medium)`                                                                | Gap between the button edge and the focus ring                                                                                                                            |
+| `--button-focus-color`                 | `var(--ls-color-focus)`                                                                             | Focus ring colour                                                                                                                                                         |
+| `--button-disabled-opacity`            | `0.5`                                                                                               | Opacity of a disabled button                                                                                                                                              |
+| `--button-motion-transition`           | `var(--ls-motion-duration-normal) var(--ls-motion-easing-ease-in-out) 0ms`                          | Transition timing for button state changes                                                                                                                                |
+| `--button-size-sm-typography`          | `var(--ls-typography-body-sm)`                                                                      | Typography for small button                                                                                                                                               |
+| `--button-size-sm-padding`             | `var(--ls-spacing-component-xs) var(--ls-spacing-component-sm)`                                     | Padding for small button                                                                                                                                                  |
+| `--button-size-sm-border-radius`       | `var(--ls-radius-sm)`                                                                               | Border radius for small button                                                                                                                                            |
+| `--button-size-md-typography`          | `var(--ls-typography-body-default)`                                                                 | Typography for medium button                                                                                                                                              |
+| `--button-size-md-padding`             | `var(--ls-spacing-component-sm) var(--ls-spacing-component-md)`                                     | Padding for medium button                                                                                                                                                 |
+| `--button-size-md-border-radius`       | `var(--ls-radius-md)`                                                                               | Border radius for medium button                                                                                                                                           |
+| `--button-size-lg-typography`          | `var(--ls-typography-body-lg)`                                                                      | Typography for large button                                                                                                                                               |
+| `--button-size-lg-padding`             | `var(--ls-spacing-component-md) var(--ls-spacing-component-lg)`                                     | Padding for large button                                                                                                                                                  |
+| `--button-size-lg-border-radius`       | `var(--ls-radius-md)`                                                                               | Border radius for large button                                                                                                                                            |
+| `--button-primary-background`          | `var(--ls-color-background-primary)`                                                                | Primary button background color                                                                                                                                           |
+| `--button-primary-background-hover`    | `var(--ls-color-background-primary-hover)`                                                          | Primary button hover background color                                                                                                                                     |
+| `--button-primary-background-active`   | `var(--ls-color-background-primary-active)`                                                         | Primary button active background color                                                                                                                                    |
+| `--button-primary-text`                | `var(--ls-color-text-on-primary)`                                                                   | Primary button text color                                                                                                                                                 |
+| `--button-primary-border`              | `var(--ls-size-border-width-thin) var(--ls-size-border-style-solid) transparent`                    | Primary button border. Transparent, but present: a button is intrinsically sized, so a border on the outline variant alone would make it wider and taller than the rest   |
+| `--button-secondary-background`        | `var(--ls-color-background-secondary)`                                                              | Secondary button background color                                                                                                                                         |
+| `--button-secondary-background-hover`  | `var(--ls-color-background-secondary-hover)`                                                        | Secondary button hover background color                                                                                                                                   |
+| `--button-secondary-background-active` | `var(--ls-color-background-secondary-active)`                                                       | Secondary button active background color                                                                                                                                  |
+| `--button-secondary-text`              | `var(--ls-color-text-on-secondary)`                                                                 | Secondary button text color                                                                                                                                               |
+| `--button-secondary-border`            | `var(--ls-size-border-width-thin) var(--ls-size-border-style-solid) transparent`                    | Secondary button border. Transparent, but present: a button is intrinsically sized, so a border on the outline variant alone would make it wider and taller than the rest |
+| `--button-outline-background`          | `rgba(0, 0, 0, 0)`                                                                                  | Outline button background color                                                                                                                                           |
+| `--button-outline-background-hover`    | `var(--ls-color-background-muted)`                                                                  | Outline button hover background color                                                                                                                                     |
+| `--button-outline-background-active`   | `var(--ls-color-background-surface)`                                                                | Outline button active background color                                                                                                                                    |
+| `--button-outline-text`                | `var(--ls-color-text-primary)`                                                                      | Outline button text color                                                                                                                                                 |
+| `--button-outline-border`              | `var(--ls-size-border-width-thin) var(--ls-size-border-style-solid) var(--ls-color-border-default)` | Outline button border                                                                                                                                                     |
+| `--button-ghost-background`            | `rgba(0, 0, 0, 0)`                                                                                  | Ghost button background color                                                                                                                                             |
+| `--button-ghost-background-hover`      | `var(--ls-color-background-muted)`                                                                  | Ghost button hover background color                                                                                                                                       |
+| `--button-ghost-background-active`     | `var(--ls-color-background-surface)`                                                                | Ghost button active background color                                                                                                                                      |
+| `--button-ghost-text`                  | `var(--ls-color-text-default)`                                                                      | Ghost button text color                                                                                                                                                   |
+| `--button-ghost-border`                | `var(--ls-size-border-width-thin) var(--ls-size-border-style-solid) transparent`                    | Ghost button border. Transparent, but present: a button is intrinsically sized, so a border on the outline variant alone would make it wider and taller than the rest     |
+
+<!-- /api -->
