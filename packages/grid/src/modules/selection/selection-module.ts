@@ -498,9 +498,10 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
 
     if (!selected) {
       // Still returns a decoration so the previous one is withdrawn and the
-      // aria state stays truthful for unselected rows.
+      // aria state stays truthful for unselected rows. A partly selected group
+      // is one: only its checkbox can be `mixed`, not a row.
       return {
-        attributes: { 'aria-selected': state === 'indeterminate' ? 'mixed' : 'false' },
+        attributes: { 'aria-selected': 'false' },
         ...activation,
       };
     }

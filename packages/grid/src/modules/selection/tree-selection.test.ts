@@ -116,6 +116,9 @@ describe('tree selection', () => {
       selection.setRowSelected('g1-a', true);
 
       expect(selection.getRowState('g1')).toBe('indeterminate');
+      // A row cannot be `mixed` in ARIA. Its checkbox says so instead.
+      const row = { row: { id: 'g1', rowId: 'g1' }, node: undefined };
+      expect(selection.rowDecorator(row)!.attributes?.['aria-selected']).toBe('false');
     });
 
     it('becomes checked when the last child is ticked individually', () => {
