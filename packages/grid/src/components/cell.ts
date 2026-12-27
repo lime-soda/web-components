@@ -93,6 +93,12 @@ export class GridCell extends SignalWatcher(LitElement) {
     :host([data-focused]) {
       outline: ${tokens.focus.width} ${tokens.focus.style} ${tokens.focus.color};
       outline-offset: calc(-1 * ${tokens.focus.width});
+      isolation: isolate;
+    }
+
+    /* Beneath the ring, which a renderer with a background would paint over. */
+    :host([data-focused]) .renderer {
+      z-index: -1;
     }
 
     /* Applied by the selection module. A row is display:contents and has no box
