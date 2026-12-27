@@ -178,6 +178,43 @@ importers:
         specifier: 4.1.11
         version: 4.1.11(@types/node@26.6.6)(@vitest/browser-playwright@4.1.11(playwright@1.64.1)(vite@7.3.1(@types/node@26.6.6)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.11))(@vitest/browser-preview@4.1.11)(vite@7.3.1(@types/node@26.6.6)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))
 
+  packages/icon-button:
+    dependencies:
+      '@lime-soda/icon':
+        specifier: workspace:*
+        version: link:../icon
+      '@lime-soda/tokens':
+        specifier: workspace:*
+        version: link:../../support/tokens
+    devDependencies:
+      '@lime-soda/build':
+        specifier: workspace:*
+        version: link:../../tools/build
+      '@lime-soda/button':
+        specifier: workspace:*
+        version: link:../button
+      '@lime-soda/tsconfig':
+        specifier: workspace:*
+        version: link:../../tools/tsconfig
+      '@vitest/browser-playwright':
+        specifier: 4.1.11
+        version: 4.1.11(playwright@1.64.1)(vite@7.3.1(@types/node@26.6.6)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.11)
+      axe-core:
+        specifier: ^4.14.0
+        version: 4.14.0
+      lit:
+        specifier: ^3.3.3
+        version: 3.3.3
+      playwright:
+        specifier: ^1.64.1
+        version: 1.64.1
+      typescript:
+        specifier: ~7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: 4.1.11
+        version: 4.1.11(@types/node@26.6.6)(@vitest/browser-playwright@4.1.11(playwright@1.64.1)(vite@7.3.1(@types/node@26.6.6)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.11))(@vitest/browser-preview@4.1.11)(vite@7.3.1(@types/node@26.6.6)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))
+
   packages/input:
     dependencies:
       '@lime-soda/tokens':
@@ -264,6 +301,9 @@ importers:
       '@lime-soda/icon':
         specifier: workspace:*
         version: link:../../packages/icon
+      '@lime-soda/icon-button':
+        specifier: workspace:*
+        version: link:../../packages/icon-button
       '@lime-soda/input':
         specifier: workspace:*
         version: link:../../packages/input
@@ -297,6 +337,9 @@ importers:
       '@lime-soda/icon':
         specifier: workspace:*
         version: link:../../packages/icon
+      '@lime-soda/icon-button':
+        specifier: workspace:*
+        version: link:../../packages/icon-button
       '@lime-soda/input':
         specifier: workspace:*
         version: link:../../packages/input

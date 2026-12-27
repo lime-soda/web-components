@@ -24,6 +24,7 @@
     "@lime-soda/checkbox": "workspace:*",
     "@lime-soda/grid": "workspace:*",
     "@lime-soda/icon": "workspace:*",
+    "@lime-soda/icon-button": "workspace:*",
     "@lime-soda/input": "workspace:*",
     "@lime-soda/tokens": "workspace:*",
     "@storybook/addon-a11y": "^10.6.5",

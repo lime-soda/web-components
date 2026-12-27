@@ -62,6 +62,10 @@ modules.
 
 The icons the other components use, and a way to add your own.
 
+#### [`@lime-soda/icon-button`](./packages/icon-button/)
+
+A button that shows only an icon, in the sizes and variants of the text button.
+
 #### [`@lime-soda/input`](./packages/input/)
 
 Single-line input for text, numbers, dates and searches.

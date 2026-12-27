@@ -34,5 +34,11 @@
     "path": "packages/icon/dist/index.js",
     "limit": "1.5 kB",
     "ignore": ["lit"]
+  },
+  {
+    "name": "icon button",
+    "path": "packages/icon-button/dist/index.js",
+    "limit": "3 kB",
+    "ignore": ["lit"]
   }
 ]
