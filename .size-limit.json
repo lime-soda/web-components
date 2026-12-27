@@ -20,13 +20,13 @@
   {
     "name": "input",
     "path": "packages/input/dist/index.js",
-    "limit": "2.25 kB",
+    "limit": "2.75 kB",
     "ignore": ["lit"]
   },
   {
     "name": "checkbox",
     "path": "packages/checkbox/dist/index.js",
-    "limit": "2.5 kB",
+    "limit": "3 kB",
     "ignore": ["lit"]
   },
   {

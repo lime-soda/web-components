@@ -16,7 +16,8 @@ import '@lime-soda/input';
 ```
 
 ```html
-<ls-input label="Instrument" placeholder="UKT 4% 2030"></ls-input>
+<label for="instrument">Instrument</label>
+<ls-input id="instrument" name="instrument" placeholder="UKT 4% 2030"></ls-input>
 ```
 
 The stylesheet defines the design tokens every component is built on, and an
@@ -34,7 +35,14 @@ input.addEventListener('ls-input', (event) => {
 The input draws a box, holds a value and says what it is. What a key means is
 left to whoever places it: keyboard events pass through untouched.
 
-It does not take part in a form yet, so its value is not submitted with one.
+Name it as you would a native input: with a `<label>`, or with `aria-label` or
+`aria-labelledby` where no text is shown. A `<label>` added after the input has
+rendered is picked up when the input next renders or is focused.
+
+In a form it is submitted under its `name` attribute, goes back to its `value`
+attribute on a reset, and is disabled by a `<fieldset disabled>` around it. Text it
+cannot read, such as a lone minus in a number, stops the form being submitted. Enter
+does not submit the form: listen for the key if yours should.
 
 ## API
 
@@ -42,7 +50,6 @@ It does not take part in a form yet, so its value is not submitted with one.
 
 | Name          | Type                                       | Default  | Description                                     |
 | ------------- | ------------------------------------------ | -------- | ----------------------------------------------- |
-| `label`       | `string`                                   | `''`     | Read out by screen readers, not shown           |
 | `value`       | `string`                                   | `''`     | The text                                        |
 | `placeholder` | `string`                                   | `''`     | The hint shown while it is empty                |
 | `type`        | `'text' \| 'search' \| 'number' \| 'date'` | `'text'` | What it accepts, and what it is announced as    |

@@ -21,12 +21,12 @@ type Story = StoryObj;
 
 const states = () => html`
   <div style="display: grid; gap: 1rem; grid-template-columns: repeat(2, max-content);">
-    <ls-input label="Empty" placeholder="Filter"></ls-input>
-    <ls-input label="Holding a value" .value=${'UKT 4% 2030'}></ls-input>
-    <ls-input label="Active" .value=${'UKT'} active></ls-input>
-    <ls-input label="Disabled" .value=${'UKT'} disabled></ls-input>
-    <ls-input label="Number" type="number" .value=${'101.25'}></ls-input>
-    <ls-input label="Date" type="date" .value=${'2030-01-02'}></ls-input>
+    <ls-input aria-label="Empty" placeholder="Filter"></ls-input>
+    <ls-input aria-label="Holding a value" .value=${'UKT 4% 2030'}></ls-input>
+    <ls-input aria-label="Active" .value=${'UKT'} active></ls-input>
+    <ls-input aria-label="Disabled" .value=${'UKT'} disabled></ls-input>
+    <ls-input aria-label="Number" type="number" .value=${'101.25'}></ls-input>
+    <ls-input aria-label="Date" type="date" .value=${'2030-01-02'}></ls-input>
   </div>
 `;
 
@@ -45,9 +45,9 @@ export const RePointedByItsHost: Story = {
   globals: { theme: 'light' },
   render: () => html`
     <div style="display: flex; gap: 1rem; align-items: center;">
-      <ls-input label="Default"></ls-input>
+      <ls-input aria-label="Default"></ls-input>
       <ls-input
-        label="As a cell editor"
+        aria-label="As a cell editor"
         .value=${'INS 0'}
         style="--input-border-width: 0; --input-radius: 0; --input-padding: 0 8px; --input-focus-width: 0;"
       ></ls-input>

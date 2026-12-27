@@ -1,7 +1,7 @@
 import { iconTemplate } from '@lime-soda/icon';
 import * as tokens from '@lime-soda/tokens/checkbox';
 import { LitElement, css, html, nothing } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { customElement, property, query } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
 
 /** The detail of `ls-change`. */
@@ -18,6 +18,9 @@ export interface CheckboxChangeDetail {
  * A native one underneath, so the keyboard, the role and the state it announces
  * are the browser's. Only the box is drawn here.
  *
+ * Named as a native one is, by a `<label>`, `aria-label` or `aria-labelledby`,
+ * and submitted with a form under its `name`.
+ *
  * @csspart field - The input element, which is the box
  * @csspart icon - The tick or the dash
  *
@@ -29,6 +32,8 @@ export interface CheckboxChangeDetail {
  */
 @customElement('ls-checkbox')
 export class Checkbox extends LitElement {
+  static readonly formAssociated = true;
+
   static override shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
 
   static override styles = [
@@ -76,11 +81,11 @@ export class Checkbox extends LitElement {
         pointer-events: none;
       }
 
-      :host([disabled]) {
+      :host(:disabled) {
         opacity: ${tokens.disabled.opacity};
       }
 
-      :host([disabled]) input {
+      :host(:disabled) input {
         cursor: default;
       }
     `,
@@ -96,9 +101,32 @@ export class Checkbox extends LitElement {
   @property({ type: Boolean, reflect: true })
   accessor disabled = false;
 
-  /** Read out by screen readers, not shown. Says what the box is for. */
+  /** What a form submits for it while it is ticked. */
   @property()
-  accessor label = '';
+  accessor value = 'on';
+
+  /*
+   * Read from the attributes, which the inherited `ariaLabel` and
+   * `ariaLabelledByElements` write to. Redeclaring those would break them.
+   */
+  @property({ attribute: 'aria-label' })
+  private accessor givenLabel: string | null = null;
+
+  @property({ attribute: 'aria-labelledby' })
+  private accessor givenLabelledBy: string | null = null;
+
+  @query('input')
+  private accessor field!: HTMLInputElement;
+
+  private readonly internals = this.attachInternals();
+  private checkedAtFirst = false;
+
+  constructor() {
+    super();
+    this.addEventListener('click', this.passOnClick);
+    // A `<label>` added since the last render is not announced to it.
+    this.addEventListener('focusin', this.nameField);
+  }
 
   /*
    * `live`, because a click changes the input before this hears of it. Compared
@@ -110,13 +138,51 @@ export class Checkbox extends LitElement {
     return html`<input
         part="field"
         type="checkbox"
-        aria-label=${this.label || nothing}
-        ?disabled=${this.disabled}
+        aria-label=${this.givenLabel ?? nothing}
         .checked=${live(this.checked)}
         .indeterminate=${live(this.indeterminate)}
         @click=${this.handleClick}
       />${mark ? iconTemplate(mark) : nothing}`;
   }
+
+  protected override firstUpdated(): void {
+    this.checkedAtFirst = this.checked;
+  }
+
+  protected override updated(): void {
+    // Asked of the element, because a `<fieldset>` can disable it too.
+    this.field.disabled = this.matches(':disabled');
+    this.internals.setFormValue(this.checked ? this.value : null);
+    this.nameField();
+  }
+
+  formDisabledCallback(): void {
+    this.requestUpdate();
+  }
+
+  formResetCallback(): void {
+    this.checked = this.checkedAtFirst;
+  }
+
+  /** Gives the input the name this has, which does not reach it by itself. */
+  private readonly nameField = (): void => {
+    if (this.givenLabelledBy !== null) {
+      this.field.ariaLabelledByElements = this.ariaLabelledByElements;
+    } else {
+      // An `aria-label` wins over a `<label>`, as it does natively.
+      this.field.ariaLabelledByElements =
+        this.givenLabel === null ? ([...this.internals.labels] as Element[]) : null;
+    }
+  };
+
+  /** A click on its `<label>`, or `click()`, lands here and not on the input. */
+  private readonly passOnClick = (event: MouseEvent): void => {
+    if (event.composedPath()[0] !== this) return;
+
+    // The input's own click follows, and one is what the page should hear.
+    event.stopImmediatePropagation();
+    if (!this.field.disabled) this.field.dispatchEvent(new MouseEvent('click', event));
+  };
 
   /** On click and not `change`, which does not say whether Shift was held. */
   private readonly handleClick = (event: MouseEvent): void => {

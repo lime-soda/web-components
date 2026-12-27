@@ -2,11 +2,11 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { fn } from 'storybook/test';
 import { html } from 'lit';
 import '@lime-soda/input';
-import { choiceControl, disabledControl, labelControl } from '../story-controls.js';
+import { choiceControl, disabledControl, ariaLabelControl } from '../story-controls.js';
 import { demoStoryParameters } from '../story-parameters.js';
 
 interface Args {
-  label: string;
+  'aria-label': string;
   placeholder: string;
   value: string;
   type: 'text' | 'search' | 'number' | 'date';
@@ -28,9 +28,9 @@ const meta: Meta<Args> = {
   title: 'Input/Demo',
   tags: ['autodocs'],
   parameters: demoStoryParameters,
-  render: ({ label, placeholder, value, type, active, disabled, onInput }) =>
+  render: ({ 'aria-label': ariaLabel, placeholder, value, type, active, disabled, onInput }) =>
     html`<ls-input
-      label=${label}
+      aria-label=${ariaLabel}
       placeholder=${placeholder}
       .value=${value}
       type=${type}
@@ -39,7 +39,7 @@ const meta: Meta<Args> = {
       @ls-input=${onInput}
     ></ls-input>`,
   argTypes: {
-    label: labelControl,
+    'aria-label': ariaLabelControl,
     value: { control: 'text', description: 'What it holds.' },
     placeholder: { control: 'text', description: 'The hint shown while it is empty.' },
     type: choiceControl(
@@ -54,7 +54,7 @@ const meta: Meta<Args> = {
     disabled: disabledControl,
   },
   args: {
-    label: 'Instrument',
+    'aria-label': 'Instrument',
     placeholder: 'Filter',
     value: '',
     type: 'text',

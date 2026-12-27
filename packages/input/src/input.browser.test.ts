@@ -25,6 +25,15 @@ const mount = (html: string): Input => {
 
 const inner = (input: Input) => input.shadowRoot!.querySelector('input')!;
 
+/**
+ * What names the field. The elements it points at, or its own `aria-label`.
+ *
+ * Read here because the test matchers work a name out for themselves, and do not
+ * know of `ariaLabelledByElements`.
+ */
+const nameOf = ({ ariaLabelledByElements, ariaLabel }: Element) =>
+  ariaLabelledByElements?.map((element) => element.textContent.trim()).join(' ') ?? ariaLabel;
+
 afterEach(() => {
   element?.parentElement?.remove();
   element = undefined;
@@ -32,7 +41,7 @@ afterEach(() => {
 
 describe('axe', () => {
   it('finds nothing wrong with a labelled input', async () => {
-    const input = mount('<ls-input label="Instrument"></ls-input>');
+    const input = mount('<ls-input aria-label="Instrument"></ls-input>');
     await input.updateComplete;
 
     const results = await axe.run(input, {
@@ -45,7 +54,7 @@ describe('axe', () => {
 
 describe('behaviour', () => {
   it('announces itself as a text box by default', async () => {
-    const input = mount('<ls-input label="Instrument"></ls-input>');
+    const input = mount('<ls-input aria-label="Instrument"></ls-input>');
     await input.updateComplete;
 
     expect(inner(input).type).toBe('text');
@@ -55,7 +64,7 @@ describe('behaviour', () => {
   it('announces itself as a search box when asked', async () => {
     // A real difference to a reader, and to anything looking for one, so it is
     // the caller's to state rather than something fixed at text.
-    const input = mount('<ls-input type="search" label="Filter"></ls-input>');
+    const input = mount('<ls-input type="search" aria-label="Filter"></ls-input>');
     await input.updateComplete;
 
     expect(inner(input).type).toBe('search');
@@ -64,7 +73,7 @@ describe('behaviour', () => {
   it('reports its value where a consumer is listening', async () => {
     // On the host, because the inner input's own event stops at the shadow
     // boundary and a consumer listens where it put the element.
-    const input = mount('<ls-input label="Instrument"></ls-input>');
+    const input = mount('<ls-input aria-label="Instrument"></ls-input>');
     await input.updateComplete;
     let heard: string | undefined;
     input.addEventListener('ls-input', (event) => {
@@ -81,7 +90,7 @@ describe('behaviour', () => {
   it('takes the caret and selects what is there', async () => {
     // Selected rather than placed at the end: a host asking for focus is one
     // where typing should replace, such as an editor opened on a value.
-    const input = mount('<ls-input label="Instrument" value="UKT 4%"></ls-input>');
+    const input = mount('<ls-input aria-label="Instrument" value="UKT 4%"></ls-input>');
     await input.updateComplete;
 
     input.focusInput();
@@ -94,14 +103,14 @@ describe('behaviour', () => {
   it('forwards inputmode rather than shadowing the DOM property', async () => {
     // HTMLElement already has inputMode, and a reactive accessor over an
     // inherited DOM property breaks the element outright.
-    const input = mount('<ls-input inputmode="decimal" label="Price"></ls-input>');
+    const input = mount('<ls-input inputmode="decimal" aria-label="Price"></ls-input>');
     await input.updateComplete;
 
     expect(inner(input).getAttribute('inputmode')).toBe('decimal');
   });
 
   it('disables the input it holds, not just itself', async () => {
-    const input = mount('<ls-input disabled label="Instrument"></ls-input>');
+    const input = mount('<ls-input disabled aria-label="Instrument"></ls-input>');
     await input.updateComplete;
 
     expect(inner(input).disabled).toBe(true);
@@ -110,7 +119,7 @@ describe('behaviour', () => {
 
 describe('a number', () => {
   it('takes a decimal without calling it invalid', async () => {
-    const input = mount('<ls-input type="number" label="Price" value="101.25"></ls-input>');
+    const input = mount('<ls-input type="number" aria-label="Price" value="101.25"></ls-input>');
     await input.updateComplete;
 
     expect(inner(input).type).toBe('number');
@@ -120,7 +129,7 @@ describe('a number', () => {
   it('keeps a lone minus on the way to a number', async () => {
     // The field reports it as empty, and an empty value written back would
     // erase it.
-    const input = mount('<ls-input type="number" label="Price" value="5"></ls-input>');
+    const input = mount('<ls-input type="number" aria-label="Price" value="5"></ls-input>');
     await input.updateComplete;
 
     input.typeOver('-');
@@ -135,7 +144,7 @@ describe('a number', () => {
 
 describe('typeOver', () => {
   it('replaces what is there and leaves the caret after it', async () => {
-    const input = mount('<ls-input label="Instrument" value="UKT"></ls-input>');
+    const input = mount('<ls-input aria-label="Instrument" value="UKT"></ls-input>');
     await input.updateComplete;
     const heard: string[] = [];
     input.addEventListener('ls-input', (event) => {
@@ -153,14 +162,14 @@ describe('what a host can reach', () => {
   it('exposes the field as a part', async () => {
     // The seam that lets a grid cell drop the border without this component
     // knowing a grid exists.
-    const input = mount('<ls-input label="Instrument"></ls-input>');
+    const input = mount('<ls-input aria-label="Instrument"></ls-input>');
     await input.updateComplete;
 
     expect(inner(input).getAttribute('part')).toBe('field');
   });
 
   it('takes its padding from a custom property a host can re-point', async () => {
-    const input = mount('<ls-input label="Instrument"></ls-input>');
+    const input = mount('<ls-input aria-label="Instrument"></ls-input>');
     input.style.setProperty('--input-padding', '0px 12px');
     await input.updateComplete;
 
@@ -168,7 +177,7 @@ describe('what a host can reach', () => {
   });
 
   it('can have its border removed entirely, which is what a cell editor does', async () => {
-    const input = mount('<ls-input label="Instrument"></ls-input>');
+    const input = mount('<ls-input aria-label="Instrument"></ls-input>');
     input.style.setProperty('--input-border-width', '0');
     await input.updateComplete;
 
@@ -176,7 +185,7 @@ describe('what a host can reach', () => {
   });
 
   it('marks itself active, so a host can show the input is holding something', async () => {
-    const input = mount('<ls-input active label="Filter"></ls-input>');
+    const input = mount('<ls-input active aria-label="Filter"></ls-input>');
     await input.updateComplete;
 
     expect(input.hasAttribute('active')).toBe(true);
@@ -186,5 +195,118 @@ describe('what a host can reach', () => {
     await input.updateComplete;
 
     expect(getComputedStyle(inner(input)).borderTopColor).not.toBe(active);
+  });
+});
+
+/** Mounts whatever the test is about, and finds the input in it. */
+const mountIn = async (html: string): Promise<Input> => {
+  mount(`<div>${html}</div>`);
+  const input = element!.querySelector('ls-input')!;
+  await input.updateComplete;
+  return input;
+};
+
+describe('its name', () => {
+  it.each([
+    ['a label for it', '<label for="box">Price</label><ls-input id="box" value="5"></ls-input>'],
+    ['a label around it', '<label>Price <ls-input value="5"></ls-input></label>'],
+    ['aria-label', '<ls-input aria-label="Price"></ls-input>'],
+    ['aria-labelledby', '<span id="name">Price</span><ls-input aria-labelledby="name"></ls-input>'],
+  ])('comes from %s', async (_, html) => {
+    const input = await mountIn(html);
+
+    expect(nameOf(inner(input))).toBe('Price');
+  });
+
+  it('follows aria-label as it changes, and prefers it to a label', async () => {
+    const input = await mountIn('<label>Outer <ls-input></ls-input></label>');
+
+    input.ariaLabel = 'Price';
+    await input.updateComplete;
+    expect(inner(input).getAttribute('aria-label')).toBe('Price');
+    expect(inner(input).ariaLabelledByElements).toBeNull();
+
+    input.ariaLabel = null;
+    await input.updateComplete;
+    expect(inner(input).ariaLabelledByElements).toEqual([element!.querySelector('label')]);
+  });
+
+  it('is found on focus, from a label added later', async () => {
+    const input = await mountIn('<ls-input id="box"></ls-input>');
+    element!.insertAdjacentHTML('beforeend', '<label for="box">Late</label>');
+
+    input.focus();
+
+    expect(inner(input).ariaLabelledByElements).toEqual([element!.querySelector('label')]);
+  });
+
+  it('is somewhere to click that puts the caret in', async () => {
+    const input = await mountIn('<label for="box">Price</label><ls-input id="box"></ls-input>');
+
+    await userEvent.click(element!.querySelector('label')!);
+
+    expect(input.shadowRoot!.activeElement).toBe(inner(input));
+  });
+});
+
+describe('in a form', () => {
+  const form = () => element!.querySelector('form')!;
+
+  it('is submitted under its name', async () => {
+    const input = await mountIn('<form><ls-input name="price" value="5"></ls-input></form>');
+    expect([...new FormData(form())]).toEqual([['price', '5']]);
+
+    input.focusInput();
+    await userEvent.keyboard('12');
+
+    expect([...new FormData(form())]).toEqual([['price', '12']]);
+  });
+
+  it('holds the form back over text it cannot read', async () => {
+    const input = await mountIn('<form><ls-input name="p" type="number"></ls-input></form>');
+
+    input.typeOver('-');
+    expect(form().checkValidity()).toBe(false);
+
+    await userEvent.keyboard('1');
+    expect(form().checkValidity()).toBe(true);
+  });
+
+  it('goes back to how it started when the form is reset', async () => {
+    const input = await mountIn(
+      '<form><ls-input name="p" type="number" value="5"></ls-input></form>',
+    );
+    input.typeOver('-');
+
+    form().reset();
+    await input.updateComplete;
+
+    expect(input.value).toBe('5');
+    expect(inner(input).value).toBe('5');
+    expect(form().checkValidity()).toBe(true);
+  });
+
+  it('clears text it cannot read when the form is reset', async () => {
+    const input = await mountIn('<form><ls-input name="p" type="number"></ls-input></form>');
+    input.typeOver('-');
+
+    form().reset();
+    await input.updateComplete;
+
+    expect(input.validity!.badInput).toBe(false);
+    expect(form().checkValidity()).toBe(true);
+  });
+
+  it('is disabled by a fieldset, and enabled with it again', async () => {
+    const input = await mountIn(
+      '<form><fieldset disabled><ls-input name="p" value="5"></ls-input></fieldset></form>',
+    );
+    expect(inner(input).disabled).toBe(true);
+    expect([...new FormData(form())]).toEqual([]);
+
+    element!.querySelector('fieldset')!.disabled = false;
+    await input.updateComplete;
+
+    expect(inner(input).disabled).toBe(false);
   });
 });

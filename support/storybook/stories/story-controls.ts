@@ -6,10 +6,11 @@
  * control a description.
  */
 
-/** The `label` property: a name for a component that shows no text of its own. */
-export const labelControl = {
+/** The `aria-label` attribute, for a component that shows no text of its own. */
+export const ariaLabelControl = {
   control: 'text',
-  description: 'Read out by screen readers, not shown. Says what it is for.',
+  description:
+    'Read out by screen readers, not shown. Says what it is for, when no `<label>` does.',
 } as const;
 
 export const disabledControl = {

@@ -12,6 +12,9 @@ import { live } from 'lit/directives/live.js';
  * grid never to see them; a form wants neither. An input that tried to own all
  * three would need a mode flag and would be three components wearing one name.
  *
+ * Named as a native input is, by a `<label>`, `aria-label` or `aria-labelledby`,
+ * and submitted with a form under its `name`.
+ *
  * Everything visual comes from `--input-*`, and the field itself is exposed as
  * a part. That is what lets a host place this somewhere with its own rules —
  * the grid drops the border and the padding for a cell editor, and keeps them
@@ -37,6 +40,10 @@ import { live } from 'lit/directives/live.js';
  */
 @customElement('ls-input')
 export class Input extends LitElement {
+  static readonly formAssociated = true;
+
+  static override shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
+
   static override styles = [
     tokens.props,
     css`
@@ -85,7 +92,7 @@ export class Input extends LitElement {
         border-color: ${tokens.border.colorActive};
       }
 
-      :host([disabled]) {
+      :host(:disabled) {
         opacity: ${tokens.disabled.opacity};
       }
     `,
@@ -112,16 +119,22 @@ export class Input extends LitElement {
   @property()
   accessor placeholder = '';
 
-  /** Read out by screen readers, not shown. Says what the input is for. */
-  @property()
-  accessor label = '';
-
   /** Set when the input holds something the host wants to draw attention to. */
   @property({ type: Boolean, reflect: true })
   accessor active = false;
 
   @property({ type: Boolean, reflect: true })
   accessor disabled = false;
+
+  /*
+   * Read from the attributes, which the inherited `ariaLabel` and
+   * `ariaLabelledByElements` write to. Redeclaring those would break them.
+   */
+  @property({ attribute: 'aria-label' })
+  private accessor givenLabel: string | null = null;
+
+  @property({ attribute: 'aria-labelledby' })
+  private accessor givenLabelledBy: string | null = null;
 
   /*
    * `inputmode` is forwarded from the host's own attribute rather than declared
@@ -133,6 +146,14 @@ export class Input extends LitElement {
 
   @query('input')
   private accessor field!: HTMLInputElement | null;
+
+  private readonly internals = this.attachInternals();
+
+  constructor() {
+    super();
+    // A `<label>` added since the last render is not announced to it.
+    this.addEventListener('focusin', this.nameField);
+  }
 
   /** The field's own validity. `badInput` is text its type cannot read. */
   get validity(): ValidityState | undefined {
@@ -148,14 +169,51 @@ export class Input extends LitElement {
     return html`<input
       part="field"
       type=${this.type}
-      aria-label=${this.label}
+      aria-label=${this.givenLabel ?? nothing}
       placeholder=${this.placeholder}
       inputmode=${this.getAttribute('inputmode') ?? nothing}
       step=${this.type === 'number' ? 'any' : nothing}
-      ?disabled=${this.disabled}
       .value=${live(this.value)}
       @input=${this.handleInput}
     />`;
+  }
+
+  protected override updated(): void {
+    // Asked of the element, because a `<fieldset>` can disable it too.
+    this.field!.disabled = this.matches(':disabled');
+    this.nameField();
+    this.tellForm();
+  }
+
+  formDisabledCallback(): void {
+    this.requestUpdate();
+  }
+
+  formResetCallback(): void {
+    this.value = this.getAttribute('value') ?? '';
+    // Straight to the field as well: text it could not read left `value` empty, so
+    // rendering would see nothing to change.
+    if (this.field) this.field.value = this.value;
+    this.requestUpdate();
+  }
+
+  /** Gives the field the name this has, which does not reach it by itself. */
+  private readonly nameField = (): void => {
+    if (!this.field) return;
+    if (this.givenLabelledBy !== null) {
+      this.field.ariaLabelledByElements = this.ariaLabelledByElements;
+    } else {
+      // An `aria-label` wins over a `<label>`, as it does natively.
+      this.field.ariaLabelledByElements =
+        this.givenLabel === null ? ([...this.internals.labels] as Element[]) : null;
+    }
+  };
+
+  /** What to submit, and whether the field can read what is in it. */
+  private tellForm(): void {
+    const field = this.field!;
+    this.internals.setFormValue(this.value);
+    this.internals.setValidity(field.validity, field.validationMessage, field);
   }
 
   /**
@@ -185,6 +243,8 @@ export class Input extends LitElement {
   private readonly handleInput = (event: Event): void => {
     const next = (event.target as HTMLInputElement).value;
     this.value = next;
+    // Here as well as on update: text it cannot read may leave `value` as it was.
+    this.tellForm();
     // Re-dispatched from the host: the input's own event stops at this shadow
     // boundary, and a consumer listens where it put the element.
     this.dispatchEvent(new CustomEvent('ls-input', { detail: next }));

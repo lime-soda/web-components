@@ -1,7 +1,7 @@
 import '@lime-soda/checkbox';
 import type { Checkbox, CheckboxChangeDetail } from '@lime-soda/checkbox';
 import * as tokens from '@lime-soda/tokens/grid';
-import { css, html } from 'lit';
+import { css, html, nothing } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import '@lime-soda/input';
 import type { Input } from '@lime-soda/input';
@@ -32,7 +32,7 @@ abstract class InputEditor<TValue> extends CellEditorElement<TValue> {
       exportparts="field: cell-editor"
       class="ls-grid-cell-editor"
       type=${this.type}
-      .label=${this.label}
+      aria-label=${this.label || nothing}
       .value=${this.startingText}
       @ls-input=${this.handleInput}
       @wheel=${this.handleWheel}
@@ -181,7 +181,7 @@ export class BooleanEditor extends CellEditorElement<boolean> {
       <ls-checkbox
         exportparts="field: cell-editor"
         class="ls-grid-checkbox"
-        .label=${this.label}
+        aria-label=${this.label || nothing}
         .checked=${Boolean(this.value)}
         @ls-change=${this.handleChange}
       ></ls-checkbox>

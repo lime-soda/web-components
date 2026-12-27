@@ -22,7 +22,7 @@ export const selectionCheckboxTemplate = (
     .checked=${state === 'checked'}
     .indeterminate=${state === 'indeterminate'}
     ?disabled=${disabled}
-    .label=${state === 'checked' ? 'Deselect' : 'Select'}
+    aria-label=${state === 'checked' ? 'Deselect' : 'Select'}
     @click=${(event: Event) => event.stopPropagation()}
     @ls-change=${(event: CustomEvent<CheckboxChangeDetail>) => {
       event.preventDefault();

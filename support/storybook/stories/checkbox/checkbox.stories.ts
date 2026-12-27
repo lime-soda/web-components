@@ -2,11 +2,11 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { fn } from 'storybook/test';
 import { html } from 'lit';
 import '@lime-soda/checkbox';
-import { disabledControl, labelControl } from '../story-controls.js';
+import { disabledControl, ariaLabelControl } from '../story-controls.js';
 import { demoStoryParameters } from '../story-parameters.js';
 
 interface Args {
-  label: string;
+  'aria-label': string;
   checked: boolean;
   indeterminate: boolean;
   disabled: boolean;
@@ -19,16 +19,16 @@ const meta: Meta<Args> = {
   title: 'Checkbox/Demo',
   tags: ['autodocs'],
   parameters: demoStoryParameters,
-  render: ({ label, checked, indeterminate, disabled, onChange }) =>
+  render: ({ 'aria-label': ariaLabel, checked, indeterminate, disabled, onChange }) =>
     html`<ls-checkbox
-      label=${label}
+      aria-label=${ariaLabel}
       ?checked=${checked}
       ?indeterminate=${indeterminate}
       ?disabled=${disabled}
       @ls-change=${onChange}
     ></ls-checkbox>`,
   argTypes: {
-    label: labelControl,
+    'aria-label': ariaLabelControl,
     checked: { control: 'boolean', description: 'Whether it is ticked.' },
     indeterminate: {
       control: 'boolean',
@@ -37,7 +37,7 @@ const meta: Meta<Args> = {
     disabled: disabledControl,
   },
   args: {
-    label: 'Select',
+    'aria-label': 'Select',
     checked: true,
     indeterminate: false,
     disabled: false,

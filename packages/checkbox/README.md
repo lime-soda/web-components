@@ -16,13 +16,24 @@ import '@lime-soda/checkbox';
 ```
 
 ```html
-<ls-checkbox label="Select UKT 4% 2030"></ls-checkbox>
+<label><ls-checkbox name="remember"></ls-checkbox> Remember me</label>
 ```
 
 The stylesheet defines the design tokens every component is built on, and an
 application loads it once.
 
-It does not take part in a form yet, so its value is not submitted with one.
+Name it as you would a native checkbox: with a `<label>`, or with `aria-label` or
+`aria-labelledby` where no text is shown. Clicking the `<label>` ticks it.
+
+```html
+<ls-checkbox aria-label="Select UKT 4% 2030"></ls-checkbox>
+```
+
+A `<label>` added after the checkbox has rendered is picked up when the checkbox
+next renders or is focused.
+
+In a form it is submitted under its `name` attribute while it is ticked, goes back to
+how it started on a reset, and is disabled by a `<fieldset disabled>` around it.
 
 ## API
 
@@ -33,7 +44,7 @@ It does not take part in a form yet, so its value is not submitted with one.
 | `checked`       | `boolean` | `false` | Whether it is ticked                              |
 | `indeterminate` | `boolean` | `false` | Whether only some of what it stands for is ticked |
 | `disabled`      | `boolean` | `false` | Stops it being changed                            |
-| `label`         | `string`  | `''`    | Read out by screen readers, not shown             |
+| `value`         | `string`  | `'on'`  | What a form submits for it while it is ticked     |
 
 ### Events
 

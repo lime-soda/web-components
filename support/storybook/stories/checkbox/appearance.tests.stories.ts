@@ -14,12 +14,12 @@ type Story = StoryObj;
 
 const states = () => html`
   <div style="display: grid; gap: 1rem; grid-template-columns: repeat(3, max-content);">
-    <ls-checkbox label="Empty"></ls-checkbox>
-    <ls-checkbox label="Ticked" checked></ls-checkbox>
-    <ls-checkbox label="Partly ticked" indeterminate></ls-checkbox>
-    <ls-checkbox label="Empty, disabled" disabled></ls-checkbox>
-    <ls-checkbox label="Ticked, disabled" checked disabled></ls-checkbox>
-    <ls-checkbox label="Partly ticked, disabled" indeterminate disabled></ls-checkbox>
+    <ls-checkbox aria-label="Empty"></ls-checkbox>
+    <ls-checkbox aria-label="Ticked" checked></ls-checkbox>
+    <ls-checkbox aria-label="Partly ticked" indeterminate></ls-checkbox>
+    <ls-checkbox aria-label="Empty, disabled" disabled></ls-checkbox>
+    <ls-checkbox aria-label="Ticked, disabled" checked disabled></ls-checkbox>
+    <ls-checkbox aria-label="Partly ticked, disabled" indeterminate disabled></ls-checkbox>
   </div>
 `;
 
@@ -31,7 +31,7 @@ export const RePointedByItsHost: Story = {
   globals: { theme: 'light' },
   render: () => html`
     <ls-checkbox
-      label="Large and round"
+      aria-label="Large and round"
       checked
       style="--checkbox-size: 32px; --checkbox-radius: 50%; --checkbox-background-checked: #7c2d12"
     ></ls-checkbox>
