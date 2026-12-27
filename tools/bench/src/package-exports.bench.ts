@@ -28,10 +28,13 @@ const REPO = resolve(HERE, '../../..');
 
 /** Every package that gets published. */
 const PACKAGES = [
-  'packages/grid',
   'packages/button',
+  'packages/checkbox',
+  'packages/grid',
+  'packages/icon',
+  'packages/icon-button',
+  'packages/input',
   'support/tokens',
-  'support/mcp-server',
   'support/cem-plugin-css-properties',
 ] as const;
 

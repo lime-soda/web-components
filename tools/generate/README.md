@@ -26,9 +26,7 @@ packages/<name>/
 support/tokens/components/<name>.json   # The component's design tokens
 ```
 
-Then add `"@lime-soda/<name>": "workspace:*"` to the `devDependencies` of
-`support/mcp-server`, which publishes every component's manifest, and run
-`pnpm install` and `pnpm build`. The tokens have to be built before the
+Then run `pnpm install` and `pnpm build`. The tokens have to be built before the
 component compiles.
 
 ## Templates

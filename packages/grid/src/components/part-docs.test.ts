@@ -7,7 +7,7 @@ import { CELL_PARTS, HEADER_CELL_PARTS, INSTANCE_PARTS } from './part-forwarding
  * Every part that can be reached is documented, and everything documented exists.
  *
  * `::part()` is the supported way to restyle structure, and the manifest is what
- * the MCP server and editor integrations read — so a part that works but is
+ * the docs and editor integrations read — so a part that works but is
  * undocumented is one nobody finds. The analyser only reports what a `@csspart`
  * tag tells it, and there is nothing to stop the two drifting apart.
  *

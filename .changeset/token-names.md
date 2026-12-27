@@ -3,7 +3,6 @@
 '@lime-soda/button': minor
 '@lime-soda/grid': minor
 '@lime-soda/input': minor
-'@lime-soda/mcp-server': minor
 ---
 
 **Breaking:** rename the design tokens to one convention. Only the names change: every
@@ -48,6 +47,4 @@ sed -E -i.bak \
 
 In JavaScript, the token object loses its `theme` level (`tokens.theme.color.text` is
 `tokens.color.text`), and the button's exports lose `variant`
-(`tokens.variant.primaryBackground` is `tokens.primary.background`). The MCP server
-lists `radius`, `spacing` and `typography` as categories in place of `theme`, whose
-colours are now under `color`.
+(`tokens.variant.primaryBackground` is `tokens.primary.background`).

@@ -1,5 +1,0 @@
-{
-  "extends": "@lime-soda/tsconfig",
-  "compilerOptions": { "types": ["node"] },
-  "include": ["index.ts", "scripts/**/*.ts", "src/**/*.ts", "test/**/*.ts"]
-}

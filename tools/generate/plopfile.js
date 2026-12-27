@@ -40,8 +40,7 @@ export default function (plop) {
         destination: 'support/tokens/components',
         templateFiles: 'templates/tokens/**',
       },
-      () =>
-        'Next: add the package to devDependencies in support/mcp-server/package.json, then run pnpm install and pnpm build',
+      () => 'Next: run pnpm install and pnpm build',
     ],
   });
 }

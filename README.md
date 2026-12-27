@@ -19,7 +19,6 @@ This monorepo contains a complete design system including:
 - **Design Tokens** - Consistent styling with CSS custom properties
 - **Developer Tools** - Build system, linting, testing, and component generation
 - **Documentation** - Storybook for interactive component documentation
-- **MCP Integration** - Model Context Protocol server for AI tooling
 
 ## Quick Start
 
@@ -115,13 +114,6 @@ monorepo.
 Interactive component documentation with visual testing, accessibility checks,
 and integration testing.
 
-### 🤖 AI Integration
-
-#### [`@lime-soda/mcp-server`](./support/mcp-server/)
-
-Model Context Protocol server providing AI tools access to component information
-and design tokens.
-
 ## Architecture
 
 ### Monorepo Structure
@@ -132,7 +124,6 @@ web-components/
 │   ├── button/       # Individual component packages
 │   └── grid/         # Horizontal-flow data grid
 ├── support/          # Internal support packages
-│   ├── mcp-server/   # MCP server for AI tooling
 │   ├── storybook/    # Documentation and testing
 │   └── tokens/       # Design tokens
 ├── tools/            # Development tools
@@ -163,7 +154,6 @@ web-components/
   testing
 - **🎨 Themeable** - CSS custom properties for flexible styling
 - **📱 Responsive** - Mobile-first design with responsive utilities
-- **🔍 Searchable** - Components and tokens discoverable via MCP server
 - **🧪 Tested** - Integration and accessibility testing with Storybook/Vitest
 - **📦 Optimized** - Tree-shakeable ES modules with minimal runtime
 - **🎯 Self-Documenting** - Auto-generated manifests with design token CSS
@@ -184,7 +174,6 @@ web-components/
 pnpm dev                 # Start all development servers
 pnpm dev:storybook      # Start Storybook only
 pnpm dev:packages       # Watch component builds
-pnpm dev:mcp           # Start MCP server
 
 # Building
 pnpm build             # Build all packages

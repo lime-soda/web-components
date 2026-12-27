@@ -5,8 +5,7 @@
     // through the `development` condition, so one package's tsconfig checks
     // another's source — and the grid uses constructor parameter properties,
     // which the flag forbids. It guarded the ability to run a .ts file under a
-    // type-stripping runtime, which nothing here does: mcp-server develops with
-    // tsx and ships compiled output.
+    // type-stripping runtime, which nothing here does.
     "moduleDetection": "force",
     "noEmit": true,
     "skipLibCheck": true,
