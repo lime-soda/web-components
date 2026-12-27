@@ -1,5 +1,179 @@
 # @lime-soda/grid
 
+## 0.10.0
+
+### Minor Changes
+
+- 14b21b7: Edit `boolean` cells with a checkbox. They used to open a text input, which saved
+  the text `"true"` in place of the value.
+
+  - Space or a click changes the box, Enter or Tab saves it and Escape puts it back.
+  - The element is exported as `BooleanEditor` from `@lime-soda/grid/edit`.
+  - **Fixed:** a click inside any open editor no longer selects the row.
+  - **Fixed:** a double click inside an open editor no longer saves it early, which
+    left Escape unable to undo the edit.
+  - **Fixed:** an editor extending `CellEditorElement` can declare `styles` as a list.
+
+- bddd651: Draw selection with `ls-checkbox`, and the expander and sort arrows with `ls-icon`,
+  so they match the rest of the design system and look the same in every browser.
+
+  - **Tokens:** add `--grid-checkbox-size`. `--grid-expander-font-size` is now
+    `--grid-expander-icon-size`, and `--grid-sort-font-size` is now
+    `--grid-sort-icon-size`.
+  - **Fixed:** `--grid-checkbox-color`, `--grid-checkbox-disabled-opacity` and the
+    focus ring's tokens now reach the checkbox in each row. Only the one in the
+    heading used them.
+  - `::part(selection-checkbox)` is now the `ls-checkbox`, not a native input.
+  - Replace an icon everywhere with `registerIcons` from `@lime-soda/icon`.
+
+- e031fd4: Build the keyboard into the grid and Shift-click into selection, and remove named
+  column types.
+
+  - **`KeyboardModule` is gone, and its keys always work**: arrows, Home, End, Page
+    Up, Page Down, jumps with Ctrl or Cmd, Tab and Escape. Set `instanceJump` and
+    `skipRow` with `keyboard` in the grid's options or `api.setKeyboard()`.
+    `KeyboardOptions` and `SkipRowParams` are exported from `@lime-soda/grid`.
+  - **`RowRangeModule` is gone, and Shift-click always selects a span** in `multi`
+    mode. The hooks behind it (`RangeHandler`, `provideSelectionRange()`,
+    `getAnchor()`, `clickSelects` and `selectionMode`) are gone with it.
+  - **`columnTypes` and a column's `type` are gone.** Spread a shared object into
+    the columns that need it: `{ ...money, field: 'price' }`.
+
+  Remove both modules from `modules`, and their imports: `@lime-soda/grid/keyboard`
+  and `@lime-soda/grid/selection/row-range` no longer exist.
+
+- 051d0dd: Let your own modules stand in for the built-in ones, or feed them.
+
+  - `GridModule` now has the methods modules use to ask each other for something:
+    `provideSelectedRowIds`, `provideRowSort`, `provideRowFilter`,
+    `provideMultiSelection` and `provideGridRole`. They worked before but were not
+    in the types.
+  - **Breaking:** `provideSelectionMembership` is given a `SelectionHost`, with the
+    rows on screen and the `isSelectable` test, and `new FlatMembership` takes one.
+    The tree selection module no longer needs the built-in selection class.
+  - `tree: { treeColumn: null }` draws no expander or indent, so a module can draw
+    its own.
+  - The clipboard leaves out any column with no field, `valueGetter` or
+    `valueFormatter`, unless `columns` asks for it. It used to leave out only the
+    selection column, and setting `excludeColumns` put that one back.
+  - Export the types a module needs: `HeaderDecoration`, `GridRole`, `GetRowNode`,
+    `CellValueContext`, `CellFormatContext`, `FocusController`, `CellPosition`,
+    `FocusEdge` and `FocusSection`, and `SelectionHost` and
+    `SelectionMembershipProvider` from `@lime-soda/grid/selection`, and
+    `TreeSelectionScope` from `@lime-soda/grid/selection/tree`.
+
+- 42886b2: Configure every module the same way: by its own key in the grid's options, and by
+  a method on the api that takes the same value.
+
+  ```ts
+  grid.gridOptions = {
+    columns,
+    modules: [new SelectionModule(), new SortModule()],
+    selection: { mode: 'single' },
+  };
+
+  grid.api.setSort({ multiSort: false });
+  ```
+
+  - **Module constructors take no options, and `setOptions` is gone.** Move them to
+    `tree`, `sort`, `selection`, `treeSelection`, `cellFlash`, `keyboard`,
+    `clipboard` and `edit`.
+  - **Setting replaces what was there.** Spread the matching getter to change one
+    setting: `api.setSort({ ...api.getSort(), multiSort: false })`.
+  - **An option that nothing uses is an error**, whether its module is missing or it
+    is misspelt.
+
+  Changing `getParentId` now rebuilds the tree. Changing the edit settings no longer
+  closes an open editor whose cell can still be edited. A grid with no selection
+  mode set now announces that several rows can be selected, as they can.
+
+- 6044fb2: **Breaking:** rename the design tokens to one convention. Only the names change: every
+  value is the same.
+
+  Everything set on `:root` now starts with `--ls-`, so it cannot clash with an
+  application's own properties, and a colour is named by its use and then its role.
+  Load `variables.css` from this release of `@lime-soda/tokens`, or components have no
+  colours or sizes.
+
+  | Before                                                                     | After                                                             |
+  | -------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+  | `--color-*` `--size-*` `--font-*` `--motion-*`                             | `--ls-color-*` `--ls-size-*` `--ls-font-*` `--ls-motion-*`        |
+  | `--theme-color-background-{default,surface,muted}`                         | `--ls-color-background-*`                                         |
+  | `--theme-color-text-{default,muted,inverse}`                               | `--ls-color-text-*`                                               |
+  | `--theme-color-border-*`                                                   | `--ls-color-border-*`                                             |
+  | `--theme-color-accent` `--theme-color-accent-subtle` `--theme-color-focus` | `--ls-color-accent` `--ls-color-accent-subtle` `--ls-color-focus` |
+  | `--theme-spacing-*` `--theme-radius-*` `--theme-typography-*`              | `--ls-spacing-*` `--ls-radius-*` `--ls-typography-*`              |
+  | `--theme-color-<role>-background`                                          | `--ls-color-background-<role>`                                    |
+  | `--theme-color-<role>-background-hover`                                    | `--ls-color-background-<role>-hover`                              |
+  | `--theme-color-<role>-background-active`                                   | `--ls-color-background-<role>-active`                             |
+  | `--theme-color-<role>-background-subtle`                                   | `--ls-color-background-<role>-subtle`                             |
+  | `--theme-color-<role>-text`                                                | `--ls-color-text-<role>`                                          |
+  | `--theme-color-<role>-text-on-background`                                  | `--ls-color-text-on-<role>`                                       |
+  | `--button-size-<size>-border-radius`                                       | `--button-size-<size>-radius`                                     |
+  | `--button-variant-<variant>-*`                                             | `--button-<variant>-*`                                            |
+
+  `<role>` is `primary`, `secondary`, `success`, `warning`, `error` or `info`, and
+  `<variant>` is `primary`, `secondary`, `outline` or `ghost`.
+
+  To rename them in a stylesheet, run these in order. The last also matches properties of
+  your own that start the same way, so check what it changes.
+
+  ```bash
+  sed -E -i.bak \
+    -e 's/--theme-color-(primary|secondary|success|warning|error|info)-text-on-background/--ls-color-text-on-\1/g' \
+    -e 's/--theme-color-(primary|secondary|success|warning|error|info)-(background|text)/--ls-color-\2-\1/g' \
+    -e 's/--theme-/--ls-/g' \
+    -e 's/--button-variant-/--button-/g' \
+    -e 's/(--button-size-(sm|md|lg))-border-radius/\1-radius/g' \
+    -e 's/(^|[^A-Za-z0-9_-])--(color|size|font|motion)-/\1--ls-\2-/g' \
+    styles.css
+  ```
+
+  In JavaScript, the token object loses its `theme` level (`tokens.theme.color.text` is
+  `tokens.color.text`), and the button's exports lose `variant`
+  (`tokens.variant.primaryBackground` is `tokens.primary.background`) and shorten
+  `borderRadius` (`tokens.size.smBorderRadius` is `tokens.size.smRadius`).
+
+- 2667c83: `addEventListener` knows the components' own events, so `event.detail` has its type:
+
+  ```ts
+  grid.addEventListener('ls-grid-selection-changed', ({ detail }) => detail.selected);
+  ```
+
+  A grid module's events are known once the module is imported. `ls-grid-layout-changed`,
+  `LayoutChangedDetail` and `GRID_EVENTS.LAYOUT_CHANGED` are gone: the event was never sent.
+
+### Patch Changes
+
+- 2667c83: New docs. Each package's README says when to use the component and lists its whole API and
+  every token. The grid's are split by feature, in the package's `docs` folder.
+- 4977eba: A cell that flashes in a selected row fades back to the row's colour, not to white.
+- a57ab8c: The focus ring is drawn whole around a cell being edited, and around any cell
+  whose renderer has a background. The renderer covered part of it.
+- 9a4dcd9: A grid that is moved to another place in the page keeps its rows, its settings and its
+  selection. It went blank before.
+- e8667a2: Update dependencies: `signal-polyfill` 0.2.3 in the grid, and `glob` 15 and
+  `style-dictionary` 5.8 in the tokens.
+- 1ee3a9f: Fix types going missing when an application adds its own to `GridApi`,
+  `GridOptions` or `ColumnDef`. Declaring them on `@lime-soda/grid` could hide the
+  ones the built-in modules add, or be hidden by them, depending on the order of
+  imports. `GridState` is now exported, so a module can add its own state to it.
+- 86e968e: A partly selected group's row says `aria-selected="false"`, and its checkbox says it
+  is partly ticked. The row said `mixed`, which is not a value a row can have.
+- Updated dependencies [2667c83]
+- Updated dependencies [bddd651]
+- Updated dependencies [c1172b5]
+- Updated dependencies [bddd651]
+- Updated dependencies [242caa6]
+- Updated dependencies [bddd651]
+- Updated dependencies [e8667a2]
+- Updated dependencies [6044fb2]
+- Updated dependencies [2667c83]
+  - @lime-soda/checkbox@0.1.0
+  - @lime-soda/icon@0.1.0
+  - @lime-soda/input@0.3.0
+  - @lime-soda/tokens@0.4.0
+
 ## 0.9.0
 
 ### Minor Changes
