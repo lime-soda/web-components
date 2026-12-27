@@ -140,7 +140,11 @@ Two things to preserve when changing the palette or the scales:
 
 ### Key Patterns
 
-- Components export both the class and register custom elements globally
+- A package's main entry has the class and registers nothing. Its `/define` entry
+  registers the element, through the `define<Name>()` the main entry exports. The
+  grid's layout entries do the same job. Only `/define` and the layout entries are
+  listed in `sideEffects`
+- A grid module registers the elements it draws in `init`, never on import
 - TypeScript declarations extend `HTMLElementTagNameMap` for type safety
 - Package exports use dual ESM/TypeScript formats in `package.json`
 - Storybook stories include interactive tests using `@storybook/addon-vitest`

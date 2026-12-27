@@ -1,3 +1,4 @@
+import { defineCheckbox } from '@lime-soda/checkbox';
 import { type SelectionState, selectionCheckboxTemplate } from './checkbox-template.js';
 import { checkboxStyles } from '../../theme/checkbox-styles.js';
 import { css, html } from 'lit';
@@ -113,9 +114,9 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
   init(context: ModuleContext<TData>): void {
     this.context = context;
     this.resolveProviders(context);
-    // The module's checkbox column names this element, so the module is what
-    // must ensure it exists — rather than an import side effect that would
-    // register it even for a grid with no selection.
+    // Here and not on import, so a page has them only once a grid uses them, and
+    // an application that registered its own first keeps it.
+    defineCheckbox();
     defineElement('ls-grid-selection-checkbox', GridSelectionCheckbox);
 
     // Rows removed while the grid was out of the page.

@@ -26,13 +26,20 @@ npm install @lime-soda/button @lime-soda/input @lime-soda/tokens lit
 ## Set up
 
 Load the tokens stylesheet once, before anything else. Every component gets its colours
-and sizes from it, and has none without it. Importing a component registers its element.
+and sizes from it, and has none without it. Importing a component's `/define` registers
+its element.
 
 ```ts
 import '@lime-soda/tokens/variables.css';
-import '@lime-soda/button';
-import '@lime-soda/input';
+import '@lime-soda/button/define';
+import '@lime-soda/input/define';
 ```
+
+Without `/define`, a package has the class and registers nothing. Use that for types, to
+extend a component, or to register it yourself with `defineButton()`. Whatever registers a
+name first keeps it, so your own version of an element is not replaced.
+
+The grid is registered by its layout, `@lime-soda/grid/layouts`.
 
 Say which modes the page supports. The components follow `color-scheme`:
 

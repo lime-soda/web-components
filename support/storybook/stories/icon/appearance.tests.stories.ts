@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
-import '@lime-soda/icon';
+import '@lime-soda/icon/define';
 import { visualStoryParameters } from '../story-parameters.js';
 
 /** The pictures Chromatic compares. */

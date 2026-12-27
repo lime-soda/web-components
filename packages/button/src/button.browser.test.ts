@@ -1,7 +1,7 @@
 import axe from 'axe-core';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { userEvent } from 'vite-plus/test/browser';
-import './Button.js';
+import '../define.js';
 import type { Button } from './Button.js';
 
 /**

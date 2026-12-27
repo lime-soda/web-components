@@ -1,6 +1,6 @@
 import * as tokens from '@lime-soda/tokens/input';
 import { LitElement, css, html, nothing } from 'lit';
-import { customElement, property, query } from 'lit/decorators.js';
+import { property, query } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
 
 /**
@@ -24,7 +24,6 @@ import { live } from 'lit/directives/live.js';
  *
  * @customElement ls-input
  */
-@customElement('ls-input')
 export class Input extends LitElement {
   static readonly formAssociated = true;
 
@@ -292,6 +291,11 @@ function submitFromField(form: HTMLFormElement): void {
   } else if (controls.filter((control) => FIELD_TYPES.has(control.type)).length === 1) {
     form.requestSubmit();
   }
+}
+
+/** Registers `ls-input`, unless something already has the name. */
+export function defineInput(): void {
+  if (!customElements.get('ls-input')) customElements.define('ls-input', Input);
 }
 
 declare global {

@@ -14,6 +14,6 @@
     "declaration": true,
     "declarationMap": true
   },
-  "include": ["index.ts", "src/**/*.ts"],
+  "include": ["index.ts", "define.ts", "src/**/*.ts"],
   "exclude": ["src/**/*.test.ts"]
 }

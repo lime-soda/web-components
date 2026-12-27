@@ -1,12 +1,10 @@
-import '@lime-soda/checkbox';
-import type { Checkbox, CheckboxChangeDetail } from '@lime-soda/checkbox';
+import { type Checkbox, type CheckboxChangeDetail, defineCheckbox } from '@lime-soda/checkbox';
 import * as tokens from '@lime-soda/tokens/grid';
 import { css, html, nothing } from 'lit';
-import { customElement } from 'lit/decorators.js';
-import '@lime-soda/input';
-import type { Input } from '@lime-soda/input';
+import { type Input, defineInput } from '@lime-soda/input';
 import { WRITTEN_DAY, asDate } from '../../columns/resolve-columns.js';
 import { checkboxStyles } from '../../theme/checkbox-styles.js';
+import { defineElement } from '../../define-elements.js';
 import { CellEditorElement } from './cell-editor-element.js';
 
 /**
@@ -66,7 +64,11 @@ abstract class InputEditor<TValue> extends CellEditorElement<TValue> {
   }
 }
 
-@customElement('ls-grid-text-editor')
+/**
+ * A text input.
+ *
+ * @customElement ls-grid-text-editor
+ */
 export class TextEditor extends InputEditor<unknown> {
   protected readonly type = 'text';
 
@@ -79,8 +81,11 @@ export class TextEditor extends InputEditor<unknown> {
   }
 }
 
-/** A number input. Emptying it clears the cell, and a typo leaves it alone. */
-@customElement('ls-grid-number-editor')
+/**
+ * A number input. Emptying it clears the cell, and a typo leaves it alone.
+ *
+ * @customElement ls-grid-number-editor
+ */
 export class NumberEditor extends InputEditor<number | undefined> {
   protected readonly type = 'number';
 
@@ -98,8 +103,9 @@ export class NumberEditor extends InputEditor<number | undefined> {
  *
  * A column may hold a Date, an epoch or a string, so what goes back is the kind
  * that came out, at the same time of day. An empty cell is given a Date.
+ *
+ * @customElement ls-grid-date-editor
  */
-@customElement('ls-grid-date-editor')
 export class DateEditor extends InputEditor<unknown> {
   protected readonly type = 'date';
 
@@ -149,8 +155,9 @@ export class DateEditor extends InputEditor<unknown> {
  * A checkbox, sitting where the cell's text was.
  *
  * An empty cell starts unticked and stays empty unless the box is changed.
+ *
+ * @customElement ls-grid-boolean-editor
  */
-@customElement('ls-grid-boolean-editor')
 export class BooleanEditor extends CellEditorElement<boolean> {
   static override styles = [
     checkboxStyles,
@@ -204,6 +211,16 @@ export class BooleanEditor extends CellEditorElement<boolean> {
     const checkbox = this.shadowRoot?.querySelector<Checkbox>('ls-checkbox');
     void checkbox?.updateComplete.then(() => checkbox.focus());
   }
+}
+
+/** Registers the editors, and the fields they are made of. */
+export function defineEditors(): void {
+  defineInput();
+  defineCheckbox();
+  defineElement('ls-grid-text-editor', TextEditor);
+  defineElement('ls-grid-number-editor', NumberEditor);
+  defineElement('ls-grid-date-editor', DateEditor);
+  defineElement('ls-grid-boolean-editor', BooleanEditor);
 }
 
 declare global {

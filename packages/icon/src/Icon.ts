@@ -1,6 +1,6 @@
 import * as tokens from '@lime-soda/tokens/icon';
 import { LitElement, css } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
 import { iconTemplate } from './icons.js';
 
 /**
@@ -13,7 +13,6 @@ import { iconTemplate } from './icons.js';
  *
  * @customElement ls-icon
  */
-@customElement('ls-icon')
 export class Icon extends LitElement {
   static override styles = [
     tokens.props,
@@ -41,6 +40,11 @@ export class Icon extends LitElement {
   override render(): unknown {
     return iconTemplate(this.name);
   }
+}
+
+/** Registers `ls-icon`, unless something already has the name. */
+export function defineIcon(): void {
+  if (!customElements.get('ls-icon')) customElements.define('ls-icon', Icon);
 }
 
 declare global {

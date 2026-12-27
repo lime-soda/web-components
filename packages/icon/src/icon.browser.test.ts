@@ -1,7 +1,7 @@
 import axe from 'axe-core';
 import { svg } from 'lit';
 import { afterEach, expect, it } from 'vite-plus/test';
-import './Icon.js';
+import '../define.js';
 import type { Icon } from './Icon.js';
 import { registerIcons } from './icons.js';
 

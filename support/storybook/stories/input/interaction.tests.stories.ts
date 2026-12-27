@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { expect, fn } from 'storybook/test';
 import { html } from 'lit';
-import '@lime-soda/input';
+import '@lime-soda/input/define';
 import { getByRole, typeInto } from '../shadow-queries.js';
 import { testStoryParameters } from '../story-parameters.js';
 

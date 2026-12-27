@@ -13,7 +13,7 @@ import { CellFlashModule } from '@lime-soda/grid/cell-flash';
 import type { SkipRowParams } from '@lime-soda/grid';
 import { EditModule } from '@lime-soda/grid/edit';
 import { ClipboardModule } from '@lime-soda/grid/clipboard';
-import '@lime-soda/button';
+import '@lime-soda/button/define';
 import type { Button } from '@lime-soda/button';
 import { type Bond, generateBonds, tick } from './bond-data.js';
 import './depth-bar.js';

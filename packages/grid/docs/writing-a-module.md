@@ -110,6 +110,23 @@ class WatchlistModule implements GridModule<Quote> {
 on `invalidate()`. To run it when values change as well, give it `dependsOn`, a `Set` of the
 fields it reads, or `'*'` for any.
 
+## Using elements of your own
+
+Register the elements your module draws in `init`, so that importing it does nothing by
+itself. The Lime Soda components each have a function for it, which leaves alone a name
+that is already registered:
+
+```ts
+import { defineButton } from '@lime-soda/button';
+
+init() {
+  defineButton();
+}
+```
+
+The built-in modules do the same with `ls-icon`, `ls-checkbox` and `ls-input`. To have them
+use a version of yours, register it before the grid is given its options.
+
 ## Working with other modules
 
 A module that needs to know something asks every module that can say. Have any of these and

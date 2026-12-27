@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
-import '@lime-soda/button';
+import '@lime-soda/button/define';
 import { focusByKeyboard } from '../shadow-queries.js';
 import { visualStoryParameters } from '../story-parameters.js';
 

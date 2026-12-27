@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { fn } from 'storybook/test';
 import { html } from 'lit';
-import '@lime-soda/input';
+import '@lime-soda/input/define';
 import { choiceControl, disabledControl, ariaLabelControl } from '../story-controls.js';
 import readme from '../../../../packages/input/README.md?raw';
 import { demoStoryParametersFor } from '../story-parameters.js';

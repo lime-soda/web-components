@@ -1,0 +1,12 @@
+import { expect, it } from 'vite-plus/test';
+import { {{pascalCase name}}, define{{pascalCase name}} } from '../index.js';
+
+// A file of its own, because a name cannot be taken back out of the registry.
+it('registers nothing until it is asked to, and then only once', async () => {
+  expect(customElements.get('ls-{{name}}')).toBeUndefined();
+
+  await import('../define.js');
+  expect(customElements.get('ls-{{name}}')).toBe({{pascalCase name}});
+
+  expect(define{{pascalCase name}}).not.toThrow();
+});

@@ -1,4 +1,4 @@
-import '@lime-soda/icon';
+import { defineIcon } from '@lime-soda/icon';
 import * as tokens from '@lime-soda/tokens/grid';
 import { css, html } from 'lit';
 import { getCellValue } from '../../columns/resolve-columns.js';
@@ -83,6 +83,7 @@ export class SortModule<TData = unknown> implements GridModule<TData, SortModelE
 
   init(context: ModuleContext<TData>): void {
     this.context = context;
+    defineIcon();
 
     // Once, so a grid put back in the page keeps the order it had.
     if (!this.seeded) {

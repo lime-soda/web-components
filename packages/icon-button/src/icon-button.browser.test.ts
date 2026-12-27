@@ -1,8 +1,8 @@
-import '@lime-soda/button';
+import '@lime-soda/button/define';
 import axe from 'axe-core';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { userEvent } from 'vite-plus/test/browser';
-import './IconButton.js';
+import '../define.js';
 import type { IconButton } from './IconButton.js';
 
 let host: HTMLElement | undefined;

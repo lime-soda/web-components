@@ -1,7 +1,7 @@
 import { iconTemplate } from '@lime-soda/icon';
 import * as tokens from '@lime-soda/tokens/icon-button';
 import { LitElement, css, html, nothing } from 'lit';
-import { customElement, property, query } from 'lit/decorators.js';
+import { property, query } from 'lit/decorators.js';
 
 /**
  * A button that shows an icon and no text.
@@ -14,7 +14,6 @@ import { customElement, property, query } from 'lit/decorators.js';
  *
  * @customElement ls-icon-button
  */
-@customElement('ls-icon-button')
 export class IconButton extends LitElement {
   static override shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
 
@@ -177,6 +176,11 @@ export class IconButton extends LitElement {
     this.button.ariaLabelledByElements =
       this.givenLabelledBy === null ? null : this.ariaLabelledByElements;
   }
+}
+
+/** Registers `ls-icon-button`, unless something already has the name. */
+export function defineIconButton(): void {
+  if (!customElements.get('ls-icon-button')) customElements.define('ls-icon-button', IconButton);
 }
 
 declare global {

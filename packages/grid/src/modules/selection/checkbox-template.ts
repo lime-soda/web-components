@@ -1,4 +1,3 @@
-import '@lime-soda/checkbox';
 import type { CheckboxChangeDetail } from '@lime-soda/checkbox';
 import { html } from 'lit';
 

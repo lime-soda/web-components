@@ -6,7 +6,7 @@ import { getCellValue } from '../../columns/resolve-columns.js';
 import type { ColumnValueType, ResolvedColumn } from '../../columns/types.js';
 import type { RowNode } from '../../store/types.js';
 import type { CellContext, CellDecoration, GridModule, ModuleContext } from '../types.js';
-import './editors.js';
+import { defineEditors } from './editors.js';
 import type { CellEditorElement } from './cell-editor-element.js';
 
 /**
@@ -165,6 +165,7 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
 
   init(ctx: ModuleContext<TData>): void {
     this.ctx = ctx;
+    defineEditors();
   }
 
   destroy(): void {

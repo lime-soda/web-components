@@ -14,11 +14,15 @@ npm install @lime-soda/input @lime-soda/tokens lit
 
 ```ts
 import '@lime-soda/tokens/variables.css';
-import '@lime-soda/input';
+import '@lime-soda/input/define';
 ```
 
 The stylesheet has the design tokens every component is made of. An application loads
 it once.
+
+`/define` registers the element. `@lime-soda/input` alone has the class and registers
+nothing, so import that to extend `Input`, or to call `defineInput()` when you choose. A
+name that is already registered is left as it is.
 
 ## Example
 

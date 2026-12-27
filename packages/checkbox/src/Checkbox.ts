@@ -1,7 +1,7 @@
 import { iconTemplate } from '@lime-soda/icon';
 import * as tokens from '@lime-soda/tokens/checkbox';
 import { LitElement, css, html, nothing } from 'lit';
-import { customElement, property, query } from 'lit/decorators.js';
+import { property, query } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
 
 /** The detail of `ls-change`. */
@@ -30,7 +30,6 @@ export interface CheckboxChangeDetail {
  *
  * @customElement ls-checkbox
  */
-@customElement('ls-checkbox')
 export class Checkbox extends LitElement {
   static readonly formAssociated = true;
 
@@ -199,6 +198,11 @@ export class Checkbox extends LitElement {
     // Puts the input back to what this says, when the host refused.
     this.requestUpdate();
   };
+}
+
+/** Registers `ls-checkbox`, unless something already has the name. */
+export function defineCheckbox(): void {
+  if (!customElements.get('ls-checkbox')) customElements.define('ls-checkbox', Checkbox);
 }
 
 declare global {

@@ -1,5 +1,5 @@
 import { LitElement, css, html } from 'lit';
-import { customElement, property, query } from 'lit/decorators.js';
+import { property, query } from 'lit/decorators.js';
 import * as tokens from '@lime-soda/tokens/button';
 
 /**
@@ -7,8 +7,9 @@ import * as tokens from '@lime-soda/tokens/button';
  *
  * @slot - What the button shows
  * @csspart button - The button
+ *
+ * @customElement ls-button
  */
-@customElement('ls-button')
 export class Button extends LitElement {
   static readonly formAssociated = true;
 
@@ -193,6 +194,11 @@ export class Button extends LitElement {
       }
     `,
   ];
+}
+
+/** Registers `ls-button`, unless something already has the name. */
+export function defineButton(): void {
+  if (!customElements.get('ls-button')) customElements.define('ls-button', Button);
 }
 
 declare global {

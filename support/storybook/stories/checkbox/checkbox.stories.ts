@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { fn } from 'storybook/test';
 import { html } from 'lit';
-import '@lime-soda/checkbox';
+import '@lime-soda/checkbox/define';
 import { disabledControl, ariaLabelControl } from '../story-controls.js';
 import readme from '../../../../packages/checkbox/README.md?raw';
 import { demoStoryParametersFor } from '../story-parameters.js';

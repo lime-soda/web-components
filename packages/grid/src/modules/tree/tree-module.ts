@@ -1,4 +1,4 @@
-import '@lime-soda/icon';
+import { defineIcon } from '@lime-soda/icon';
 import * as tokens from '@lime-soda/tokens/grid';
 import { css, html } from 'lit';
 import type { DisplayRow } from '../../layout/types.js';
@@ -62,6 +62,7 @@ export class TreeModule<TData = unknown> implements GridModule<TData, string[]> 
 
   init(context: ModuleContext<TData>): void {
     this.context = context;
+    defineIcon();
     const store = context.pipeline.store;
     this.index = new TreeIndex(store, this.options);
     this.seedExpansion();

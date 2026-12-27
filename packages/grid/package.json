@@ -32,9 +32,7 @@
     "./dist/stack.js",
     "./src/layouts.ts",
     "./src/flow.ts",
-    "./src/stack.ts",
-    "./dist/modules/edit/editors.js",
-    "./src/modules/edit/editors.ts"
+    "./src/stack.ts"
   ],
   "publishConfig": {
     "access": "public",

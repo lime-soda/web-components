@@ -13,11 +13,15 @@ npm install @lime-soda/checkbox @lime-soda/tokens lit
 
 ```ts
 import '@lime-soda/tokens/variables.css';
-import '@lime-soda/checkbox';
+import '@lime-soda/checkbox/define';
 ```
 
 The stylesheet has the design tokens every component is made of. An application loads
 it once.
+
+`/define` registers the element. `@lime-soda/checkbox` alone has the class and registers
+nothing, so import that to extend `Checkbox`, or to call `defineCheckbox()` when you choose.
+A name that is already registered is left as it is.
 
 ## Example
 

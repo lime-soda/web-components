@@ -12,7 +12,7 @@ npm install @lime-soda/{{name}} @lime-soda/tokens lit
 
 ```ts
 import '@lime-soda/tokens/variables.css';
-import '@lime-soda/{{name}}';
+import '@lime-soda/{{name}}/define';
 ```
 
 ```html
@@ -21,6 +21,10 @@ import '@lime-soda/{{name}}';
 
 The stylesheet defines the design tokens every component is built on, and an
 application loads it once.
+
+`/define` registers the element. `@lime-soda/{{name}}` alone has the class and registers nothing, so
+import that to extend `{{pascalCase name}}`, or to call `define{{pascalCase name}}()` when you choose. A name that is
+already registered is left as it is.
 
 ## API
 

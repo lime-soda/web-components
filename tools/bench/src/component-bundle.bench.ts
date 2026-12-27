@@ -69,7 +69,7 @@ const kb = (n: number) => `${(n / 1024).toFixed(1)}kB`;
 
 describe('component bundles', () => {
   it('keeps the button within its budget', () => {
-    const code = bundle('@lime-soda/button', 'button');
+    const code = bundle('@lime-soda/button/define', 'button');
     const size = wire(code);
 
     // eslint-disable-next-line no-console -- the measurement is the point
@@ -81,22 +81,21 @@ describe('component bundles', () => {
     ).toBeLessThan(BUDGETS.button);
   });
 
-  it('registers the element when imported', () => {
-    // The published entry is meant to be the batteries-included one: importing
-    // it gives you a working `<ls-button>`. A `sideEffects: false` or a tree
-    // shake that dropped the registration would leave the element undefined.
-    // The tag name is the marker: `customElements.define` itself lives in Lit's
-    // decorator, which is external here.
-    const code = bundle('@lime-soda/button', 'button-registration');
+  it('registers the element from its define entry', () => {
+    // A `sideEffects` that forgot the entry would let a bundler drop it, and
+    // leave the element undefined.
+    expect(bundle('@lime-soda/button/define', 'button-define')).toContain('customElements.define');
+  });
 
-    expect(code).toContain('ls-button');
+  it('costs nothing when only the main entry is imported', () => {
+    expect(bundle('@lime-soda/button', 'button-main').trim()).toBe('');
   });
 
   it('leaves lit for the application to provide', () => {
     // Lit is a peer dependency. Bundling a copy into the component would give an
     // application two runtimes, and two component registries with it.
-    const code = bundle('@lime-soda/button', 'button-peer', []);
-    const withExternalLit = bundle('@lime-soda/button', 'button-external');
+    const code = bundle('@lime-soda/button/define', 'button-peer', []);
+    const withExternalLit = bundle('@lime-soda/button/define', 'button-external');
 
     expect(code.length).toBeGreaterThan(withExternalLit.length);
   });
