@@ -71,7 +71,7 @@ export const Themed: Story = {
       variant="primary"
       style="
         --icon-button-primary-background: var(--ls-color-background-info);
-        --icon-button-size-md-border-radius: var(--ls-radius-full);
+        --icon-button-size-md-radius: var(--ls-radius-full);
         --icon-button-size-md-padding: var(--ls-spacing-component-lg);
       "
     ></ls-icon-button>

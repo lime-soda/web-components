@@ -27,6 +27,7 @@ colours or sizes.
 | `--theme-color-<role>-background-subtle`                                   | `--ls-color-background-<role>-subtle`                             |
 | `--theme-color-<role>-text`                                                | `--ls-color-text-<role>`                                          |
 | `--theme-color-<role>-text-on-background`                                  | `--ls-color-text-on-<role>`                                       |
+| `--button-size-<size>-border-radius`                                       | `--button-size-<size>-radius`                                     |
 | `--button-variant-<variant>-*`                                             | `--button-<variant>-*`                                            |
 
 `<role>` is `primary`, `secondary`, `success`, `warning`, `error` or `info`, and
@@ -41,10 +42,12 @@ sed -E -i.bak \
   -e 's/--theme-color-(primary|secondary|success|warning|error|info)-(background|text)/--ls-color-\2-\1/g' \
   -e 's/--theme-/--ls-/g' \
   -e 's/--button-variant-/--button-/g' \
+  -e 's/(--button-size-(sm|md|lg))-border-radius/\1-radius/g' \
   -e 's/(^|[^A-Za-z0-9_-])--(color|size|font|motion)-/\1--ls-\2-/g' \
   styles.css
 ```
 
 In JavaScript, the token object loses its `theme` level (`tokens.theme.color.text` is
 `tokens.color.text`), and the button's exports lose `variant`
-(`tokens.variant.primaryBackground` is `tokens.primary.background`).
+(`tokens.variant.primaryBackground` is `tokens.primary.background`) and shorten
+`borderRadius` (`tokens.size.smBorderRadius` is `tokens.size.smRadius`).

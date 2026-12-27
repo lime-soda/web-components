@@ -55,7 +55,7 @@
           "$value": "{spacing.component.xs} {spacing.component.sm}",
           "$description": "Padding for small button"
         },
-        "borderRadius": {
+        "radius": {
           "$type": "dimension",
           "$value": "{radius.sm}",
           "$description": "Border radius for small button"
@@ -72,7 +72,7 @@
           "$value": "{spacing.component.sm} {spacing.component.md}",
           "$description": "Padding for medium button"
         },
-        "borderRadius": {
+        "radius": {
           "$type": "dimension",
           "$value": "{radius.md}",
           "$description": "Border radius for medium button"
@@ -89,7 +89,7 @@
           "$value": "{spacing.component.md} {spacing.component.lg}",
           "$description": "Padding for large button"
         },
-        "borderRadius": {
+        "radius": {
           "$type": "dimension",
           "$value": "{radius.md}",
           "$description": "Border radius for large button"

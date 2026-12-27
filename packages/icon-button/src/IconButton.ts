@@ -37,19 +37,19 @@ export class IconButton extends LitElement {
         &.sm {
           font: ${tokens.size.smTypography};
           padding: ${tokens.size.smPadding};
-          border-radius: ${tokens.size.smBorderRadius};
+          border-radius: ${tokens.size.smRadius};
         }
 
         &.md {
           font: ${tokens.size.mdTypography};
           padding: ${tokens.size.mdPadding};
-          border-radius: ${tokens.size.mdBorderRadius};
+          border-radius: ${tokens.size.mdRadius};
         }
 
         &.lg {
           font: ${tokens.size.lgTypography};
           padding: ${tokens.size.lgPadding};
-          border-radius: ${tokens.size.lgBorderRadius};
+          border-radius: ${tokens.size.lgRadius};
         }
 
         &.primary {

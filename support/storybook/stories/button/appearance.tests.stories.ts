@@ -77,7 +77,7 @@ export const Themed: Story = {
     <ls-button
       style="
         --button-primary-background: var(--ls-color-background-info);
-        --button-size-md-border-radius: var(--ls-radius-full);
+        --button-size-md-radius: var(--ls-radius-full);
         --button-size-md-padding: var(--ls-spacing-component-md) var(--ls-spacing-layout-xl);
       "
       >Buy</ls-button

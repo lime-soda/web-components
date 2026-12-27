@@ -54,7 +54,7 @@
           "$value": "{spacing.component.xs}",
           "$description": "Around the small icon, the same on every side"
         },
-        "borderRadius": {
+        "radius": {
           "$type": "dimension",
           "$value": "{radius.sm}",
           "$description": "Corner radius of the small icon button"
@@ -71,7 +71,7 @@
           "$value": "{spacing.component.sm}",
           "$description": "Around the medium icon, the same on every side"
         },
-        "borderRadius": {
+        "radius": {
           "$type": "dimension",
           "$value": "{radius.md}",
           "$description": "Corner radius of the medium icon button"
@@ -88,7 +88,7 @@
           "$value": "{spacing.component.md}",
           "$description": "Around the large icon, the same on every side"
         },
-        "borderRadius": {
+        "radius": {
           "$type": "dimension",
           "$value": "{radius.md}",
           "$description": "Corner radius of the large icon button"
