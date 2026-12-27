@@ -10,6 +10,8 @@ import * as tokens from '@lime-soda/tokens/button';
  */
 @customElement('ls-button')
 export class Button extends LitElement {
+  static override shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
+
   /** How big it is. */
   @property({ type: String })
   accessor size: 'sm' | 'md' | 'lg' = 'md';

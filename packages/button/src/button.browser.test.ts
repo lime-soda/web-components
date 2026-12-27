@@ -151,6 +151,19 @@ describe('disabled', () => {
   });
 });
 
+it('takes focus from focus(), and is then pressed by the keyboard', async () => {
+  const button = mount();
+  await button.updateComplete;
+  let clicks = 0;
+  button.addEventListener('click', () => (clicks += 1));
+
+  button.focus();
+  expect(button.shadowRoot!.activeElement).toBe(inner(button));
+
+  await userEvent.keyboard('{Enter}');
+  expect(clicks).toBe(1);
+});
+
 describe('focus ring', () => {
   it('uses the design system focus colour, not the primary accent', () => {
     // The ring is a keyboard-position signal, so it stays deliberately apart
