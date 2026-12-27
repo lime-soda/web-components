@@ -1,18 +1,18 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import '@lime-soda/icon';
-import { demoStoryParameters } from '../story-parameters.js';
+import readme from '../../../../packages/icon/README.md?raw';
+import { demoStoryParametersFor } from '../story-parameters.js';
 
 interface Args {
   name: string;
 }
 
-/** The one story with controls. */
 const meta: Meta<Args> = {
   component: 'ls-icon',
   title: 'Icon/Demo',
   tags: ['autodocs'],
-  parameters: demoStoryParameters,
+  parameters: demoStoryParametersFor(readme),
   render: ({ name }) => html`<ls-icon name=${name}></ls-icon>`,
   argTypes: {
     name: {

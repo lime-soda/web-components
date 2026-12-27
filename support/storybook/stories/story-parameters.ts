@@ -5,6 +5,24 @@ export const demoStoryParameters = {
 } as const;
 
 /**
+ * The same, with the opening of the component's README at the top of its docs page.
+ *
+ * Its links become plain text, as they lead to other files.
+ */
+export const demoStoryParametersFor = (readme: string) => ({
+  ...demoStoryParameters,
+  docs: {
+    description: {
+      component: readme
+        .replace(/^# .*\n/, '')
+        .split(/^## /m)[0]!
+        .replaceAll(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+        .trim(),
+    },
+  },
+});
+
+/**
  * What every test story's meta shares.
  *
  * No controls: these exist to be run, not adjusted. A controls panel on a test

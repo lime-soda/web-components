@@ -3,7 +3,8 @@ import { fn } from 'storybook/test';
 import { html } from 'lit';
 import '@lime-soda/checkbox';
 import { disabledControl, ariaLabelControl } from '../story-controls.js';
-import { demoStoryParameters } from '../story-parameters.js';
+import readme from '../../../../packages/checkbox/README.md?raw';
+import { demoStoryParametersFor } from '../story-parameters.js';
 
 interface Args {
   'aria-label': string;
@@ -13,12 +14,11 @@ interface Args {
   onChange: () => void;
 }
 
-/** The one story with controls. */
 const meta: Meta<Args> = {
   component: 'ls-checkbox',
   title: 'Checkbox/Demo',
   tags: ['autodocs'],
-  parameters: demoStoryParameters,
+  parameters: demoStoryParametersFor(readme),
   render: ({ 'aria-label': ariaLabel, checked, indeterminate, disabled, onChange }) =>
     html`<ls-checkbox
       aria-label=${ariaLabel}

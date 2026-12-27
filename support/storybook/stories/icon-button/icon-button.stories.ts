@@ -3,7 +3,8 @@ import { fn } from 'storybook/test';
 import { html } from 'lit';
 import '@lime-soda/icon-button';
 import { ariaLabelControl, choiceControl, disabledControl } from '../story-controls.js';
-import { demoStoryParameters } from '../story-parameters.js';
+import readme from '../../../../packages/icon-button/README.md?raw';
+import { demoStoryParametersFor } from '../story-parameters.js';
 
 interface Args {
   icon: string;
@@ -14,12 +15,11 @@ interface Args {
   onClick: () => void;
 }
 
-/** The one story with controls. */
 const meta: Meta<Args> = {
   component: 'ls-icon-button',
   title: 'Icon Button/Demo',
   tags: ['autodocs'],
-  parameters: demoStoryParameters,
+  parameters: demoStoryParametersFor(readme),
   render: ({ icon, 'aria-label': ariaLabel, size, variant, disabled, onClick }) =>
     html`<ls-icon-button
       icon=${icon}

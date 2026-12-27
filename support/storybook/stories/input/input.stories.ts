@@ -3,7 +3,8 @@ import { fn } from 'storybook/test';
 import { html } from 'lit';
 import '@lime-soda/input';
 import { choiceControl, disabledControl, ariaLabelControl } from '../story-controls.js';
-import { demoStoryParameters } from '../story-parameters.js';
+import readme from '../../../../packages/input/README.md?raw';
+import { demoStoryParametersFor } from '../story-parameters.js';
 
 interface Args {
   'aria-label': string;
@@ -15,19 +16,11 @@ interface Args {
   onInput: () => void;
 }
 
-/**
- * The one story with controls.
- *
- * The input is deliberately thin: it draws a box, holds a value and says what
- * it is. Keys belong to whoever places it — a cell editor wants Enter, Tab and
- * Escape, a filter wants its host never to see them — so there is nothing here
- * to configure about them.
- */
 const meta: Meta<Args> = {
   component: 'ls-input',
   title: 'Input/Demo',
   tags: ['autodocs'],
-  parameters: demoStoryParameters,
+  parameters: demoStoryParametersFor(readme),
   render: ({ 'aria-label': ariaLabel, placeholder, value, type, active, disabled, onInput }) =>
     html`<ls-input
       aria-label=${ariaLabel}

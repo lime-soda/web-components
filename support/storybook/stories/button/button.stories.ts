@@ -3,7 +3,8 @@ import { fn } from 'storybook/test';
 import { html } from 'lit';
 import '@lime-soda/button';
 import { choiceControl, disabledControl } from '../story-controls.js';
-import { demoStoryParameters } from '../story-parameters.js';
+import readme from '../../../../packages/button/README.md?raw';
+import { demoStoryParametersFor } from '../story-parameters.js';
 
 interface Args {
   content: string;
@@ -13,25 +14,11 @@ interface Args {
   onClick: () => void;
 }
 
-/**
- * The one story with controls.
- *
- * Every property the button has is a control, so the way to see a secondary
- * large button is to ask for one rather than to find the story someone wrote
- * for it. The file used to hold nine stories, four of which differed only in
- * which variant they hard-coded — a gallery that had to be extended by hand
- * every time the component gained an option, and which said nothing a control
- * could not.
- *
- * What is left of that gallery is next door, under Tests, where the pictures
- * Chromatic compares are grouped and where nobody is invited to change the
- * arguments they were captured with.
- */
 const meta: Meta<Args> = {
   component: 'ls-button',
   title: 'Button/Demo',
   tags: ['autodocs'],
-  parameters: demoStoryParameters,
+  parameters: demoStoryParametersFor(readme),
   render: ({ content, disabled, onClick, size, variant }) =>
     html`<ls-button size=${size} variant=${variant} ?disabled=${disabled} @click=${onClick}
       >${content}</ls-button
