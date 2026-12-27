@@ -6,8 +6,8 @@ import { iconTemplate } from './icons.js';
 /**
  * An icon, by name.
  *
- * Hidden from assistive technology unless it has a `label`, because most icons
- * sit beside text, or inside a control, that already says what they mean.
+ * Always hidden from assistive technology. What an icon means is for the text
+ * beside it, or the control it sits in, to say.
  *
  * @csspart icon - The `<svg>`
  *
@@ -38,12 +38,8 @@ export class Icon extends LitElement {
   @property({ reflect: true })
   accessor name = '';
 
-  /** What the icon means, when nothing beside it says so. */
-  @property()
-  accessor label = '';
-
   override render(): unknown {
-    return iconTemplate(this.name, this.label);
+    return iconTemplate(this.name);
   }
 }
 

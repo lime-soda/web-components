@@ -30,7 +30,7 @@ export function registerIcons(added: Readonly<Record<string, SVGTemplateResult>>
  * Lighter than an `ls-icon` where there may be thousands, such as the tick of a
  * checkbox in a grid. It has no size of its own: the component gives it one.
  */
-export function iconTemplate(name: string, label = ''): TemplateResult | typeof nothing {
+export function iconTemplate(name: string): TemplateResult | typeof nothing {
   const shape = icons.get(name);
   if (!shape) return nothing;
 
@@ -42,9 +42,7 @@ export function iconTemplate(name: string, label = ''): TemplateResult | typeof 
     stroke-width="2"
     stroke-linecap="round"
     stroke-linejoin="round"
-    role=${label ? 'img' : nothing}
-    aria-label=${label || nothing}
-    aria-hidden=${label ? nothing : 'true'}
+    aria-hidden="true"
   >
     ${shape}
   </svg>`;

@@ -22,8 +22,8 @@ import '@lime-soda/icon';
 The stylesheet defines the design tokens every component is built on, and an
 application loads it once.
 
-An icon is hidden from assistive technology, because most sit beside text that
-says the same thing. Give one that stands alone a `label`.
+An icon is always hidden from assistive technology. Say what it means in the text
+beside it, or in the name of the control it sits in.
 
 ## Icons
 
@@ -45,10 +45,9 @@ drawn.
 
 ## API
 
-| Name    | Type     | Default | Description                                               |
-| ------- | -------- | ------- | --------------------------------------------------------- |
-| `name`  | `string` | `''`    | Which icon to draw. A name it does not know draws nothing |
-| `label` | `string` | `''`    | What the icon means, when nothing beside it says so       |
+| Name   | Type     | Default | Description                                               |
+| ------ | -------- | ------- | --------------------------------------------------------- |
+| `name` | `string` | `''`    | Which icon to draw. A name it does not know draws nothing |
 
 ## Styling
 

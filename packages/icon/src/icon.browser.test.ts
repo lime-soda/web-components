@@ -29,15 +29,9 @@ it.each(['arrow-down', 'arrow-up', 'check', 'chevron-right', 'minus'])('draws %s
   expect(drawn(icon)!.querySelector('path')!.getTotalLength()).toBeGreaterThan(0);
 });
 
-it('is hidden from assistive technology until it has a label', async () => {
+it('is hidden from assistive technology', async () => {
   const icon = await mount('<ls-icon name="check"></ls-icon>');
   expect(drawn(icon)!.getAttribute('aria-hidden')).toBe('true');
-
-  icon.label = 'Done';
-  await icon.updateComplete;
-
-  expect(drawn(icon)!.hasAttribute('aria-hidden')).toBe(false);
-  expect(drawn(icon)!.getAttribute('role')).toBe('img');
   const results = await axe.run(icon, { rules: { 'color-contrast': { enabled: false } } });
   expect(results.violations.map((violation) => violation.id)).toEqual([]);
 });
