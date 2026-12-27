@@ -117,10 +117,9 @@ export class CellFlashModule<TData = unknown> implements GridModule<TData> {
     const duration = readNumber(cell, tokens.flash.duration) ?? DEFAULT_DURATION;
     const easing = readToken(cell, tokens.flash.easing) || 'linear';
 
-    const animation = cell.animate(
-      [{ backgroundColor: colour }, { backgroundColor: 'transparent' }],
-      { duration, easing },
-    );
+    // Only where it starts, so that it ends at whatever the cell's background is.
+    // Ending at transparent hid a selected row's until the flash was over.
+    const animation = cell.animate([{ backgroundColor: colour, offset: 0 }], { duration, easing });
 
     animation.onfinish = () => this.running.delete(key);
     animation.oncancel = () => this.running.delete(key);
