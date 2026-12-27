@@ -25,6 +25,7 @@ docs, which are committed. A page says where each goes and what it is of:
 | `api element <tag> [table]` | An element's attributes, methods, events and so on, or one such as `events`       |
 | `api tokens <tag>`          | Its CSS custom properties, and what each is set to                                |
 | `api type <Name> [folder]`  | An interface's members, or only those declared in a folder of the package's `src` |
+| `api theme <group>`         | The theme's tokens in a group, such as `color`                                    |
 
 A description is the first paragraph of the comment in the source. So to change what a table
 says, change the comment.

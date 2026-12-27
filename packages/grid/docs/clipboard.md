@@ -38,7 +38,9 @@ Values are written as they read on screen, with each column's `valueFormatter`.
 | `filtered` | The rows the filter shows, including those in closed groups |
 | `all`      | Every row, filtered out or not                              |
 
-All are in the order the grid is sorted in.
+All are in the order the grid is sorted in. The headings of a [tree](./tree.md) are rows, so they
+are included unless the filter leaves them out, or they are not selected. The checkbox column
+never is.
 
 ## Options
 

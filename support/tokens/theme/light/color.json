@@ -16,71 +16,83 @@
       },
       "primary": {
         "$value": "{color.teal.600}",
-        "$description": "Teal background"
+        "$description": "The main colour, behind a main action"
       },
       "primaryHover": {
         "$value": "{color.teal.700}",
-        "$description": "Background on hover"
+        "$description": "The same, on hover"
       },
       "primaryActive": {
         "$value": "{color.teal.800}",
-        "$description": "Background when active"
+        "$description": "The same, while pressed"
       },
       "primarySubtle": {
         "$value": "{color.teal.50}",
-        "$description": "Subtle background wash"
+        "$description": "A light wash of it"
       },
       "secondary": {
         "$value": "{color.taupe.600}",
-        "$description": "Taupe background"
+        "$description": "The second colour, behind a lesser action"
       },
       "secondaryHover": {
         "$value": "{color.taupe.700}",
-        "$description": "Background on hover"
+        "$description": "The same, on hover"
       },
       "secondaryActive": {
         "$value": "{color.taupe.800}",
-        "$description": "Background when active"
+        "$description": "The same, while pressed"
       },
       "secondarySubtle": {
         "$value": "{color.taupe.50}",
-        "$description": "Subtle background wash"
+        "$description": "A light wash of it"
       },
       "success": {
-        "$value": "{color.emerald.600}"
+        "$value": "{color.emerald.600}",
+        "$description": "Behind something that went well"
       },
       "successHover": {
-        "$value": "{color.emerald.700}"
+        "$value": "{color.emerald.700}",
+        "$description": "The same, on hover"
       },
       "successSubtle": {
-        "$value": "{color.emerald.50}"
+        "$value": "{color.emerald.50}",
+        "$description": "A light wash behind something that went well"
       },
       "warning": {
-        "$value": "{color.amber.600}"
+        "$value": "{color.amber.600}",
+        "$description": "Behind something to be careful of"
       },
       "warningHover": {
-        "$value": "{color.amber.700}"
+        "$value": "{color.amber.700}",
+        "$description": "The same, on hover"
       },
       "warningSubtle": {
-        "$value": "{color.amber.50}"
+        "$value": "{color.amber.50}",
+        "$description": "A light wash behind something to be careful of"
       },
       "error": {
-        "$value": "{color.red.600}"
+        "$value": "{color.red.600}",
+        "$description": "Behind something that went wrong"
       },
       "errorHover": {
-        "$value": "{color.red.700}"
+        "$value": "{color.red.700}",
+        "$description": "The same, on hover"
       },
       "errorSubtle": {
-        "$value": "{color.red.50}"
+        "$value": "{color.red.50}",
+        "$description": "A light wash behind something that went wrong"
       },
       "info": {
-        "$value": "{color.blue.600}"
+        "$value": "{color.blue.600}",
+        "$description": "Behind something worth knowing"
       },
       "infoHover": {
-        "$value": "{color.blue.700}"
+        "$value": "{color.blue.700}",
+        "$description": "The same, on hover"
       },
       "infoSubtle": {
-        "$value": "{color.blue.50}"
+        "$value": "{color.blue.50}",
+        "$description": "A light wash behind something worth knowing"
       }
     },
     "text": {
@@ -98,47 +110,54 @@
       },
       "primary": {
         "$value": "{color.teal.700}",
-        "$description": "Text colour on a plain background"
+        "$description": "Text in the main colour, on a plain background"
       },
       "onPrimary": {
         "$value": "{color.white}",
-        "$description": "Text colour on the accent background"
+        "$description": "Text on the primary background"
       },
       "secondary": {
         "$value": "{color.taupe.700}",
-        "$description": "Text colour on a plain background"
+        "$description": "Text in the second colour, on a plain background"
       },
       "onSecondary": {
         "$value": "{color.white}",
-        "$description": "Text colour on the accent background"
+        "$description": "Text on the secondary background"
       },
       "success": {
-        "$value": "{color.emerald.700}"
+        "$value": "{color.emerald.700}",
+        "$description": "Text about something that went well, on a plain background"
       },
       "warning": {
-        "$value": "{color.amber.700}"
+        "$value": "{color.amber.700}",
+        "$description": "Text about something to be careful of, on a plain background"
       },
       "error": {
-        "$value": "{color.red.700}"
+        "$value": "{color.red.700}",
+        "$description": "Text about something that went wrong, on a plain background"
       },
       "info": {
-        "$value": "{color.blue.700}"
+        "$value": "{color.blue.700}",
+        "$description": "Text about something worth knowing, on a plain background"
       }
     },
     "border": {
       "default": {
-        "$value": "{color.gray.200}"
+        "$value": "{color.gray.200}",
+        "$description": "Lines and outlines"
       },
       "muted": {
-        "$value": "{color.gray.100}"
+        "$value": "{color.gray.100}",
+        "$description": "A fainter line"
       },
       "strong": {
-        "$value": "{color.gray.300}"
+        "$value": "{color.gray.300}",
+        "$description": "A stronger line"
       }
     },
     "accent": {
       "$value": "{color.background.primary}",
-      "$description": "Colour of a control in its selected state \u2014 a ticked checkbox, a chosen radio, a range thumb. Follows the primary by default; retarget it here to move every such control at once"
+      "$description": "Colour of a control in its selected state — a ticked checkbox, a chosen radio, a range thumb. Follows the primary by default; retarget it here to move every such control at once"
     },
     "accentSubtle": {
       "$value": "color-mix(in srgb, {color.background.primary} 12%, transparent)",

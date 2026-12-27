@@ -31,6 +31,11 @@ grid.addEventListener('ls-grid-cell-value-changed', async ({ detail }) => {
 });
 ```
 
+## While values are changing
+
+An open editor is left alone when an update arrives for its row. Saving changes that one value
+and keeps the newest of the others. If the update changed the same value, the reader's wins.
+
 ## With the keyboard and mouse
 
 | To           | Do                                                                   |
@@ -51,6 +56,9 @@ grid.addEventListener('ls-grid-cell-value-changed', async ({ detail }) => {
 | `date`      | A date field   | The kind of value the cell had, or `undefined` when emptied |
 | `boolean`   | A checkbox     | `true` or `false`                                           |
 
+A date held as text is saved as `yyyy-mm-dd` if that is how it was written, and otherwise as a
+full ISO timestamp.
+
 Text that is not a number or a date is never saved, and the cell keeps the value it had.
 Typing does not open a date or a boolean cell.
 
@@ -68,6 +76,9 @@ column with a `valueGetter` needs one, as it has no field to write to.
     typeof value === 'number' && value > 0 ? { ...data, price: value } : undefined,
 }
 ```
+
+When it is refused, the editor closes and the cell shows the value it had. Nothing tells the
+reader why, so show a message of your own.
 
 ## Your own editor
 
@@ -98,6 +109,9 @@ customElements.define('side-editor', SideEditor);
 ```ts
 { field: 'side', editable: true, cellEditor: 'side-editor' }
 ```
+
+The grid puts focus on the first field in it. For anything else, override `focusEditor()`. The
+editor is as big as the cell, so give it `styles` that fill it.
 
 The value is saved when the cell closes. Call `this.rejectValue()` while what is entered is
 not a value, so that nothing is.

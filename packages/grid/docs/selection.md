@@ -73,6 +73,9 @@ grid.gridOptions = {
 Selecting a heading then selects its rows, and the heading's checkbox shows a dash when only
 some of them are. `selected` holds those rows and not the heading.
 
+Give both modules the same `getParentId`. They do not share it, because either can be used
+without the other.
+
 `scope` in `treeSelection` says what a heading stands for:
 
 | `scope`                          | Selecting a heading selects                              |

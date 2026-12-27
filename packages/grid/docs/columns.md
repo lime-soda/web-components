@@ -35,7 +35,7 @@ get.
 | `date`               | left    | a date in the reader's locale, from a `Date`, a timestamp or a string |
 | `boolean`            | centre  | Yes or No                                                             |
 
-`align` changes the edge alone. An empty value shows nothing.
+`align` changes the edge alone. An `undefined` or `null` value shows nothing.
 
 ## Formatting a value
 
@@ -46,14 +46,17 @@ and flashing use the value itself.
 {
   field: 'price',
   valueType: 'number',
-  valueFormatter: ({ value }) => (value as number).toFixed(3),
+  valueFormatter: ({ value }) => (typeof value === 'number' ? value.toFixed(3) : ''),
 }
 ```
+
+It is called for empty cells as well, so return `''` for those. The heading rows of a
+[tree](./tree.md) are the usual case.
 
 ## Working a value out
 
 `valueGetter` is for a column that is not simply a field. Give it a `colId`, as it has no
-field to be named after:
+field to be named after. It can return `undefined` for a row that has no such value.
 
 ```ts
 {
@@ -75,7 +78,7 @@ import type { ColumnDef, ColumnDefs } from '@lime-soda/grid';
 const price: ColumnDef<Quote, number> = {
   field: 'price',
   valueType: 'number',
-  valueFormatter: ({ value }) => (value ?? 0).toFixed(3),
+  valueFormatter: ({ value }) => value?.toFixed(3) ?? '',
 };
 
 const columns: ColumnDefs<Quote> = [{ field: 'instrument' }, price];

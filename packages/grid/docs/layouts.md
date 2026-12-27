@@ -11,6 +11,12 @@ import '@lime-soda/grid/layouts';
 grid.gridOptions = { columns, layout: 'stack' };
 ```
 
+To change it while the grid is on screen:
+
+```ts
+grid.gridOptions = { ...grid.gridOptions!, layout: 'flow' };
+```
+
 Both work with every module, and only the rows on screen are in the page.
 
 ## Which import
@@ -27,16 +33,23 @@ One alone saves about 0.3 kB.
 
 ## Size
 
-The grid takes the size of the element, so give it a height:
+The grid takes the size of its element, so give it a height. To fill what is left of the window
+under a toolbar:
 
 ```css
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  margin: 0;
+}
 ls-grid {
-  height: 100%;
+  flex: 1;
+  min-height: 0; /* so that it can be smaller than its rows */
 }
 ```
 
-A percentage needs a height on the element around it. In a flex or grid container, give
-the grid `min-height: 0` so that it can shrink.
+`height: 100%` works as well, if the element around it has a height.
 
 In `flow`, a block is as wide as its columns' widths added up.
 

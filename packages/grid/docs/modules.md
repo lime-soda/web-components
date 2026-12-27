@@ -55,11 +55,26 @@ If `grid.api.setSortModel` is a type error, `@lime-soda/grid/sort` is not import
 ## Saving what the reader has done
 
 ```ts
-localStorage.setItem('grid', JSON.stringify(grid.api.getState()));
+import type { GridState } from '@lime-soda/grid';
 
-const saved = localStorage.getItem('grid');
-if (saved) grid.api.setState(JSON.parse(saved));
+const save = () => localStorage.setItem('grid', JSON.stringify(grid.api.getState()));
+
+grid.addEventListener('ls-grid-ready', () => {
+  const saved = localStorage.getItem('grid');
+  if (saved) grid.api.setState(JSON.parse(saved) as GridState);
+
+  grid.addEventListener('ls-grid-sort-changed', save);
+  grid.addEventListener('ls-grid-selection-changed', save);
+  grid.addEventListener('ls-grid-expansion-changed', save);
+});
 ```
+
+Restore once the rows are loaded. With the example above, set `rowData` before the grid is
+ready. If the rows come later, set them, wait for `grid.updateComplete` and then restore.
+Otherwise a tree's `defaultExpanded` opens the rows as they arrive, over what was saved.
+
+`setState` sends the same events as a reader's change would. Ids of rows that no longer exist
+are kept, so check them if you use `getSelectedRows()` straight after.
 
 | Key         | Holds                    |
 | ----------- | ------------------------ |

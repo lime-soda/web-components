@@ -66,7 +66,8 @@ save.addEventListener('click', () => console.log(input.value));
 ```
 
 TypeScript knows each element by its tag name, so `querySelector('ls-input')` has the
-right type once the package is imported.
+right type once the package is imported. To find one by its id, name the class:
+`querySelector<Input>('#instrument')`, with `import type { Input } from '@lime-soda/input'`.
 
 ## What they have in common
 

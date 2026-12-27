@@ -34,8 +34,8 @@ up.addEventListener('click', () => console.log('up'));
 It always needs an `aria-label` or `aria-labelledby`, because an icon says nothing to a
 screen reader. Without one it warns in the console.
 
-The icons are those of [`@lime-soda/icon`](../icon/). To add one, install that package and
-use its `registerIcons`.
+The icons are those of [`@lime-soda/icon`](../icon/). [To add one](../icon/#icons),
+install that package and use its `registerIcons`.
 
 ## API
 

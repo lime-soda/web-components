@@ -22,6 +22,7 @@ import path from 'node:path';
  * - `type <Name> [folder]`: an interface's members, from the package's source.
  *   With a folder, only those declared in it, which is how the options and
  *   methods that one grid module adds are listed.
+ * - `theme <group>`: the tokens in one group of the theme, such as `color`.
  *
  * `--check` writes nothing, and fails if a page is out of date.
  */
@@ -258,7 +259,42 @@ function memberRow(member) {
   return { label: `${name}${optional}`, value: choices.get(value) ?? value, description };
 }
 
-const KINDS = { element, tokens, type };
+/** The tokens an application can use for its own styles, from one theme file. */
+function theme(_, group) {
+  const read = (file) => JSON.parse(readFileSync(path.join(ROOT, 'support/tokens', file), 'utf8'));
+  const primitives = read('definitions/size.json');
+  const valueOf = (reference) =>
+    typeof reference === 'string' && reference.startsWith('{size.')
+      ? reference
+          .slice(1, -1)
+          .split('.')
+          .reduce((node, key) => node?.[key], primitives)?.$value
+      : undefined;
+
+  const rows = [];
+  const walk = (node, names) => {
+    if (node.$value !== undefined) {
+      const name = names.join('-').replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+      rows.push([
+        code(`--ls-${name}`),
+        code(valueOf(node.$value)),
+        summary(node.$description).split('. ')[0],
+      ]);
+      return;
+    }
+    for (const [key, child] of Object.entries(node)) {
+      if (!key.startsWith('$')) walk(child, [...names, key]);
+    }
+  };
+  for (const file of glob.sync('support/tokens/theme/light/*.json', { cwd: ROOT }).sort()) {
+    const groups = read(path.relative('support/tokens', file));
+    if (groups[group]) walk(groups[group], [group]);
+  }
+  if (rows.length === 0) throw new Error(`No theme tokens in ${group}`);
+  return table(['Property', 'Value', 'Use'], rows);
+}
+
+const KINDS = { element, tokens, type, theme };
 
 /** Spacing aside, as the formatter pads a table to line its columns up. */
 const words = (text) => text.replace(/-{3,}/g, '---').replace(/\s+/g, ' ');

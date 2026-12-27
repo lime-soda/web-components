@@ -22,7 +22,13 @@ show it again later, hide it with CSS instead, or make a new one.
 
 ## Options
 
-`grid.gridOptions`. To change something, set a new object. What it leaves out stays as it was.
+`grid.gridOptions`. To change something later, set a new object with everything in it:
+
+```ts
+grid.gridOptions = { ...grid.gridOptions!, layout: 'stack' };
+```
+
+The rows, and what the reader has sorted, selected or opened, are kept.
 
 <!-- api type CoreGridOptions -->
 
@@ -89,6 +95,7 @@ Sent from the element. They bubble.
 
 <!-- /api -->
 
-`ls-grid-ready` has `{ api }` as its `detail`, and `ls-grid-data-changed` has `{ result }`, the
+`ls-grid-ready` has `{ api }` as its `detail`, but its type does not know your row. Use `grid.api`,
+which does. `ls-grid-data-changed` has `{ result }`, the
 [result of the transaction](./rows.md#a-transaction-and-its-result). It is sent when the rows are
 changed through the api. The page of each module has the `detail` of its events.

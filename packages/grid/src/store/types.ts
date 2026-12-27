@@ -11,8 +11,11 @@ export interface RowNode<TData = unknown> {
 }
 
 export interface RowTransaction<TData = unknown> {
+  /** Rows to add. One whose id is already there replaces that row. */
   readonly add?: readonly TData[];
+  /** Rows to replace, each a whole new object. Ids not in the grid are ignored. */
   readonly update?: readonly TData[];
+  /** Ids of rows to remove. */
   readonly remove?: readonly string[];
 }
 
@@ -25,9 +28,13 @@ export interface RowTransaction<TData = unknown> {
  * as the first is what makes naive grids drop frames.
  */
 export interface TransactionResult {
+  /** Ids of the rows added. */
   readonly added: readonly string[];
+  /** Ids of the rows replaced. */
   readonly updated: readonly string[];
+  /** Ids of the rows removed. */
   readonly removed: readonly string[];
+  /** Whether rows were added, removed or all replaced, rather than only changed. */
   readonly structural: boolean;
   /**
    * Data keys whose values changed across all updated rows, or `'*'` when a row's

@@ -29,7 +29,9 @@ There is one filter. To filter by several things, test for all of them in one fu
 Rows are tested again as they change. If the function reads something outside the row, and
 that changes, set a new function or call `grid.api.refresh()`.
 
-In a [tree](./tree.md), a row that passes keeps the rows above it on screen.
+In a [tree](./tree.md), headings are tested like any other row. A row that passes keeps the
+headings above it on screen, so return `false` for headings to show only those with a match. A
+heading that passes does not bring its rows with it: test for their parent if they should stay.
 
 The filter is not in `getState()`, because a function cannot be saved. Save the values it
 was made from.

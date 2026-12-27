@@ -30,6 +30,24 @@ the rows above it. One of them is needed.
 The grid does not add up a group's values. Put a total in the heading's own row, and send an
 update when it changes.
 
+Every column and function is given the headings as well as the rows under them. If the two are
+different types, say so, and test for which one you have:
+
+```ts
+type Row =
+  | { kind: 'heading'; id: string; name: string }
+  | { kind: 'quote'; id: string; name: string; groupId: string; bid: number; offer: number };
+
+const spread: ColumnDef<Row, number | undefined> = {
+  colId: 'spread',
+  valueType: 'number',
+  valueGetter: ({ data }) => (data.kind === 'quote' ? data.offer - data.bid : undefined),
+};
+const getParentId = (row: Row) => (row.kind === 'quote' ? row.groupId : null);
+```
+
+To keep headings from being [edited](./editing.md), use the same test in `editable`.
+
 Rows are sorted within their parent. To select a whole group by its heading, see
 [Selection](./selection.md#groups).
 

@@ -59,11 +59,11 @@ The grid may hold newer rows than the array you gave it, after a transaction or 
 
 <!-- api type RowTransaction -->
 
-| Name      | Type                |
-| --------- | ------------------- |
-| `add?`    | `readonly TData[]`  |
-| `update?` | `readonly TData[]`  |
-| `remove?` | `readonly string[]` |
+| Name      | Type                | Description                                                                |
+| --------- | ------------------- | -------------------------------------------------------------------------- |
+| `add?`    | `readonly TData[]`  | Rows to add. One whose id is already there replaces that row.              |
+| `update?` | `readonly TData[]`  | Rows to replace, each a whole new object. Ids not in the grid are ignored. |
+| `remove?` | `readonly string[]` | Ids of rows to remove.                                                     |
 
 <!-- /api -->
 
@@ -74,10 +74,10 @@ as `detail.result`:
 
 | Name            | Type                  | Description                                                                                                                                                                                                                                         |
 | --------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `added`         | `readonly string[]`   |                                                                                                                                                                                                                                                     |
-| `updated`       | `readonly string[]`   |                                                                                                                                                                                                                                                     |
-| `removed`       | `readonly string[]`   |                                                                                                                                                                                                                                                     |
-| `structural`    | `boolean`             |                                                                                                                                                                                                                                                     |
+| `added`         | `readonly string[]`   | Ids of the rows added.                                                                                                                                                                                                                              |
+| `updated`       | `readonly string[]`   | Ids of the rows replaced.                                                                                                                                                                                                                           |
+| `removed`       | `readonly string[]`   | Ids of the rows removed.                                                                                                                                                                                                                            |
+| `structural`    | `boolean`             | Whether rows were added, removed or all replaced, rather than only changed.                                                                                                                                                                         |
 | `fieldsChanged` | `ReadonlySet<string>` | Data keys whose values changed across all updated rows, or `'*'` when a row's data was not a plain object. Projection stages match this against their declared dependencies so a price tick re-runs the sort only when price is an active sort key. |
 
 <!-- /api -->

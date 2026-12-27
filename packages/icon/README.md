@@ -29,7 +29,7 @@ it once.
 ## Icons
 
 It comes with the ones the other components use: `arrow-down`, `arrow-up`, `check`,
-`chevron-right` and `minus`. Add your own before they are first drawn:
+`chevron-right` and `minus`. Add your own:
 
 ```ts
 import { registerIcons } from '@lime-soda/icon';
@@ -37,6 +37,10 @@ import { svg } from 'lit';
 
 registerIcons({ close: svg`<path d="M4 4l8 8M12 4l-8 8" />` });
 ```
+
+Register it before it is first drawn, as an icon on the page is not drawn again. An element
+already in the HTML is drawn as soon as its component is imported, so put this in a file of its
+own and import that file before the components.
 
 Draw it on a 16 by 16 grid, as shapes and without the `<svg>` around them. Shapes are
 outlined in the icon's colour. For a solid one, set `fill="currentColor"` on the shape.

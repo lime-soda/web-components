@@ -32,7 +32,8 @@ checkbox.addEventListener('ls-change', (event) => {
 });
 ```
 
-`ls-change` does not bubble, so listen on the element itself.
+`ls-change` does not bubble, so listen on the element itself. It is sent just before `checked`
+changes, so read the new state from `event.detail.checked`.
 
 ## Name
 
