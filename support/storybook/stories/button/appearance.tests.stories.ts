@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
-import { userEvent } from 'storybook/test';
 import { html } from 'lit';
 import '@lime-soda/button';
+import { focusByKeyboard } from '../shadow-queries.js';
 import { visualStoryParameters } from '../story-parameters.js';
 
 /**
@@ -31,13 +31,16 @@ type Story = StoryObj;
 const SIZES = ['sm', 'md', 'lg'] as const;
 const VARIANTS = ['primary', 'secondary', 'outline', 'ghost'] as const;
 
-/** One image holding every combination, so a change to any of them is obvious. */
+/** One row for each variant: its sizes, then disabled. One image, so a change to any of them is obvious. */
 const everyCombination = () => html`
-  <div style="display: grid; gap: 1rem; grid-template-columns: repeat(3, max-content);">
-    ${VARIANTS.map((variant) =>
-      SIZES.map(
-        (size) => html`<ls-button size=${size} variant=${variant}>${variant} ${size}</ls-button>`,
-      ),
+  <div style="display: grid; gap: 1rem; grid-template-columns: repeat(4, max-content);">
+    ${VARIANTS.map(
+      (variant) => html`
+        ${SIZES.map(
+          (size) => html`<ls-button size=${size} variant=${variant}>${variant} ${size}</ls-button>`,
+        )}
+        <ls-button variant=${variant} disabled>${variant} disabled</ls-button>
+      `,
     )}
   </div>
 `;
@@ -59,27 +62,25 @@ export const EveryVariantAtEverySizeDark: Story = {
   render: everyCombination,
 };
 
-export const Disabled: Story = {
-  globals: { theme: 'light' },
-  render: () => html`
-    <div style="display: flex; gap: 1rem;">
-      ${VARIANTS.map((variant) => html`<ls-button variant=${variant} disabled>${variant}</ls-button>`)}
-    </div>
-  `,
-};
-
 export const TheFocusRing: Story = {
   globals: { theme: 'light' },
   // The ring sits outside the button by its offset, so the story gives it room
   // rather than letting it run into the crop edge.
   render: () => html`<div style="padding: 1.5rem"><ls-button>Buy</ls-button></div>`,
-  play: async ({ canvasElement }) => {
-    // Tabbed to, not clicked: `:focus-visible` is a modality heuristic and only
-    // keyboard focus matches it reliably. Whether a synthetic click does is
-    // undefined, which is what made the ring come and go between snapshots and
-    // flag a diff each time.
-    canvasElement.querySelector('ls-button')!.focus();
-    await userEvent.tab({ shift: true });
-    await userEvent.tab();
-  },
+  play: ({ canvasElement }) => focusByKeyboard(canvasElement.querySelector('ls-button')!),
+};
+
+/** Its tokens set on the element, which is how an application restyles it. */
+export const Themed: Story = {
+  globals: { theme: 'light' },
+  render: () => html`
+    <ls-button
+      style="
+        --button-primary-background: var(--ls-color-background-info);
+        --button-size-md-border-radius: var(--ls-radius-full);
+        --button-size-md-padding: var(--ls-spacing-component-md) var(--ls-spacing-layout-xl);
+      "
+      >Buy</ls-button
+    >
+  `,
 };

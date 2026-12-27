@@ -1,3 +1,5 @@
+import { expect } from 'storybook/test';
+
 /**
  * Role queries that cross shadow boundaries.
  *
@@ -347,4 +349,17 @@ export async function settleRenders(root: ParentNode, passes = 5): Promise<void>
     await Promise.all(pending);
     await new Promise((resolve) => requestAnimationFrame(resolve));
   }
+}
+
+/**
+ * Focuses a component with its focus ring showing.
+ *
+ * Asked for with `focusVisible`, as the browser otherwise decides by whether the
+ * mouse or the keyboard was used last. `userEvent.tab()` cannot do it: it does
+ * not see into a shadow root, and leaves the focus on the page.
+ */
+export async function focusByKeyboard(element: HTMLElement): Promise<void> {
+  element.focus({ focusVisible: true } as FocusOptions);
+  // Or the picture is of a component with no ring, and nothing says so.
+  await expect(activeElement()?.matches(':focus-visible')).toBe(true);
 }

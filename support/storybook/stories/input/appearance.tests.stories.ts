@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import '@lime-soda/input';
+import { focusByKeyboard } from '../shadow-queries.js';
 import { visualStoryParameters } from '../story-parameters.js';
 
 /**
@@ -25,8 +26,10 @@ const states = () => html`
     <ls-input aria-label="Holding a value" .value=${'UKT 4% 2030'}></ls-input>
     <ls-input aria-label="Active" .value=${'UKT'} active></ls-input>
     <ls-input aria-label="Disabled" .value=${'UKT'} disabled></ls-input>
+    <ls-input aria-label="Search" type="search" .value=${'UKT'}></ls-input>
     <ls-input aria-label="Number" type="number" .value=${'101.25'}></ls-input>
     <ls-input aria-label="Date" type="date" .value=${'2030-01-02'}></ls-input>
+    <ls-input aria-label="Date, empty" type="date"></ls-input>
   </div>
 `;
 
@@ -41,16 +44,26 @@ export const EveryStateDark: Story = {
   render: states,
 };
 
-export const RePointedByItsHost: Story = {
+export const TheFocusRing: Story = {
+  globals: { theme: 'light' },
+  render: () =>
+    html`<div style="padding: 1.5rem"><ls-input aria-label="Instrument"></ls-input></div>`,
+  play: ({ canvasElement }) => focusByKeyboard(canvasElement.querySelector('ls-input')!),
+};
+
+/** Its tokens set by whoever places it, as the grid does to make it a cell. */
+export const Themed: Story = {
   globals: { theme: 'light' },
   render: () => html`
-    <div style="display: flex; gap: 1rem; align-items: center;">
-      <ls-input aria-label="Default"></ls-input>
-      <ls-input
-        aria-label="As a cell editor"
-        .value=${'INS 0'}
-        style="--input-border-width: 0; --input-radius: 0; --input-padding: 0 8px; --input-focus-width: 0;"
-      ></ls-input>
-    </div>
+    <ls-input
+      aria-label="As a cell editor"
+      .value=${'INS 0'}
+      style="
+        --input-border-width: 0;
+        --input-focus-width: 0;
+        --input-padding: 0 var(--ls-spacing-component-md);
+        --input-radius: 0;
+      "
+    ></ls-input>
   `,
 };

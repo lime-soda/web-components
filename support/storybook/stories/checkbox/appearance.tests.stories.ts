@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import '@lime-soda/checkbox';
+import { focusByKeyboard } from '../shadow-queries.js';
 import { visualStoryParameters } from '../story-parameters.js';
 
 /** The pictures Chromatic compares. */
@@ -27,13 +28,25 @@ export const EveryState: Story = { globals: { theme: 'light' }, render: states }
 
 export const EveryStateDark: Story = { globals: { theme: 'dark' }, render: states };
 
-export const RePointedByItsHost: Story = {
+export const TheFocusRing: Story = {
+  globals: { theme: 'light' },
+  render: () =>
+    html`<div style="padding: 1.5rem"><ls-checkbox aria-label="Select"></ls-checkbox></div>`,
+  play: ({ canvasElement }) => focusByKeyboard(canvasElement.querySelector('ls-checkbox')!),
+};
+
+/** Its tokens set on the element, which is how an application restyles it. */
+export const Themed: Story = {
   globals: { theme: 'light' },
   render: () => html`
     <ls-checkbox
       aria-label="Large and round"
       checked
-      style="--checkbox-size: 32px; --checkbox-radius: 50%; --checkbox-background-checked: #7c2d12"
+      style="
+        --checkbox-background-checked: var(--ls-color-background-info);
+        --checkbox-radius: var(--ls-radius-full);
+        --checkbox-size: var(--ls-size-space-8);
+      "
     ></ls-checkbox>
   `,
 };

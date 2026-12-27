@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
-import '@lime-soda/button';
 import '@lime-soda/icon-button';
+import { focusByKeyboard } from '../shadow-queries.js';
 import { visualStoryParameters } from '../story-parameters.js';
 
 /** The pictures Chromatic compares. */
@@ -16,26 +16,19 @@ type Story = StoryObj;
 const SIZES = ['sm', 'md', 'lg'] as const;
 const VARIANTS = ['primary', 'secondary', 'outline', 'ghost'] as const;
 
-/** Each beside a text button of its size, which it should be as tall as. */
+/** One row for each variant: its sizes, then disabled. */
 const everyCombination = () => html`
-  <div style="display: grid; gap: 1rem; grid-template-columns: repeat(3, max-content);">
-    ${VARIANTS.map((variant) =>
-      SIZES.map(
-        (size) => html`
-          <div style="display: flex; gap: 0.5rem;">
-            <ls-icon-button
-              icon="arrow-up"
-              aria-label="${variant} ${size}"
-              size=${size}
-              variant=${variant}
-            ></ls-icon-button>
-            <ls-button size=${size} variant=${variant}>${variant}</ls-button>
-          </div>
-        `,
-      ),
-    )}
+  <div style="display: grid; gap: 1rem; grid-template-columns: repeat(4, max-content);">
     ${VARIANTS.map(
       (variant) => html`
+        ${SIZES.map(
+          (size) => html`<ls-icon-button
+            icon="arrow-up"
+            aria-label="${variant} ${size}"
+            size=${size}
+            variant=${variant}
+          ></ls-icon-button>`,
+        )}
         <ls-icon-button
           icon="arrow-up"
           aria-label="${variant} disabled"
@@ -56,4 +49,31 @@ export const EveryVariantAtEverySize: Story = {
 export const EveryVariantAtEverySizeDark: Story = {
   globals: { theme: 'dark' },
   render: everyCombination,
+};
+
+export const TheFocusRing: Story = {
+  globals: { theme: 'light' },
+  render: () => html`
+    <div style="padding: 1.5rem">
+      <ls-icon-button icon="arrow-up" aria-label="Move up"></ls-icon-button>
+    </div>
+  `,
+  play: ({ canvasElement }) => focusByKeyboard(canvasElement.querySelector('ls-icon-button')!),
+};
+
+/** Its tokens set on the element, which is how an application restyles it. */
+export const Themed: Story = {
+  globals: { theme: 'light' },
+  render: () => html`
+    <ls-icon-button
+      icon="arrow-up"
+      aria-label="Move up"
+      variant="primary"
+      style="
+        --icon-button-primary-background: var(--ls-color-background-info);
+        --icon-button-size-md-border-radius: var(--ls-radius-full);
+        --icon-button-size-md-padding: var(--ls-spacing-component-lg);
+      "
+    ></ls-icon-button>
+  `,
 };
