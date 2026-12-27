@@ -19,7 +19,8 @@
   "author": "Phil Parsons",
   "license": "MIT",
   "dependencies": {
-    "@chromatic-com/storybook": "^5.6.0",
+    "@lime-soda/build": "workspace:*",
+    "@chromatic-com/storybook": "^5.6.2",
     "@lime-soda/button": "workspace:*",
     "@lime-soda/checkbox": "workspace:*",
     "@lime-soda/grid": "workspace:*",
@@ -27,19 +28,20 @@
     "@lime-soda/icon-button": "workspace:*",
     "@lime-soda/input": "workspace:*",
     "@lime-soda/tokens": "workspace:*",
-    "@storybook/addon-a11y": "^10.6.5",
-    "@storybook/addon-docs": "^10.6.5",
-    "@storybook/addon-vitest": "^10.6.5",
-    "@storybook/web-components-vite": "^10.6.5",
-    "@vitest/browser": "4.1.11",
-    "chromatic": "^18.7.2",
+    "@storybook/addon-a11y": "^11.1.0",
+    "@storybook/addon-docs": "^11.1.0",
+    "@storybook/addon-vitest": "^11.1.0",
+    "@storybook/web-components-vite": "^11.1.0",
+    "@vitest/browser": "catalog:",
+    "chromatic": "^19.0.3",
     "lit": "^3.3.3",
-    "playwright": "^1.64.1",
-    "storybook": "^10.6.5",
-    "vite-tsconfig-paths": "^6.1.1",
-    "vitest": "4.1.11"
+    "playwright": "^1.66.1",
+    "storybook": "^11.1.0",
+    "vitest": "catalog:"
   },
   "devDependencies": {
-    "vite-plus": "0.3.0"
+    "vite": "catalog:",
+    "vite-plus": "catalog:",
+    "@vitest/browser-playwright": "catalog:"
   }
 }

@@ -27,7 +27,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
@@ -86,7 +86,7 @@ jobs:
     #
     # The tag must match the Playwright version pnpm-lock.yaml resolves to, or
     # the browsers in the image are not the builds the tests look for.
-    container: mcr.microsoft.com/playwright:v1.64.1-noble
+    container: mcr.microsoft.com/playwright:v1.66.1-noble
 
     # Stated again, though the image sets it too. A job step does not inherit
     # the image's ENV: Actions builds the step environment itself and overrides
@@ -109,7 +109,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
@@ -142,7 +142,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
@@ -158,12 +158,15 @@ jobs:
       # Pinned, not `@latest`: this is the job that holds the Chromatic token,
       # and a floating tag means an upstream push runs with it unreviewed.
       # Renovate can offer the bumps now that there is a version to compare.
-      - uses: chromaui/action@v18.7.2
+      - uses: chromaui/action@v19.0.3
         with:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
           workingDir: support/storybook
           buildScriptName: build
           exitZeroOnChanges: true
+          # Every story, every time. Chromatic works out what a commit affects
+          # from the files in git, and the token stylesheets are generated.
+          onlyChanged: false
 
   # Only after `verify`, and only on main. Previously this was a second workflow
   # racing the first, so a release could be cut from a commit whose tests had
@@ -184,13 +187,13 @@ jobs:
 
       - uses: pnpm/action-setup@v6
 
-      # Node 24 is load-bearing here, not just current: OIDC trusted publishing
-      # needs npm >= 11.5.1 and Node 24 bundles 11.17. Node 22 still ships
+      # Not Node 22, whatever else changes: OIDC trusted publishing needs
+      # npm >= 11.5.1, which Node 24 and 26 bundle. Node 22 still ships
       # npm 10.9, where the publish does not error on the version — it falls
       # back to wanting a token and fails on authentication instead.
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
           cache: pnpm
           registry-url: https://registry.npmjs.org
 
@@ -209,7 +212,7 @@ jobs:
       # Opens a "Version Packages" PR while changesets are pending, and
       # publishes once that PR is merged. Nothing happens until a changeset
       # exists, so an ordinary commit to main is a no-op here.
-      - uses: changesets/action@v2.1.1
+      - uses: changesets/action@v2.2.0
         with:
           # Changesets rewrites code fences in the changelog with its own
           # defaults, which disagree with ours — so the generated file failed

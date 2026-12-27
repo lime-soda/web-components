@@ -1,3 +1,4 @@
+import { standardDecorators } from '@lime-soda/build/standard-decorators';
 import { playwright } from 'vite-plus/test/browser-playwright';
 import { defineConfig } from 'vite-plus';
 
@@ -7,12 +8,7 @@ export default defineConfig({
   resolve: {
     conditions: ['development', 'browser', 'import', 'module', 'default'],
   },
-  // Vite defaults esbuild to `esnext`, which leaves standard decorators and the
-  // `accessor` keyword as native syntax — and no browser implements either yet,
-  // so the served module fails to parse. Pinning the target downlevels them.
-  esbuild: {
-    target: 'es2022',
-  },
+  plugins: [standardDecorators()],
   test: {
     projects: [
       {

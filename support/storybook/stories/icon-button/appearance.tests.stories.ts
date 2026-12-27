@@ -22,12 +22,13 @@ const everyCombination = () => html`
     ${VARIANTS.map(
       (variant) => html`
         ${SIZES.map(
-          (size) => html`<ls-icon-button
-            icon="arrow-up"
-            aria-label="${variant} ${size}"
-            size=${size}
-            variant=${variant}
-          ></ls-icon-button>`,
+          (size) =>
+            html`<ls-icon-button
+              icon="arrow-up"
+              aria-label="${variant} ${size}"
+              size=${size}
+              variant=${variant}
+            ></ls-icon-button>`,
         )}
         <ls-icon-button
           icon="arrow-up"

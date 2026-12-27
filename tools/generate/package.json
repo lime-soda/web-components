@@ -19,14 +19,16 @@
     "plop": "^4.0.5"
   },
   "devDependencies": {
+    "@lime-soda/build": "workspace:*",
     "@lime-soda/tokens": "workspace:*",
     "@lime-soda/tsconfig": "workspace:*",
     "@types/minimist": "^1.2.5",
-    "@vitest/browser-playwright": "4.1.11",
-    "axe-core": "^4.14.0",
+    "@vitest/browser-playwright": "catalog:",
+    "axe-core": "^4.14.1",
     "lit": "^3.3.3",
-    "playwright": "^1.64.1",
-    "typescript": "~7.0.2",
-    "vitest": "4.1.11"
+    "playwright": "^1.66.1",
+    "typescript": "~7.1.2",
+    "vite": "catalog:",
+    "vitest": "catalog:"
   }
 }

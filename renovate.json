@@ -16,15 +16,23 @@
       "automerge": false
     },
     {
-      "description": "The vitest group moves together or not at all, and Storybook decides when. Storybook peer-requires vite-plus ^0.1.15 || ^0.2.0 \u2014 true of 10.5.10 and of the 10.6 betas \u2014 and vite-plus 0.2.9 in turn requires exactly @vitest/browser-playwright 4.1.10, which pins vitest to 4.1.10. So vite-plus 0.3 and vitest 4.1.11 cannot be taken until Storybook widens that range. These are pinned to exact versions rather than ranges so the constraint is visible in the manifest, and grouped here so Renovate offers them as one PR that either resolves or does not, instead of four that each half-break the install.",
+      "description": "Each vite-plus release is built against one exact vitest and one build of vite, so they move together, in the catalog in pnpm-workspace.yaml. vite is vite-plus's own copy, under an alias.",
       "groupName": "vitest and vite-plus",
       "matchPackageNames": [
         "vitest",
         "vite-plus",
+        "vite",
+        "@voidzero-dev/vite-plus-core",
+        "@vitest/browser",
         "@vitest/browser-playwright",
         "@vitest/browser-preview"
       ],
       "automerge": false
+    },
+    {
+      "description": "The browser tests run in Playwright's image, which has the browsers of one exact release.",
+      "groupName": "playwright",
+      "matchPackageNames": ["playwright", "mcr.microsoft.com/playwright"]
     }
   ]
 }

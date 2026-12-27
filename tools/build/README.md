@@ -1,6 +1,6 @@
 # @lime-soda/build
 
-Two scripts that describe the components, from their source.
+Two scripts that describe the components, from their source, and a Vite plugin.
 
 ## `build-manifest`
 
@@ -31,3 +31,8 @@ A description is the first paragraph of the comment in the source. So to change 
 says, change the comment.
 
 `pnpm docs:check` fails if a page is out of date, and CI runs it.
+
+## `standard-decorators`
+
+A Vite plugin that compiles the components' decorators, for the tests and Storybook. A
+component's `vitest.config.ts` includes it. It goes once Vite+ has a Vite that does the same.

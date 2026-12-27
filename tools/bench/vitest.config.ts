@@ -1,3 +1,4 @@
+import { standardDecorators } from '@lime-soda/build/standard-decorators';
 import { playwright } from 'vite-plus/test/browser-playwright';
 import { defineConfig } from 'vite-plus';
 
@@ -5,7 +6,7 @@ export default defineConfig({
   resolve: {
     conditions: ['development', 'browser', 'import', 'module', 'default'],
   },
-  esbuild: { target: 'es2022' },
+  plugins: [standardDecorators()],
   test: {
     // Benchmarks are slower than tests and must not be cut short on a loaded CI box.
     testTimeout: 120_000,

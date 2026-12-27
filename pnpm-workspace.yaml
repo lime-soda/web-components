@@ -6,17 +6,19 @@ linkWorkspacePackages: 'deep'
 preferWorkspacePackages: true
 # esbuild ships a platform binary from a postinstall script. The bundle
 # benchmark shells out to it, so without this it fails to resolve at run time.
-onlyBuiltDependencies:
-  - esbuild
-# chromatic 18.13.4 is tagged latest but its tarball 404s on the registry, and
-# @chromatic-com/storybook pulls it in transitively. Drop this once a newer
-# release installs.
+# rs-module-lexer has a prebuilt binary, and works without its script.
+allowBuilds:
+  esbuild: true
+  rs-module-lexer: false
+# These move together: a release of vite-plus is built against one exact vitest,
+# and has its own copy of vite.
+catalog:
+  '@vitest/browser': 5.1.2
+  '@vitest/browser-playwright': 5.1.2
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
+  vite-plus: 1.12.0
+  vitest: 5.1.2
+# One vite and one vitest for everything, Storybook included.
 overrides:
-  chromatic: 18.13.3
-# storybook 10.6 declares an optional peer on vite-plus ^0.2, so pnpm installs
-# a second, older vite-plus beside it, and that copy's `vp` is the one the
-# storybook package runs, against a config written for the workspace's. Let it
-# share the workspace's vite-plus instead.
-peerDependencyRules:
-  allowedVersions:
-    storybook>vite-plus: '0.3'
+  vite@*: 'catalog:'
+  vitest@*: 'catalog:'
