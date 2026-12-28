@@ -12,6 +12,7 @@ import { gridContext } from '../context/index.js';
 import { GridController, type GridOptions } from '../controller/grid-controller.js';
 import { INSTANCE_PARTS, forwardedParts } from './part-forwarding.js';
 import { SignalWatcher } from '../reactive/index.js';
+import { isRepeat } from '../layout/is-repeat.js';
 import type { DisplayRow, LayoutInstance } from '../layout/types.js';
 import { InstanceVirtualizer } from '../virtualize/instance-virtualizer.js';
 
@@ -26,6 +27,7 @@ import { InstanceVirtualizer } from '../virtualize/instance-virtualizer.js';
  *
  * @csspart scroller - The scrolling viewport
  * @csspart empty - The message shown when there are no rows
+ * @csspart not-shown - How many rows `maxInstances` leaves out, after the last block
  * @csspart instance - One instance: a block of rows filled to the viewport height
  * @csspart instance-header - The static column header, in the stacked layout only
  * @csspart instance-sticky - The pinned group heading band, in the stacked layout only
@@ -48,6 +50,7 @@ import { InstanceVirtualizer } from '../virtualize/instance-virtualizer.js';
  * @fires ls-grid-filter-changed - A filter was set or cleared (filter module)
  * @fires ls-grid-expansion-changed - A row was expanded or collapsed (tree module)
  * @fires ls-grid-selection-changed - The selection changed (selection module)
+ * @fires ls-grid-copy-failed - The clipboard refused a copy (clipboard module)
  * @fires ls-grid-cell-edit-started - An editor was opened (edit module)
  * @fires ls-grid-cell-edit-stopped - An editor was closed, committed or not (edit module)
  * @fires ls-grid-cell-edit-refused - An edit was not saved, as its value was not accepted (edit module)
@@ -128,6 +131,13 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
         flex: 0 0 auto;
         box-sizing: border-box;
         height: var(--_grid-instance-height, auto);
+      }
+
+      .not-shown {
+        flex: 0 0 auto;
+        align-self: center;
+        padding: ${tokens.notShown.padding};
+        color: ${tokens.notShown.text};
       }
 
       /* Offscreen instances keep their exact footprint so the scrollbar never jumps. */
@@ -489,7 +499,7 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
     // instance was its own grid — and a labelled div is exposed rather than
     // passed through, so it stood between the grid and its rows as a child no
     // grid is allowed to have.
-    this.setAttribute('aria-label', controller.options.ariaLabel ?? 'Data grid');
+    this.nameItself(controller.options.ariaLabel);
 
     // The engine's capacity arithmetic and the CSS that lays rows out must agree.
     // Publishing the configured heights as custom properties is what keeps them
@@ -509,6 +519,18 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
     `;
   }
 
+  /** Takes the name in the options, then one put on the element, then its own. */
+  private nameItself(given: string | undefined): void {
+    const current = this.getAttribute('aria-label');
+    const isTheirs = current !== null && current !== this.ownName;
+    if (given === undefined && isTheirs) return;
+    this.ownName = given ?? 'Data grid';
+    this.setAttribute('aria-label', this.ownName);
+  }
+
+  /** The name this gave itself, to tell it from one an application put there. */
+  private ownName: string | undefined;
+
   /** Whether rows were given and none are shown. Before any are, they may be loading. */
   private isEmpty(layout: ReturnType<GridController<TData>['layout']['get']>): boolean {
     return (
@@ -522,7 +544,7 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
     return html`
       <div class="empty" part="empty" role="row">
         <div role="gridcell" aria-colspan=${controller.columns.get().length}>
-          <div role="status"><slot name="empty">No rows to show</slot></div>
+          <div role="status"><slot name="empty">${controller.labels.noRows}</slot></div>
         </div>
       </div>
     `;
@@ -552,7 +574,7 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
   private renderFlow(layout: ReturnType<GridController<TData>['layout']['get']>): unknown {
     const height = this.controller?.pipeline.viewport.height ?? 0;
 
-    return repeat(
+    const blocks = repeat(
       layout.instances,
       (instance) => instance.id,
       (instance) => html`
@@ -577,6 +599,24 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
         </div>
       `,
     );
+    return html`${blocks}${layout.truncated ? this.renderNotShown(layout) : nothing}`;
+  }
+
+  /** Says how many rows `maxInstances` leaves out, so that nobody takes these for all. */
+  private renderNotShown(layout: ReturnType<GridController<TData>['layout']['get']>): unknown {
+    const controller = this.controller!;
+    const last = layout.instances[layout.instances.length - 1];
+    const shown = last ? last.firstRowIndex + last.rows.filter((row) => !isRepeat(row)).length : 0;
+    const count = controller.pipeline.projector.rows.get().length - shown;
+
+    // In a row and a cell, as a grid may hold nothing else.
+    return html`
+      <div class="not-shown" part="not-shown" role="row">
+        <div role="gridcell" aria-colspan=${controller.columns.get().length}>
+          ${controller.labels.notShown(count)}
+        </div>
+      </div>
+    `;
   }
 
   private renderStack(layout: ReturnType<GridController<TData>['layout']['get']>): unknown {

@@ -8,6 +8,8 @@ import { RowStore, type RowStoreOptions } from '../store/row-store.js';
 export interface GridPipelineOptions<TData> extends RowStoreOptions<TData> {
   engine?: LayoutEngine;
   viewport?: ViewportMetrics;
+  /** How wide the columns are, for an instance to follow. Else as the viewport says. */
+  instanceWidth?: () => number;
 }
 
 const NO_VIEWPORT: ViewportMetrics = {
@@ -33,6 +35,7 @@ export class GridPipeline<TData = unknown> {
   readonly layout: ReadableSignal<LayoutResult>;
 
   private readonly viewportSignal: WritableSignal<ViewportMetrics>;
+  private readonly fitted: ReadableSignal<ViewportMetrics>;
   private readonly engineSignal: WritableSignal<LayoutEngine>;
 
   constructor(options: GridPipelineOptions<TData>) {
@@ -41,13 +44,21 @@ export class GridPipeline<TData = unknown> {
     this.viewportSignal = signal(options.viewport ?? NO_VIEWPORT);
     this.engineSignal = signal<LayoutEngine>(options.engine ?? new FlowLayoutEngine());
 
+    // Of its own, so that columns made again at the same width lay nothing out.
+    const { instanceWidth } = options;
+    const width = instanceWidth && computed(instanceWidth);
+    this.fitted = computed(() => {
+      const viewport = this.viewportSignal.get();
+      return width ? { ...viewport, instanceWidth: width.get() } : viewport;
+    });
+
     this.layout = computed(() =>
-      this.engineSignal.get().layout(this.projector.rows.get(), this.viewportSignal.get()),
+      this.engineSignal.get().layout(this.projector.rows.get(), this.fitted.get()),
     );
   }
 
   get viewport(): ViewportMetrics {
-    return this.viewportSignal.get();
+    return this.fitted.get();
   }
 
   setViewport(metrics: ViewportMetrics): void {

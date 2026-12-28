@@ -1,3 +1,4 @@
+import { AppliedDecorations } from './applied-decorations.js';
 import { NONE, forwardedParts } from './part-forwarding.js';
 import * as tokens from '@lime-soda/tokens/grid';
 import { consume, provide } from '@lit/context';
@@ -11,7 +12,6 @@ import type { ResolvedColumn } from '../columns/types.js';
 import { RowContextValue, columnContext, gridContext, rowContext } from '../context/index.js';
 import type { GridController } from '../controller/grid-controller.js';
 import type { LayoutInstance } from '../layout/types.js';
-import type { CellDecoration } from '../modules/types.js';
 import { SignalWatcher } from '../reactive/index.js';
 
 /**
@@ -190,7 +190,10 @@ export class GridCell extends SignalWatcher(LitElement) {
         value,
       }) ?? [];
 
-    this.applyDecorations(decorations);
+    this.applied.apply(decorations);
+    this.pendingEffects = decorations
+      .map((decoration) => decoration.onRendered)
+      .filter((fn): fn is (cell: HTMLElement) => void => fn !== undefined);
 
     // A module may have taken the cell over — an open editor is the case this
     // exists for. Asked before the column's own renderer, because the point is
@@ -245,9 +248,7 @@ export class GridCell extends SignalWatcher(LitElement) {
     return formatCellValue(this.column, node);
   }
 
-  private appliedClasses = new Set<string>();
-  private appliedAttributes = new Set<string>();
-  private appliedProperties = new Set<string>();
+  private readonly applied = new AppliedDecorations(this);
   private pendingEffects: ((cell: HTMLElement) => void)[] = [];
 
   override connectedCallback(): void {
@@ -316,63 +317,6 @@ export class GridCell extends SignalWatcher(LitElement) {
     const rowKey = this.row?.displayRow.id;
     if (instanceId === undefined || rowKey === undefined || !this.grid) return false;
     return this.grid.focus.isFocused(instanceId, rowKey, this.column.colId);
-  }
-
-  /**
-   * Applies module decorations and withdraws any from the previous render.
-   *
-   * Reversal is the whole point: a decoration that stops applying has to come
-   * off. Only adding would leave a deselected row highlighted and a cleared
-   * filter's markers stuck on, with the classes accumulating for as long as the
-   * cell lives.
-   */
-  private applyDecorations(decorations: readonly CellDecoration[]): void {
-    const classes = new Set<string>();
-    const attributes = new Map<string, string>();
-    const properties = new Map<string, string>();
-
-    for (const decoration of decorations) {
-      for (const className of decoration.classes ?? []) classes.add(className);
-      for (const [name, value] of Object.entries(decoration.attributes ?? {})) {
-        // `style` would reintroduce inline declarations through the back door;
-        // per-cell values belong in customProperties.
-        if (name === 'style') {
-          throw new Error(
-            'A module set a `style` attribute on a cell. Use `customProperties` for ' +
-              'per-cell values and a module stylesheet for everything else.',
-          );
-        }
-        attributes.set(name, value);
-      }
-      for (const [name, value] of Object.entries(decoration.customProperties ?? {})) {
-        if (!name.startsWith('--')) {
-          throw new Error(`Custom property "${name}" must start with "--".`);
-        }
-        properties.set(name, value);
-      }
-    }
-
-    for (const className of this.appliedClasses) {
-      if (!classes.has(className)) this.classList.remove(className);
-    }
-    for (const name of this.appliedAttributes) {
-      if (!attributes.has(name)) this.removeAttribute(name);
-    }
-    for (const name of this.appliedProperties) {
-      if (!properties.has(name)) this.style.removeProperty(name);
-    }
-
-    for (const className of classes) this.classList.add(className);
-    for (const [name, value] of attributes) this.setAttribute(name, value);
-    for (const [name, value] of properties) this.style.setProperty(name, value);
-
-    this.pendingEffects = decorations
-      .map((decoration) => decoration.onRendered)
-      .filter((fn): fn is (cell: HTMLElement) => void => fn !== undefined);
-
-    this.appliedClasses = classes;
-    this.appliedAttributes = new Set(attributes.keys());
-    this.appliedProperties = new Set(properties.keys());
   }
 }
 

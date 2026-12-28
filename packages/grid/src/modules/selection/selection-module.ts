@@ -27,6 +27,15 @@ export type SelectionMode = 'single' | 'multi';
 
 const SELECTION_COL_ID = 'ls-grid-selection';
 
+export interface SelectionLabels {
+  /** A checkbox that would select. */
+  select: string;
+  /** One that would deselect. */
+  deselect: string;
+  /** The heading of their column, which is only read out. */
+  column: string;
+}
+
 export interface SelectionModuleOptions {
   /** `multi` or `single`. Defaults to `multi`. */
   mode?: SelectionMode;
@@ -60,6 +69,8 @@ export interface SelectionModuleOptions {
    * only one row at a time.
    */
   selectionWithoutKeys?: boolean;
+  /** What the checkboxes and their heading are called, for another language. */
+  labels?: Partial<SelectionLabels>;
   /** Rows that may never be selected. */
   isSelectable?: (rowId: string, meta: Readonly<Record<string, unknown>>) => boolean;
 }
@@ -384,6 +395,16 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
 
   readonly styles = [SelectionModule.styles, checkboxStyles];
 
+  /** The words to use, with English for any not given. */
+  get labels(): SelectionLabels {
+    return {
+      select: 'Select',
+      deselect: 'Deselect',
+      column: 'Row selection',
+      ...this.options.labels,
+    };
+  }
+
   /** Whether the module contributes its checkbox column. On unless refused. */
   private get hasCheckboxColumn(): boolean {
     return this.options.checkboxColumn ?? true;
@@ -430,12 +451,12 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
   headerSlot(ctx: HeaderSlotContext<TData>) {
     if (ctx.column.colId !== SELECTION_COL_ID) return null;
 
-    const name = html`<span class="ls-grid-visually-hidden">Row selection</span>`;
+    const name = html`<span class="ls-grid-visually-hidden">${this.labels.column}</span>`;
     if (this.mode === 'single') return name;
 
     const state = this.allState();
     const none = this.membership.allLeaves().length === 0;
-    return html`${name}${selectionCheckboxTemplate(state, none, () => this.toggleAll())}`;
+    return html`${name}${selectionCheckboxTemplate(state, none, this.labels, () => this.toggleAll())}`;
   }
 
   /** What the heading's checkbox does, by mouse or by key. */

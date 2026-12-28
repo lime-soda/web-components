@@ -45,6 +45,7 @@ const readOnlyColumns: ColumnDefs<Bond> = [
 ];
 
 const setup = (modules: GridModule<Bond>[] = [], columns: ColumnDefs<Bond> = readOnlyColumns) => {
+  const dispatch = vi.fn();
   const pipeline = new GridPipeline<Bond>({ getRowId: (d) => d.id });
   pipeline.store.setRowData(data);
 
@@ -52,14 +53,14 @@ const setup = (modules: GridModule<Bond>[] = [], columns: ColumnDefs<Bond> = rea
   const registry = new ModuleRegistry<Bond>({
     pipeline,
     getColumns: () => resolveColumns<Bond>(columns),
-    dispatch: () => {},
+    dispatch,
   });
   for (const module of modules) registry.register(module);
   registry.register(clipboard);
   registry.start();
   pipeline.projector.rows.get();
 
-  return { clipboard, registry, pipeline };
+  return { clipboard, registry, pipeline, dispatch };
 };
 
 const lines = (text: string) => text.split('\n');
@@ -312,6 +313,19 @@ describe('ClipboardModule', () => {
       ['the cell has no value of its own', { rowKey: 'b', colId: 'buttons' }],
     ])('leaves the key alone when %s', (_, position) => {
       expect(press([], position)).toEqual({ claimed: false, text: undefined });
+    });
+  });
+
+  it('says so when the clipboard refuses, with what was to be copied', async () => {
+    vi.stubGlobal('navigator', { clipboard: { writeText: () => Promise.reject(new Error('no')) } });
+    const { clipboard, dispatch } = setup();
+
+    const copied = await clipboard.copy({ columns: ['instrument'], includeHeaders: false });
+    vi.unstubAllGlobals();
+
+    expect(copied).toBe(false);
+    expect(dispatch).toHaveBeenCalledWith('ls-grid-copy-failed', {
+      text: 'UKT 4% 2030\nUKT 1% 2041\nDBR 2% 2032',
     });
   });
 });

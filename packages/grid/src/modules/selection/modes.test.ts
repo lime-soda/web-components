@@ -87,18 +87,19 @@ describe('selection modes', () => {
 
   describe('the select-all header', () => {
     it('appears in multi mode', () => {
-      expect(headerSlot(setup({ mode: 'multi' }).selection)).not.toBeNull();
+      expect(JSON.stringify(headerSlot(setup({ mode: 'multi' }).selection))).toContain(
+        'ls-checkbox',
+      );
     });
 
     it('never appears in single mode, even with the column shown', () => {
       // Selecting everything is not something single selection can express.
       // The heading still renders — it carries the column's hidden name, which
-      // is what stops it being an anonymous table header — but nothing is bound
-      // into it, because there is no control there.
+      // is what stops it being an anonymous table header — with no control.
       const { selection } = setup({ mode: 'single', checkboxColumn: true });
 
       expect(hasCheckboxColumn(selection)).toBe(true);
-      expect((headerSlot(selection) as unknown as { values: unknown[] }).values).toHaveLength(0);
+      expect(JSON.stringify(headerSlot(selection))).not.toContain('ls-checkbox');
     });
   });
 

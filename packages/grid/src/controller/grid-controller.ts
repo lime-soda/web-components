@@ -4,6 +4,7 @@ import { resolveColumns } from '../columns/resolve-columns.js';
 import type { ColumnDefs, ColumnResolutionOptions, ResolvedColumn } from '../columns/types.js';
 import type { FocusController } from './focus-controller.js';
 import { createLayoutEngine } from '../layout/engine-registry.js';
+import { DEFAULT_LABELS, type GridLabels } from '../labels.js';
 import type { LayoutResult, ViewportMetrics } from '../layout/types.js';
 import { type KeyboardOptions, KeyboardNavigation } from './keyboard-navigation.js';
 import { sameSettings } from './same-settings.js';
@@ -33,12 +34,14 @@ export interface CoreGridOptions<TData = unknown> extends ColumnResolutionOption
   headerHeight?: number;
   /** Space between instances, in px. Unset, `--grid-instance-gap`. */
   instanceGap?: number;
-  /** The most blocks the `flow` layout makes. Rows past the last are not shown. */
+  /** The most blocks the `flow` layout makes. Rows past the last are not shown, and are counted beside it. */
   maxInstances?: number;
   /** How the keyboard moves between cells. */
   keyboard?: KeyboardOptions<TData>;
-  /** The grid's name, read out by screen readers. Defaults to `Data grid`. */
+  /** The grid's name, read out by screen readers. An `aria-label` on the element does the same. */
   ariaLabel?: string;
+  /** The words the grid uses, for another language. Those left out stay in English. */
+  labels?: Partial<GridLabels>;
 }
 
 /** Every key core reads, so that any other has to belong to a module. */
@@ -54,6 +57,7 @@ const CORE_OPTIONS: Readonly<Record<keyof CoreGridOptions, true>> = {
   maxInstances: true,
   keyboard: true,
   ariaLabel: true,
+  labels: true,
 };
 
 /** The sizes the layout is worked out from. */
@@ -94,6 +98,8 @@ export class GridController<TData = unknown> {
     this.pipeline = new GridPipeline<TData>({
       getRowId: options.getRowId ?? defaultGetRowId,
       engine: engineFor(options.layout ?? 'flow'),
+      // Followed, as a module's settings can change its columns.
+      instanceWidth: () => this.columns.get().reduce((total, column) => total + column.width, 0),
     });
 
     this.registry = new ModuleRegistry<TData>({
@@ -140,6 +146,11 @@ export class GridController<TData = unknown> {
 
   get options(): GridOptions<TData> {
     return this.optionsSignal.get();
+  }
+
+  /** The words to use, with English for any not given. */
+  get labels(): GridLabels {
+    return { ...DEFAULT_LABELS, ...this.options.labels };
   }
 
   setOptions(next: Partial<GridOptions<TData>>): void {
@@ -219,7 +230,7 @@ export class GridController<TData = unknown> {
       height: container.height > 0 ? container.height : 600,
       rowHeight,
       headerHeight,
-      instanceWidth: this.columns.get().reduce((total, column) => total + column.width, 0),
+      instanceWidth: 0,
       instanceGap: options.instanceGap ?? this.tokenSizes.instanceGap,
       ...(options.maxInstances === undefined ? {} : { maxInstances: options.maxInstances }),
     };

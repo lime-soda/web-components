@@ -152,10 +152,11 @@ export class GridInstance extends SignalWatcher(LitElement) {
    */
   private describeContents(): string {
     const own = this.instance?.rows.filter((row) => row.meta?.['isRepeat'] !== true) ?? [];
-    if (own.length === 0) return 'No rows';
+    const labels = this.grid!.labels;
+    if (own.length === 0) return labels.noRows;
 
     const first = (this.instance?.firstRowIndex ?? 0) + 1;
-    return `Rows ${first} to ${first + own.length - 1}`;
+    return labels.rows(first, first + own.length - 1);
   }
 
   /**

@@ -27,6 +27,8 @@ export interface TreeModuleOptions<TData = unknown> extends TreeIndexOptions<TDa
    * deep in the tree stays reachable. On by default.
    */
   retainAncestors?: boolean;
+  /** What the expander is called, for another language. */
+  labels?: { expand?: string; collapse?: string };
 }
 
 /**
@@ -249,6 +251,7 @@ export class TreeModule<TData = unknown> implements GridModule<TData, string[]> 
     const depth = (ctx.row.meta?.['depth'] as number | undefined) ?? 0;
     const hasChildren = (ctx.row.meta?.['hasChildren'] as boolean | undefined) ?? false;
     const isExpanded = this.expanded.has(ctx.row.rowId);
+    const { expand = 'Expand', collapse = 'Collapse' } = this.options.labels ?? {};
 
     return {
       classes: ['ls-grid-tree-cell'],
@@ -265,7 +268,7 @@ export class TreeModule<TData = unknown> implements GridModule<TData, string[]> 
             ? html`<button
                 part="tree-expander"
                 class="ls-grid-expander"
-                aria-label=${isExpanded ? 'Collapse' : 'Expand'}
+                aria-label=${isExpanded ? collapse : expand}
                 aria-expanded=${isExpanded}
                 tabindex="-1"
                 @click=${(event: Event) => {

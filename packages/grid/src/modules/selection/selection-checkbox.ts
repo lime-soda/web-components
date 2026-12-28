@@ -40,6 +40,7 @@ export class GridSelectionCheckbox extends CellRendererElement {
     return selectionCheckboxTemplate(
       selection.getRowState(rowId),
       !selection.isRowSelectable(rowId),
+      selection.labels,
       (checked, shift) => selection.handleCheckbox(rowId, checked, shift),
     );
   }

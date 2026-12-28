@@ -66,6 +66,7 @@ Set under `tree` in the grid options, or with `setTree`.
 | `treeColumn?`      | `string \| null`                                  | colId of the column carrying the indent and expander. Defaults to the first column. `null` draws neither, for a module that draws its own. |
 | `defaultExpanded?` | `boolean \| ((data: TData) => boolean)`           | Which rows start expanded. `true` for all of them, or a test. None by default.                                                             |
 | `retainAncestors?` | `boolean`                                         | Keep ancestors of surviving rows even when a filter dropped them, so a match deep in the tree stays reachable. On by default.              |
+| `labels?`          | `{ expand?: string; collapse?: string }`          | What the expander is called, for another language.                                                                                         |
 
 <!-- /api -->
 

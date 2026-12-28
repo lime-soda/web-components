@@ -1,3 +1,4 @@
+import { AppliedDecorations } from './applied-decorations.js';
 import { spannedColumns } from '../columns/col-span.js';
 import { CELL_PARTS, forwardedParts } from './part-forwarding.js';
 import { consume, provide } from '@lit/context';
@@ -8,7 +9,6 @@ import { styleMap } from 'lit/directives/style-map.js';
 import { RowContextValue, gridContext, rowContext } from '../context/index.js';
 import type { GridController } from '../controller/grid-controller.js';
 import type { DisplayRow } from '../layout/types.js';
-import type { RowDecoration } from '../modules/types.js';
 import { SignalWatcher } from '../reactive/index.js';
 
 /**
@@ -84,8 +84,7 @@ export class GridRow extends SignalWatcher(LitElement) {
   @provide({ context: rowContext })
   accessor rowValue: RowContextValue | undefined;
 
-  private appliedClasses = new Set<string>();
-  private appliedAttributes = new Set<string>();
+  private readonly applied = new AppliedDecorations(this);
   private activators: ((event: Event) => void)[] = [];
 
   override connectedCallback(): void {
@@ -153,7 +152,10 @@ export class GridRow extends SignalWatcher(LitElement) {
 
     const node = this.rowValue.node;
     const decorations = grid.registry.rowDecorations({ row: this.row, node });
-    this.applyDecorations(decorations);
+    this.applied.apply(decorations);
+    this.activators = decorations
+      .map((decoration) => decoration.onActivate)
+      .filter((fn): fn is (event: Event) => void => fn !== undefined);
 
     // Row-level decoration reaches the cells as classes and custom properties.
     // A row is `display: contents` and paints nothing itself.
@@ -184,32 +186,6 @@ export class GridRow extends SignalWatcher(LitElement) {
           .column=${column}
         ></ls-grid-cell>`,
     );
-  }
-
-  /** See ls-grid-cell: decorations must be withdrawn as well as applied. */
-  private applyDecorations(decorations: readonly RowDecoration[]): void {
-    const classes = new Set(decorations.flatMap((d) => d.classes ?? []));
-    const attributes = new Map<string, string>();
-    for (const decoration of decorations) {
-      for (const [name, value] of Object.entries(decoration.attributes ?? {})) {
-        attributes.set(name, value);
-      }
-    }
-
-    for (const className of this.appliedClasses) {
-      if (!classes.has(className)) this.classList.remove(className);
-    }
-    for (const name of this.appliedAttributes) {
-      if (!attributes.has(name)) this.removeAttribute(name);
-    }
-    for (const className of classes) this.classList.add(className);
-    for (const [name, value] of attributes) this.setAttribute(name, value);
-
-    this.appliedClasses = classes;
-    this.appliedAttributes = new Set(attributes.keys());
-    this.activators = decorations
-      .map((decoration) => decoration.onActivate)
-      .filter((fn): fn is (event: Event) => void => fn !== undefined);
   }
 }
 

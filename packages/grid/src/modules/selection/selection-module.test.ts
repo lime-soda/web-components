@@ -189,11 +189,10 @@ describe('SelectionModule', () => {
     });
 
     it('offers none in single mode, where select-all is meaningless', () => {
-      // The heading is still rendered for its hidden name; what is absent is
-      // any binding, because there is no control to bind.
+      // The heading is still rendered, for its hidden name.
       const heading = headerFor(setup(rows(3), { mode: 'single' }).selection);
 
-      expect((heading as unknown as { values: unknown[] }).values).toHaveLength(0);
+      expect(JSON.stringify(heading)).not.toContain('ls-checkbox');
     });
 
     it('selects everything visible when nothing is selected', () => {

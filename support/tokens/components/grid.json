@@ -55,6 +55,18 @@
         "$description": "Space around it"
       }
     },
+    "notShown": {
+      "text": {
+        "$type": "color",
+        "$value": "{color.text.muted}",
+        "$description": "Text saying how many rows `maxInstances` leaves out"
+      },
+      "padding": {
+        "$type": "dimension",
+        "$value": "{spacing.component.md}",
+        "$description": "Space around it"
+      }
+    },
     "row": {
       "height": {
         "$type": "dimension",

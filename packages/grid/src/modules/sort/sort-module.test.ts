@@ -406,4 +406,29 @@ describe('compareValues', () => {
   it('treats two blanks as equal', () => {
     expect(compareValues(null, undefined)).toBe(0);
   });
+
+  it('turns a column round where it is, when several are sorted', () => {
+    const { sort } = setup([quote('a', 'A', 1)]);
+    sort.toggleSort('instrument');
+    sort.toggleSort('price', true);
+
+    sort.toggleSort('instrument', true);
+
+    expect(sort.getSortModel()).toEqual([
+      { colId: 'instrument', direction: 'desc' },
+      { colId: 'price', direction: 'asc' },
+    ]);
+  });
+
+  it('orders text as a reader would: whatever its case, and numbers by size', () => {
+    const { pipeline, sort } = setup([
+      quote('a', 'gilt 10', 1),
+      quote('b', 'Gilt 9', 1),
+      quote('c', 'bund', 1),
+    ]);
+
+    sort.setSortModel([{ colId: 'instrument', direction: 'asc' }]);
+
+    expect(order(pipeline)).toEqual(['c', 'b', 'a']);
+  });
 });

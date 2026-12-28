@@ -35,19 +35,20 @@ The rows, and what the reader has sorted, selected or opened, are kept.
 
 <!-- api type CoreGridOptions -->
 
-| Name             | Type                           | Description                                                                            |
-| ---------------- | ------------------------------ | -------------------------------------------------------------------------------------- |
-| `defaultColDef?` | `ColumnDef<TData>`             | Settings every column starts from. A column's own win.                                 |
-| `columns`        | `ColumnDefs<TData>`            | The columns, in the order they are shown.                                              |
-| `getRowId?`      | `(data: TData) => string`      | A row's id. Unset, it is the row's own `id`, and a row without one throws.             |
-| `modules?`       | `readonly GridModule<TData>[]` | The features to add. Each is imported from its own entry point.                        |
-| `layout?`        | `'flow' \| 'stack'`            | `flow` fills the height and then starts another block beside it. `stack` scrolls down. |
-| `rowHeight?`     | `number`                       | Height of a row, in px. Unset, it comes from the `--grid-row-height` token.            |
-| `headerHeight?`  | `number`                       | Height of the headings, in px. Unset, `--grid-header-height`.                          |
-| `instanceGap?`   | `number`                       | Space between instances, in px. Unset, `--grid-instance-gap`.                          |
-| `maxInstances?`  | `number`                       | The most blocks the `flow` layout makes. Rows past the last are not shown.             |
-| `keyboard?`      | `KeyboardOptions<TData>`       | How the keyboard moves between cells.                                                  |
-| `ariaLabel?`     | `string`                       | The grid's name, read out by screen readers. Defaults to `Data grid`.                  |
+| Name             | Type                           | Description                                                                                           |
+| ---------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `defaultColDef?` | `ColumnDef<TData>`             | Settings every column starts from. A column's own win.                                                |
+| `columns`        | `ColumnDefs<TData>`            | The columns, in the order they are shown.                                                             |
+| `getRowId?`      | `(data: TData) => string`      | A row's id. Unset, it is the row's own `id`, and a row without one throws.                            |
+| `modules?`       | `readonly GridModule<TData>[]` | The features to add. Each is imported from its own entry point.                                       |
+| `layout?`        | `'flow' \| 'stack'`            | `flow` fills the height and then starts another block beside it. `stack` scrolls down.                |
+| `rowHeight?`     | `number`                       | Height of a row, in px. Unset, it comes from the `--grid-row-height` token.                           |
+| `headerHeight?`  | `number`                       | Height of the headings, in px. Unset, `--grid-header-height`.                                         |
+| `instanceGap?`   | `number`                       | Space between instances, in px. Unset, `--grid-instance-gap`.                                         |
+| `maxInstances?`  | `number`                       | The most blocks the `flow` layout makes. Rows past the last are not shown, and are counted beside it. |
+| `keyboard?`      | `KeyboardOptions<TData>`       | How the keyboard moves between cells.                                                                 |
+| `ariaLabel?`     | `string`                       | The grid's name, read out by screen readers. An `aria-label` on the element does the same.            |
+| `labels?`        | `Partial<GridLabels>`          | The words the grid uses, for another language. Those left out stay in English.                        |
 
 <!-- /api -->
 
@@ -92,6 +93,7 @@ Sent from the element. They bubble.
 | `ls-grid-filter-changed`     | A filter was set or cleared (filter module)                        |
 | `ls-grid-expansion-changed`  | A row was expanded or collapsed (tree module)                      |
 | `ls-grid-selection-changed`  | The selection changed (selection module)                           |
+| `ls-grid-copy-failed`        | The clipboard refused a copy (clipboard module)                    |
 | `ls-grid-cell-edit-started`  | An editor was opened (edit module)                                 |
 | `ls-grid-cell-edit-stopped`  | An editor was closed, committed or not (edit module)               |
 | `ls-grid-cell-edit-refused`  | An edit was not saved, as its value was not accepted (edit module) |

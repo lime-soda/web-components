@@ -1,3 +1,4 @@
+import { AppliedDecorations } from './applied-decorations.js';
 import * as tokens from '@lime-soda/tokens/grid';
 import { consume, provide } from '@lit/context';
 import { LitElement, css, html, nothing } from 'lit';
@@ -143,6 +144,7 @@ export class GridHeaderCell extends SignalWatcher(LitElement) {
   };
 
   private activators: ((event: Event) => void)[] = [];
+  private readonly applied = new AppliedDecorations(this);
 
   private readonly handleFocus = (): void => {
     const instanceId = this.instance?.id;
@@ -204,27 +206,7 @@ export class GridHeaderCell extends SignalWatcher(LitElement) {
     const slots = registry?.headerSlots({ column: this.column }) ?? [];
     const decorations = registry?.headerDecorations({ column: this.column }) ?? [];
 
-    for (const decoration of decorations) {
-      for (const className of decoration.classes ?? []) this.classList.add(className);
-      for (const [name, value] of Object.entries(decoration.attributes ?? {})) {
-        // As on a cell: `style` would reintroduce inline declarations through
-        // the back door, and per-header values belong in customProperties.
-        if (name === 'style') {
-          throw new Error(
-            'A module set a `style` attribute on a header cell. Use ' +
-              '`customProperties` for per-header values and a module stylesheet ' +
-              'for everything else.',
-          );
-        }
-        this.setAttribute(name, value);
-      }
-      for (const [name, value] of Object.entries(decoration.customProperties ?? {})) {
-        if (!name.startsWith('--')) {
-          throw new Error(`A module set a non-custom property "${name}" on a header cell.`);
-        }
-        this.style.setProperty(name, value);
-      }
-    }
+    this.applied.apply(decorations);
 
     const activators = decorations
       .map((decoration) => decoration.onActivate)

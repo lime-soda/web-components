@@ -25,3 +25,15 @@ declare module '../../index.js' {
     clipboard?: ClipboardModuleOptions;
   }
 }
+
+/** The detail of `ls-grid-copy-failed`. */
+export interface CopyFailedDetail {
+  /** What was to be copied, to offer some other way. */
+  text: string;
+}
+
+declare module '../../index.js' {
+  interface GridEventMap {
+    'ls-grid-copy-failed': CustomEvent<CopyFailedDetail>;
+  }
+}

@@ -109,7 +109,7 @@ export class ClipboardModule<TData = unknown> implements GridModule<TData> {
 
     const text = this.focusedText();
     if (text === undefined) return false;
-    void write(text);
+    void this.write(text);
     return true;
   }
 
@@ -152,14 +152,24 @@ export class ClipboardModule<TData = unknown> implements GridModule<TData> {
   /**
    * Writes to the system clipboard, tab-separated.
    *
-   * Resolves false rather than throwing when the clipboard is unavailable —
-   * an insecure context, or permission refused — because a copy that did not
-   * happen is worth reporting but is not an error the grid can do anything
-   * about.
+   * Resolves false rather than throwing when the clipboard is unavailable, as
+   * in an insecure context or with permission refused, and sends
+   * `ls-grid-copy-failed`.
    */
   async copy(options: ExportOptions = {}): Promise<boolean> {
     const text = this.toDelimitedText({ delimiter: '\t', ...options });
-    return text !== '' && write(text);
+    return text !== '' && this.write(text);
+  }
+
+  /** Says so when it cannot, or the reader pastes whatever was copied before. */
+  private async write(text: string): Promise<boolean> {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      this.context?.dispatch('ls-grid-copy-failed', { text });
+      return false;
+    }
   }
 
   apiExtension(): Record<string, unknown> {
@@ -245,15 +255,6 @@ export class ClipboardModule<TData = unknown> implements GridModule<TData> {
   private selectedRowIds(): readonly string[] {
     const modules = this.context?.getModules() ?? [];
     return modules.flatMap((module) => module.provideSelectedRowIds?.() ?? []);
-  }
-}
-
-async function write(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    return false;
   }
 }
 

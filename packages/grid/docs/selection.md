@@ -98,6 +98,7 @@ Set under `selection` in the grid options, or with `setSelection`.
 | `checkboxColumnWidth?`  | `number`                                                              | Width of that column in px. Defaults to 28.                                                                                               |
 | `clickToSelect?`        | `boolean`                                                             | Select a row with a plain click anywhere in it. Off by default.                                                                           |
 | `selectionWithoutKeys?` | `boolean`                                                             | Make a plain row click add to the selection instead of replacing it, so several rows can be selected without Ctrl or Cmd. Off by default. |
+| `labels?`               | `Partial<SelectionLabels>`                                            | What the checkboxes and their heading are called, for another language.                                                                   |
 | `isSelectable?`         | `(rowId: string, meta: Readonly<Record<string, unknown>>) => boolean` | Rows that may never be selected.                                                                                                          |
 
 <!-- /api -->

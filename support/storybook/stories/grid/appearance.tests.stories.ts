@@ -146,6 +146,17 @@ const empty = (layout: 'flow' | 'stack') => () =>
   mountGrid({ data: [], width: 700, height: 170, options: { layout, columns } });
 
 /** The headings stay, and the message is in the middle of the grid rather than of a block. */
+export const RowsLeftOutByMaxInstances: Story = {
+  globals: { theme: 'light' },
+  render: () =>
+    mountGrid({
+      data: instruments(40),
+      options: { maxInstances: 1 },
+      width: 700,
+      height: 236,
+    }),
+};
+
 export const NoRowsInTheFlowLayout: Story = {
   globals: { theme: 'light' },
   render: empty('flow'),

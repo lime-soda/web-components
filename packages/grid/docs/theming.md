@@ -35,6 +35,8 @@ between headings and `--grid-header-divider` the line under them.
 | `--grid-cell-numeric-variant`            | `var(--ls-font-numeric-variant)`                                                                      | Figure settings for cells: tabular widths so a column of prices aligns, and a slashed zero so 0 and O are not confusable in an instrument code |
 | `--grid-empty-text`                      | `var(--ls-color-text-muted)`                                                                          | Text shown when there are no rows                                                                                                              |
 | `--grid-empty-padding`                   | `var(--ls-spacing-component-md)`                                                                      | Space around it                                                                                                                                |
+| `--grid-not-shown-text`                  | `var(--ls-color-text-muted)`                                                                          | Text saying how many rows `maxInstances` leaves out                                                                                            |
+| `--grid-not-shown-padding`               | `var(--ls-spacing-component-md)`                                                                      | Space around it                                                                                                                                |
 | `--grid-row-height`                      | `var(--ls-size-space-6)`                                                                              | Height of a row, which also decides how many fit in an instance. The rowHeight option overrides it                                             |
 | `--grid-row-background-hover`            | `var(--ls-color-background-muted)`                                                                    | Background of a hovered row                                                                                                                    |
 | `--grid-row-background-selected`         | `var(--ls-color-accent-subtle)`                                                                       | Background of a selected row. The design system accent wash, so selection reads the same here as it does on any other control                  |
@@ -92,25 +94,26 @@ An instance is one block of rows. A module's part is there only when the module 
 
 <!-- api element ls-grid parts -->
 
-| Part                 | Description                                                 |
-| -------------------- | ----------------------------------------------------------- |
-| `scroller`           | The scrolling viewport                                      |
-| `empty`              | The message shown when there are no rows                    |
-| `instance`           | One instance: a block of rows filled to the viewport height |
-| `instance-header`    | The static column header, in the stacked layout only        |
-| `instance-sticky`    | The pinned group heading band, in the stacked layout only   |
-| `placeholder`        | Stands in for an instance that is scrolled out of view      |
-| `instance-grid`      | An instance's grid container, which owns the column tracks  |
-| `row`                | One row                                                     |
-| `header-cell`        | One column heading                                          |
-| `cell`               | One cell                                                    |
-| `cell-content`       | A cell's content, inside its padding                        |
-| `header-label`       | A column heading's text                                     |
-| `header-slots`       | Where modules add header controls                           |
-| `tree-expander`      | The expand/collapse control (tree module)                   |
-| `sort-indicator`     | The sort direction arrow (sort module)                      |
-| `selection-checkbox` | A selection checkbox (selection module)                     |
-| `cell-editor`        | The input inside a cell being edited (edit module)          |
+| Part                 | Description                                                   |
+| -------------------- | ------------------------------------------------------------- |
+| `scroller`           | The scrolling viewport                                        |
+| `empty`              | The message shown when there are no rows                      |
+| `not-shown`          | How many rows `maxInstances` leaves out, after the last block |
+| `instance`           | One instance: a block of rows filled to the viewport height   |
+| `instance-header`    | The static column header, in the stacked layout only          |
+| `instance-sticky`    | The pinned group heading band, in the stacked layout only     |
+| `placeholder`        | Stands in for an instance that is scrolled out of view        |
+| `instance-grid`      | An instance's grid container, which owns the column tracks    |
+| `row`                | One row                                                       |
+| `header-cell`        | One column heading                                            |
+| `cell`               | One cell                                                      |
+| `cell-content`       | A cell's content, inside its padding                          |
+| `header-label`       | A column heading's text                                       |
+| `header-slots`       | Where modules add header controls                             |
+| `tree-expander`      | The expand/collapse control (tree module)                     |
+| `sort-indicator`     | The sort direction arrow (sort module)                        |
+| `selection-checkbox` | A selection checkbox (selection module)                       |
+| `cell-editor`        | The input inside a cell being edited (edit module)            |
 
 <!-- /api -->
 

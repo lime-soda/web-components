@@ -6,6 +6,39 @@ Give every grid a name:
 grid.gridOptions = { columns, ariaLabel: 'Gilt prices' };
 ```
 
+An `aria-label` on the element does the same. The option wins if there are both.
+
+## In another language
+
+`labels` has the words the grid draws or has read out. A module's own are under its key. Any
+left out stay in English.
+
+```ts
+grid.gridOptions = {
+  columns,
+  modules: [new TreeModule<Quote>(), new SelectionModule<Quote>()],
+  labels: {
+    noRows: 'Aucune ligne',
+    rows: (first, last) => `Lignes ${first} à ${last}`,
+    notShown: (count) => `${count} lignes non affichées`,
+  },
+  tree: { getParentId, labels: { expand: 'Ouvrir', collapse: 'Fermer' } },
+  selection: {
+    labels: { select: 'Sélectionner', deselect: 'Désélectionner', column: 'Sélection' },
+  },
+};
+```
+
+<!-- api type GridLabels -->
+
+| Name       | Type                                      | Description                                                           |
+| ---------- | ----------------------------------------- | --------------------------------------------------------------------- |
+| `noRows`   | `string`                                  | Shown when there are no rows. The `empty` slot replaces it.           |
+| `rows`     | `(first: number, last: number) => string` | Read out for a block of rows, given the places of its first and last. |
+| `notShown` | `(count: number) => string`               | Shown after the last block when `maxInstances` leaves rows out.       |
+
+<!-- /api -->
+
 ## Keys
 
 The keyboard is always on. The grid is one stop in the page's tab order until focus is in it.

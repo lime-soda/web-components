@@ -40,6 +40,7 @@ export {
 // Controller and options.
 export { GridController } from './controller/grid-controller.js';
 export type { LayoutMode } from './controller/grid-controller.js';
+export type { GridLabels } from './labels.js';
 export type { KeyboardOptions, SkipRowParams } from './controller/keyboard-navigation.js';
 
 // Focus, which a module reads and moves through `context.focus`.

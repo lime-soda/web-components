@@ -11,6 +11,10 @@ selected. Rows paste into a spreadsheet as cells.
 
 The methods copy every row shown if none are selected.
 
+A browser can refuse a copy, and the reader would then paste whatever was copied before. The
+grid sends `ls-grid-copy-failed` so that you can say so. Its `detail` is `{ text }`, what was
+to be copied.
+
 From code:
 
 ```ts

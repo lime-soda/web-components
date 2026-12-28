@@ -165,7 +165,13 @@ export class SortModule<TData = unknown> implements GridModule<TData, SortModelE
     const keep = additive && (this.options.multiSort ?? true);
     const rest = keep ? this.model.filter((entry) => entry.colId !== colId) : [];
 
-    this.model = next === null ? rest : [...rest, { colId, direction: next }];
+    if (next === null) this.model = rest;
+    else if (keep && current !== null) {
+      // Turned round where it is, or what sorts within what would change with it.
+      this.model = this.model.map((entry) =>
+        entry.colId === colId ? { colId, direction: next } : entry,
+      );
+    } else this.model = [...rest, { colId, direction: next }];
     this.changed();
   }
 
@@ -203,17 +209,20 @@ export class SortModule<TData = unknown> implements GridModule<TData, SortModelE
   // -- Header -----------------------------------------------------------------
 
   headerDecorator(ctx: HeaderSlotContext<TData>): HeaderDecoration | null {
-    if (ctx.column.sortable === false) return null;
-    if (!ctx.column.field && !ctx.column.valueGetter && !ctx.column.comparator) return null;
+    const { column } = ctx;
+    const direction = this.getSortDirection(column.colId);
+    const attributes = {
+      'aria-sort': direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : 'none',
+    };
 
-    const direction = this.getSortDirection(ctx.column.colId);
+    if (column.sortable === false || !(column.field || column.valueGetter || column.comparator)) {
+      // The reader cannot sort by it, though the api can, and then it says so.
+      return direction && { attributes };
+    }
 
     return {
       classes: ['ls-grid-sortable'],
-      attributes: {
-        'aria-sort':
-          direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : 'none',
-      },
+      attributes,
       onActivate: (event: Event) => {
         const additive = (event as MouseEvent | KeyboardEvent).shiftKey === true;
         this.toggleSort(ctx.column.colId, additive);
@@ -350,5 +359,8 @@ export function compareValues(a: unknown, b: unknown): number {
   if (typeof a === 'boolean' && typeof b === 'boolean') return Number(a) - Number(b);
   if (a instanceof Date && b instanceof Date) return a.getTime() - b.getTime();
 
-  return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
+  return text.compare(String(a), String(b));
 }
+
+/** Kept, as making one is most of the cost of `localeCompare`. */
+const text = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });

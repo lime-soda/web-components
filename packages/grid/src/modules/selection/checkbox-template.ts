@@ -1,5 +1,6 @@
 import type { CheckboxChangeDetail } from '@lime-soda/checkbox';
 import { html } from 'lit';
+import type { SelectionLabels } from './selection-module.js';
 
 /** What a checkbox should show. Derived, never stored. */
 export type SelectionState = 'checked' | 'indeterminate' | 'unchecked';
@@ -15,6 +16,7 @@ export type SelectionState = 'checked' | 'indeterminate' | 'unchecked';
 export const selectionCheckboxTemplate = (
   state: SelectionState,
   disabled: boolean,
+  labels: SelectionLabels,
   onChange: (checked: boolean, shiftKey: boolean) => void,
 ) =>
   html`<ls-checkbox
@@ -24,7 +26,7 @@ export const selectionCheckboxTemplate = (
     .indeterminate=${state === 'indeterminate'}
     ?disabled=${disabled}
     tabindex="-1"
-    aria-label=${state === 'checked' ? 'Deselect' : 'Select'}
+    aria-label=${state === 'checked' ? labels.deselect : labels.select}
     @click=${(event: Event) => event.stopPropagation()}
     @ls-change=${(event: CustomEvent<CheckboxChangeDetail>) => {
       event.preventDefault();
