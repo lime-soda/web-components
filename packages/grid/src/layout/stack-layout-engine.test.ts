@@ -92,4 +92,23 @@ describe('StackLayoutEngine', () => {
 
     expect(result.instances[0]!.rows[0]!.id).toBe('r0');
   });
+
+  it('says which row is the first wholly in view', () => {
+    const inView = (scrollOffset: number, list = rows(100)) =>
+      engine.layout(list, viewport({ scrollOffset, overscan: 5 })).list!.inView;
+
+    expect(inView(0)).toBe(0);
+    expect(inView(320)).toBe(10);
+    expect(inView(321)).toBe(11);
+    expect(inView(0, [])).toBe(0);
+  });
+
+  it('does not count a row behind the band as in view', () => {
+    const heading: DisplayRow = { id: 'g', rowId: 'g' };
+    const list = [heading, ...rows(100).map((row) => ({ ...row, repeatOnBreak: [heading] }))];
+
+    const { list: laidOut } = engine.layout(list, viewport({ scrollOffset: 320 }));
+
+    expect(laidOut!.inView).toBe(11);
+  });
 });

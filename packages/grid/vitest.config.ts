@@ -24,7 +24,7 @@ export default defineConfig({
       },
       {
         // Custom elements, real layout measurement and real IntersectionObserver.
-        // jsdom cannot do any of those three, which is why these run in Chromium.
+        // jsdom cannot do any of those three, which is why these run in real browsers.
         extends: true,
         test: {
           name: 'browser',
@@ -34,7 +34,7 @@ export default defineConfig({
             enabled: true,
             provider: playwright(),
             headless: true,
-            instances: [{ browser: 'chromium' }],
+            instances: [{ browser: 'chromium' }, { browser: 'firefox' }, { browser: 'webkit' }],
           },
         },
       },

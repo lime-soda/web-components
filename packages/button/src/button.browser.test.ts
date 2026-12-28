@@ -241,6 +241,8 @@ describe('in a form', () => {
 
     await userEvent.click(button);
     expect(submitted).toHaveLength(1);
+    // Safari does not focus a button that is clicked, its own included.
+    button.focus();
     await userEvent.keyboard('{Enter}');
     expect(submitted).toHaveLength(2);
     button.click();

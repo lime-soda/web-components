@@ -56,6 +56,11 @@ export class FocusController {
     new Set(),
   );
 
+  /** The instance the reader is looking at, which is not every one that is built. */
+  private readonly inView: WritableSignal<string | undefined> = signal<string | undefined>(
+    undefined,
+  );
+
   /** Told after focus is moved, so that the host can scroll to where it went. */
   onMove: (() => void) | undefined;
   /** Told when a cell is about to take the browser's focus. */
@@ -210,6 +215,11 @@ export class FocusController {
     this.mounted.set(new Set(instanceIds));
   }
 
+  /** Reports which instance the reader is looking at. */
+  setInView(instanceId: string | undefined): void {
+    this.inView.set(instanceId);
+  }
+
   /**
    * Whether this cell is the grid's tab stop.
    *
@@ -248,7 +258,8 @@ export class FocusController {
    * or the scroller holds no focusable content and a keyboard user cannot get
    * into what they are looking at.
    *
-   * So the stop falls back to the first cell that is actually on screen. Tab
+   * So the stop falls back to the first cell that is actually on screen, which
+   * the first one drawn is not: a screenful is drawn ahead on either side. Tab
    * enters the grid where the reader has scrolled to, rather than hauling the
    * viewport back to a cell they deliberately scrolled away from.
    */
@@ -259,11 +270,15 @@ export class FocusController {
     // A set naming none of the current instances is stale rather than empty —
     // the layout changed under it, and nothing unobserves a released slot. The
     // first instance is the right answer for any grid that keeps them all.
-    const instances = this.getLayout().instances;
-    const instance = instances.find((candidate) => this.isMounted(candidate.id)) ?? instances[0];
+    const { instances, list } = this.getLayout();
+    const inView = this.inView.get();
+    const instance =
+      instances.find(({ id }) => id === inView && this.isMounted(id)) ??
+      instances.find(({ id }) => this.isMounted(id)) ??
+      instances[0];
     const colId = this.getColumns()[0]?.colId;
     if (instance === undefined || colId === undefined) return null;
-    const row = nearestRealRow(instance.rows, 0);
+    const row = list ? list.rows[list.inView] : nearestRealRow(instance.rows, 0);
     return row
       ? { instanceId: instance.id, rowKey: row.id, colId, section: 'body' }
       : { instanceId: instance.id, rowKey: '', colId, section: 'header' };
@@ -329,6 +344,14 @@ export class FocusController {
   /** Focuses a header cell, the way clicking one would. */
   focusHeader(instanceId: string, colId: string): void {
     this.position.set({ instanceId, rowKey: '', colId, section: 'header' });
+  }
+
+  /** Puts focus on the tab stop, as Tab does. */
+  enter(): void {
+    const stop = this.stop.get();
+    if (!stop) return;
+    this.position.set(stop);
+    this.revealing = true;
   }
 
   clear(): void {

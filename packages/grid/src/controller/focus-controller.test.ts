@@ -439,6 +439,15 @@ describe('FocusController with instances released', () => {
     expect(focus.isTabbable('instance-1', layout.instances[1]!.rows[0]!.id, 'a')).toBe(true);
   });
 
+  it('prefers the instance in view to one drawn ahead of it', () => {
+    const { focus, layout } = setup();
+    mounted(focus, 'instance-0', 'instance-1', 'instance-2');
+    focus.setInView('instance-1');
+
+    expect(focus.isTabbable('instance-0', layout.instances[0]!.rows[0]!.id, 'a')).toBe(false);
+    expect(focus.isTabbable('instance-1', layout.instances[1]!.rows[0]!.id, 'a')).toBe(true);
+  });
+
   it('leaves the tab stop where focus is while that instance is on screen', () => {
     const { focus, layout } = setup();
     const row = layout.instances[1]!.rows[3]!;

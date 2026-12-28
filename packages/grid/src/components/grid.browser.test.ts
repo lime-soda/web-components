@@ -321,7 +321,12 @@ describe('<ls-grid>', () => {
         const home = grid.parentElement!;
         api.setSortModel([{ colId: 'price', direction: 'asc' }]);
         api.setRowsSelected(['q2', 'q399'], true);
+        // The grid knows where it is once told, which a busy browser is slow to do.
+        const told = new Promise((done) =>
+          scroller.addEventListener('scroll', done, { once: true }),
+        );
         scroller.scrollTo(900, 900);
+        await told;
         await settle();
         const scrolled = [scroller.scrollLeft, scroller.scrollTop];
 
@@ -369,6 +374,30 @@ describe('<ls-grid>', () => {
       await waitFor(() => instances(grid).length > 0, { description: 'an instance' });
       await settle();
       expect(rowText(firstRow(grid))).toContain('INS0');
+    });
+
+    it('stays where it was scrolled to while a feed reorders the rows', async () => {
+      const data = quotes(400).map((quote, i) => ({ ...quote, price: i }));
+      const grid = await mount(
+        {
+          layout: 'stack',
+          columns: [columns[0]!, { ...columns[1]!, initialSort: 'asc' }],
+          modules: [new SortModule<Quote>()],
+        },
+        data,
+      );
+      const scroller = grid.shadowRoot!.querySelector('.scroller') as HTMLElement;
+      scroller.scrollTo(0, 900);
+      await settle();
+
+      // The rows at the top of the view go down a few places, still in view.
+      const top = Math.floor(900 / grid.controller!.pipeline.viewport.rowHeight);
+      grid.api.applyTransaction({
+        update: data.slice(top, top + 3).map((quote) => ({ ...quote, price: quote.price + 6.5 })),
+      });
+      await settle();
+
+      expect(scroller.scrollTop).toBe(900);
     });
 
     it('scrolls the instance holding a row into view', async () => {

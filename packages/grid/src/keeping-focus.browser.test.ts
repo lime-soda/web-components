@@ -102,6 +102,54 @@ const isInView = (grid: Grid<Quote>, text: string) => {
 const layouts = ['flow', 'stack'] as const;
 
 describe.each(layouts)('in the %s layout', (layout) => {
+  it('is entered with one press of Tab', async () => {
+    // Firefox makes anything that scrolls a tab stop, unless it is told not to.
+    const grid = await mount({ layout });
+    host.querySelector('button')!.focus();
+
+    await press('{Tab}');
+
+    expect(focused()).toBe('Row 0');
+    expect(isInView(grid, 'Row 0')).toBe(true);
+  });
+
+  it('is left with one press of Shift-Tab from its first heading', async () => {
+    const grid = await mount({ layout });
+    // Safari leaves buttons out of the Tab order, unless its user changes that.
+    const field = document.createElement('input');
+    grid.before(field);
+    await focusOn(grid, 'Row 0');
+    await press('{ArrowUp}');
+    expect(focused()).not.toBe('Row 0');
+
+    await press('{Shift>}{Tab}{/Shift}');
+
+    expect(document.activeElement).toBe(field);
+    expect(scrollerOf(grid).hasAttribute('tabindex')).toBe(false);
+
+    await press('{Tab}');
+    expect(focused()).not.toBe('div');
+    expect(document.activeElement).toBe(grid);
+  });
+
+  it('is entered where the reader has scrolled to', async () => {
+    const grid = await mount({ layout });
+    host.querySelector('button')!.focus();
+    const scroller = scrollerOf(grid);
+    // Not a whole number of rows or blocks, so that something is cut off.
+    scroller.scrollTo({ left: 1290, top: 1290, behavior: 'instant' });
+    await frames();
+    const { scrollLeft, scrollTop } = scroller;
+    expect(scrollLeft + scrollTop).toBeGreaterThan(1200);
+
+    await press('{Tab}');
+
+    expect(focused()).toMatch(/^Row /);
+    expect(isInView(grid, focused()!)).toBe(true);
+    // It was in view already, so nothing moved.
+    expect([scroller.scrollLeft, scroller.scrollTop]).toEqual([scrollLeft, scrollTop]);
+  });
+
   it('goes to the last row and back to the first', async () => {
     const grid = await mount({ layout });
     await focusOn(grid, 'Row 2');

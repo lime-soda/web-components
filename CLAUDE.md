@@ -17,9 +17,9 @@ code in this repository.
 - `pnpm dev:storybook` - Start Storybook development server on port 6006
 - `pnpm test` - Run every package's tests (`test:node` / `test:browser` to pick
   one half)
-- `pnpm test:browsers` - Install the Chromium the browser tests drive. Needed
-  once per machine; CI does not run it, because its browser job runs inside
-  Playwright's own image
+- `pnpm test:browsers` - Install the Chromium, Firefox and WebKit that the
+  browser tests drive. Needed once per machine; CI does not run it, because its
+  browser job runs inside Playwright's own image
 - `pnpm bench` - Run the grid's performance budgets
 - `pnpm size` - Check what crosses the wire against its budget (`size-limit`).
   Needs `pnpm build` first, since it measures the published files
@@ -74,8 +74,9 @@ This is a pnpm workspace monorepo with packages organized into:
 - **Vitest** with browser testing using Playwright
 - Storybook stories carry integration tests via `@storybook/addon-vitest`
 - Component packages also have their own suite of `*.browser.test.ts` files
-  running in real Chromium, because shadow DOM, focus and layout measurement
-  have no useful answer in jsdom. `packages/grid` adds a `node` project for its
+  running in real Chromium, Firefox and WebKit, as the stories do, because
+  shadow DOM, focus and layout measurement have no useful answer in jsdom.
+  `packages/grid` adds a `node` project for its
   pure units (store, projection, layout engines)
 - Accessibility is tested twice on purpose: `@storybook/addon-a11y` checks the
   themed component as rendered in a story, and axe runs directly in the browser

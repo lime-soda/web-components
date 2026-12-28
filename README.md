@@ -189,7 +189,7 @@ pnpm check:fix         # ...and fix what can be fixed
 # Testing
 pnpm test              # Every package's tests
 pnpm test:node         # Pure units only, no browser
-pnpm test:browser      # Component tests in real Chromium
+pnpm test:browser      # Component tests in Chromium, Firefox and WebKit
 pnpm bench             # Performance budgets for the grid
 
 # Debugging

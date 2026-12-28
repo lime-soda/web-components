@@ -96,9 +96,14 @@ export interface LayoutResult {
    *
    * What the keyboard moves through and `scrollToRow` looks in, since neither can
    * be limited to what happens to be drawn. `offsets` has where each row starts,
-   * in px. Unset when the instances hold every row between them.
+   * in px, and `inView` is the index of the first that is wholly in view. Unset when
+   * the instances hold every row between them.
    */
-  readonly list?: { readonly rows: readonly DisplayRow[]; readonly offsets: readonly number[] };
+  readonly list?: {
+    readonly rows: readonly DisplayRow[];
+    readonly offsets: readonly number[];
+    readonly inView: number;
+  };
   readonly totalWidth: number;
   readonly totalHeight: number;
   /** True when {@link ViewportMetrics.maxInstances} stopped layout early. */

@@ -63,9 +63,15 @@ export class StackLayoutEngine implements LayoutEngine {
     // switches from one group to the next with no gap between them.
     const stickyRows = rows[topVisible]?.repeatOnBreak ?? rows[topVisible + 1]?.repeatOnBreak ?? [];
 
+    // Below the band, which is drawn over the rows behind it.
+    const covered = stickyRows.reduce((sum, row) => sum + (row.height ?? viewport.rowHeight), 0);
+    const top = scrollOffset + covered;
+    const cutOff = this.indexAt(offsets, top);
+    const inView = Math.min((offsets[cutOff] ?? 0) < top ? cutOff + 1 : cutOff, rows.length - 1);
+
     return {
       instances,
-      list: { rows, offsets },
+      list: { rows, offsets, inView: Math.max(0, inView) },
       totalWidth: viewport.instanceWidth,
       totalHeight: contentHeight + viewport.headerHeight,
       truncated: false,

@@ -96,6 +96,8 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
         flex: 1 1 auto;
         min-height: 0;
         overflow: auto;
+        /* Or the browser scrolls after a row that a feed has moved in the order. */
+        overflow-anchor: none;
         box-sizing: border-box;
       }
 
@@ -346,7 +348,10 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
         // tab stop, and an instance that has been released cannot hold it.
         this.controller?.focus.setMounted(this.visibleInstances);
       },
-      { root: scroller },
+      {
+        root: scroller,
+        onInView: (id) => this.controller?.focus.setInView(id),
+      },
     );
     // Drawn before there was anything to watch them with.
     for (const slot of scroller.querySelectorAll('.instance-slot')) this.virtualizer.observe(slot);
@@ -368,9 +373,26 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
    * it to this host, so the grid can tell "somewhere else inside me" from
    * "somewhere else entirely" and only reports the latter as leaving.
    */
-  private readonly handleFocusIn = (): void => {
-    this.controller?.focus.setWithinGrid(true);
+  private readonly handleFocusIn = (event: FocusEvent): void => {
+    const focus = this.controller?.focus;
+    // Firefox makes anything that scrolls a tab stop. It is on the way to the cells.
+    if (event.composedPath()[0] === this.scrollerRef.value) focus?.enter();
+    focus?.setWithinGrid(true);
   };
+
+  /**
+   * Lets Shift-Tab out of the grid, past the scroller that Firefox would stop at.
+   *
+   * Only while the browser acts on the key. The scroller has no role, and with a
+   * `tabindex` it would be told to screen readers as something between the grid
+   * and its rows, which may not be there.
+   */
+  private skipScroller(): void {
+    const scroller = this.scrollerRef.value;
+    if (!scroller) return;
+    scroller.tabIndex = -1;
+    setTimeout(() => scroller.removeAttribute('tabindex'));
+  }
 
   private readonly handleFocusOut = (event: FocusEvent): void => {
     const next = event.relatedTarget;
@@ -734,6 +756,8 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
     if (handled) {
       event.preventDefault();
       event.stopPropagation();
+    } else if (event.key === 'Tab' && event.shiftKey) {
+      this.skipScroller();
     }
   };
 
@@ -773,6 +797,8 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
 
     if (!this.scrollHandler) {
       this.scrollHandler = () => {
+        // Sent late for a grid that has been taken out of the page, where it is 0.
+        if (!scroller.isConnected) return;
         this.scrolledTo = { left: scroller.scrollLeft, top: scroller.scrollTop };
         // The stack engine windows rows from the scroll position, and the static
         // header follows the horizontal one.
