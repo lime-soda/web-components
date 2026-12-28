@@ -91,6 +91,14 @@ export interface LayoutResult {
    * module installed simply gets an empty list.
    */
   readonly stickyRows?: readonly DisplayRow[];
+  /**
+   * Every row, for a layout whose instance holds only those near the viewport.
+   *
+   * What the keyboard moves through and `scrollToRow` looks in, since neither can
+   * be limited to what happens to be drawn. `offsets` has where each row starts,
+   * in px. Unset when the instances hold every row between them.
+   */
+  readonly list?: { readonly rows: readonly DisplayRow[]; readonly offsets: readonly number[] };
   readonly totalWidth: number;
   readonly totalHeight: number;
   /** True when {@link ViewportMetrics.maxInstances} stopped layout early. */

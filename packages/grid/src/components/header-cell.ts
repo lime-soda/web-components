@@ -125,7 +125,24 @@ export class GridHeaderCell extends SignalWatcher(LitElement) {
     // Module controls render here; their styles come with them.
     adoptModuleStyles(this.shadowRoot, this.grid?.registry.moduleStyles() ?? []);
     this.addEventListener('focus', this.handleFocus);
+    this.addEventListener('keydown', this.handleKeyDown);
   }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.grid?.focus.onRemove?.();
+  }
+
+  /** Enter and Space on the heading itself do what a click on its label does. */
+  private readonly handleKeyDown = (event: KeyboardEvent): void => {
+    if (event.composedPath()[0] !== this || !ACTIVATES.has(event.key)) return;
+    if (this.activators.length === 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    for (const activate of this.activators) activate(event);
+  };
+
+  private activators: ((event: Event) => void)[] = [];
 
   private readonly handleFocus = (): void => {
     const instanceId = this.instance?.id;
@@ -137,8 +154,8 @@ export class GridHeaderCell extends SignalWatcher(LitElement) {
   override updated(): void {
     // Follows the grid's focus into the DOM, so the browser scrolls the header
     // into view and a screen reader announces it.
-    if (this.isFocusedHeader() && this.gridHasFocus() && this.getRootNode() instanceof ShadowRoot) {
-      if (!this.matches(':focus')) this.focus({ preventScroll: false });
+    if (this.isFocusedHeader() && this.gridHasFocus() && this.isConnected) {
+      if (!this.matches(':focus')) this.grid?.focus.give(this);
     }
   }
 
@@ -177,9 +194,13 @@ export class GridHeaderCell extends SignalWatcher(LitElement) {
 
     const focused = this.isFocusedHeader();
     this.toggleAttribute('data-focused', focused && this.gridHasFocus());
-    // A header is only reachable by arrowing up into it, so it is never the
-    // grid's tab stop; -1 keeps it focusable without adding a stop.
-    this.tabIndex = focused ? 0 : -1;
+    // Reached by arrowing up into it, so it is the grid's tab stop only while it
+    // has focus, or when there are no rows. -1 keeps it focusable otherwise.
+    const instanceId = this.instance?.id;
+    const isTabStop =
+      instanceId !== undefined &&
+      (this.grid?.focus.isHeaderTabbable(instanceId, this.column.colId) ?? false);
+    this.tabIndex = isTabStop ? 0 : -1;
     const slots = registry?.headerSlots({ column: this.column }) ?? [];
     const decorations = registry?.headerDecorations({ column: this.column }) ?? [];
 
@@ -209,6 +230,8 @@ export class GridHeaderCell extends SignalWatcher(LitElement) {
       .map((decoration) => decoration.onActivate)
       .filter((fn): fn is (event: Event) => void => fn !== undefined);
 
+    this.activators = activators;
+
     // A column with no name — a checkbox column, say — gets no label box at all,
     // so its slot content centres in the header instead of being pushed aside by
     // an empty flex:1 span.
@@ -227,7 +250,7 @@ export class GridHeaderCell extends SignalWatcher(LitElement) {
               tabindex=${activators.length > 0 ? 0 : nothing}
               @click=${(event: Event) => activators.forEach((fn) => fn(event))}
               @keydown=${(event: KeyboardEvent) => {
-                if (event.key !== 'Enter' && event.key !== ' ') return;
+                if (!ACTIVATES.has(event.key)) return;
                 event.preventDefault();
                 activators.forEach((fn) => fn(event));
               }}
@@ -241,6 +264,9 @@ export class GridHeaderCell extends SignalWatcher(LitElement) {
     `;
   }
 }
+
+/** The keys that press a button. */
+const ACTIVATES: ReadonlySet<string> = new Set(['Enter', ' ']);
 
 declare global {
   interface HTMLElementTagNameMap {

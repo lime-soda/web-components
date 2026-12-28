@@ -10,14 +10,19 @@ grid.gridOptions = { columns, ariaLabel: 'Gilt prices' };
 
 The keyboard is always on. The grid is one stop in the page's tab order until focus is in it.
 
-| Key                                       | Goes to                                                      |
-| ----------------------------------------- | ------------------------------------------------------------ |
-| Arrows                                    | The next cell. Up from the first row goes to the headings    |
-| Home, End                                 | The start or end of the row                                  |
-| Ctrl-Home, Ctrl-End                       | The start or end of the block                                |
-| Page Up, Page Down, Ctrl-Left, Ctrl-Right | The block before or after                                    |
-| Tab, Shift-Tab                            | The next or previous cell, and out of the grid at either end |
-| Escape                                    | Out of the cells                                             |
+| Key                   | Goes to                                                                |
+| --------------------- | ---------------------------------------------------------------------- |
+| Arrows                | The next cell. Up from the first row goes to the headings              |
+| Home, End             | The start or end of the row                                            |
+| Ctrl-Home, Ctrl-End   | The first or last row                                                  |
+| Page Up, Page Down    | The block before or after in `flow`, or a screenful of rows in `stack` |
+| Ctrl-Left, Ctrl-Right | The block before or after, in `flow`                                   |
+| Tab, Shift-Tab        | The next or previous cell, and out of the grid at either end           |
+| Escape                | Out of the cells                                                       |
+
+The grid keeps its place when the focused row is scrolled away or moved by a sort, and goes
+back to it at the next key. If the row is removed or filtered out, the one that took its place
+has focus.
 
 Cmd works in place of Ctrl on macOS. Modules add keys of their own, listed on their pages.
 

@@ -65,6 +65,7 @@ export class StackLayoutEngine implements LayoutEngine {
 
     return {
       instances,
+      list: { rows, offsets },
       totalWidth: viewport.instanceWidth,
       totalHeight: contentHeight + viewport.headerHeight,
       truncated: false,

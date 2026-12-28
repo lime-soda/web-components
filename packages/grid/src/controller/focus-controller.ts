@@ -1,5 +1,5 @@
-import type { DisplayRow, LayoutResult } from '../layout/types.js';
-import { type ReadableSignal, type WritableSignal, signal } from '../reactive/index.js';
+import type { DisplayRow, LayoutInstance, LayoutResult } from '../layout/types.js';
+import { type ReadableSignal, type WritableSignal, computed, signal } from '../reactive/index.js';
 
 /** Which band of an instance focus is in. */
 export type FocusSection = 'header' | 'body';
@@ -55,6 +55,27 @@ export class FocusController {
     new Set(),
   );
 
+  /** Told after focus is moved, so that the host can scroll to where it went. */
+  onMove: (() => void) | undefined;
+  /** Told when a cell is about to take the browser's focus. */
+  onArrive: (() => void) | undefined;
+  /** Told when a cell leaves the page, which may have been the one with focus. */
+  onRemove: (() => void) | undefined;
+
+  /**
+   * Whether focus is on its way to a cell the reader moved to.
+   *
+   * Only then does the cell scroll itself into view. One that is drawn again as
+   * the reader scrolls past takes focus back without stopping them.
+   */
+  revealing = false;
+
+  /** Where the focused cell was last found, for when it is no longer there. */
+  private seen = { row: 0, column: 0 };
+
+  private readonly resolved = computed(() => this.resolve(this.position.get()));
+  private readonly stop = computed(() => this.tabStop());
+
   constructor(
     private readonly getLayout: () => LayoutResult,
     // Only colId is ever read, so that is all this asks for. Taking the full
@@ -74,8 +95,85 @@ export class FocusController {
       this.getColumns().map((column) => ({ colId: column.colId, span: 1 })),
   ) {}
 
+  /**
+   * The focused cell, among the rows and columns there are now.
+   *
+   * Sorting can move its row to another instance, and its row can be removed or
+   * filtered out. Then it is the row that took its place, because the reader
+   * should be able to carry on from where they were.
+   */
   get focused(): ReadableSignal<CellPosition | null> {
-    return this.position;
+    return this.resolved;
+  }
+
+  private resolve(position: CellPosition | null): CellPosition | null {
+    if (position === null) return null;
+    const instances = this.navigable();
+    const columns = this.getColumns();
+    const last = instances[instances.length - 1];
+    if (!last || columns.length === 0) return position;
+
+    const column = columns.findIndex(({ colId }) => colId === position.colId);
+    if (column !== -1) this.seen.column = column;
+    const colId = columns[Math.min(this.seen.column, columns.length - 1)]!.colId;
+
+    if (position.section === 'header') {
+      const { id } = instances.find((instance) => instance.id === position.instanceId) ?? last;
+      return same(position, id, position.rowKey, colId);
+    }
+
+    let before = 0;
+    let home: LayoutInstance | undefined;
+    for (const instance of instances) {
+      const index = indexOfRow(instance.rows, position.rowKey);
+      if (index !== -1) {
+        this.seen.row = before + index;
+        home = instance;
+        break;
+      }
+      before += instance.rows.length;
+    }
+    if (home) return same(position, home.id, position.rowKey, colId);
+
+    // Gone. The rows after it have closed up, so the next is where it was.
+    let index = this.seen.row;
+    for (const instance of instances) {
+      if (index < instance.rows.length || instance === last) {
+        const row = nearestRealRow(instance.rows, Math.min(index, instance.rows.length - 1));
+        if (!row) break;
+        return {
+          instanceId: instance.id,
+          rowKey: row.id,
+          colId: this.anchorFor(row, colId),
+          section: 'body',
+        };
+      }
+      index -= instance.rows.length;
+    }
+    return { instanceId: last.id, rowKey: '', colId, section: 'header' };
+  }
+
+  /** The instances with every row they stand for, drawn or not. */
+  private navigable(): readonly LayoutInstance[] {
+    const { instances, list } = this.getLayout();
+    if (!list) return instances;
+    if (this.whole?.rows !== list.rows || this.whole.id !== instances[0]?.id) {
+      this.whole = instances[0] && { ...instances[0], rows: list.rows };
+    }
+    return this.whole ? [this.whole] : [];
+  }
+
+  private whole: LayoutInstance | undefined;
+
+  /** How many rows focus can move through. */
+  get rowCount(): number {
+    return this.navigable().reduce((total, instance) => total + instance.rows.length, 0);
+  }
+
+  /** The row at a position, whether or not it is drawn. */
+  rowAt(position: CellPosition): DisplayRow | undefined {
+    const rows = this.navigable().find(({ id }) => id === position.instanceId)?.rows;
+    return rows?.[indexOfRow(rows, position.rowKey)];
   }
 
   /**
@@ -89,6 +187,17 @@ export class FocusController {
    */
   get withinGrid(): ReadableSignal<boolean> {
     return this.inside;
+  }
+
+  /**
+   * Gives a cell the browser's focus, for a cell that is where focus should be.
+   *
+   * It is scrolled to only when the reader moved there.
+   */
+  give(cell: HTMLElement): void {
+    this.onArrive?.();
+    cell.focus({ preventScroll: !this.revealing });
+    this.revealing = false;
   }
 
   setWithinGrid(inside: boolean): void {
@@ -109,7 +218,7 @@ export class FocusController {
    * appeared not to exist.
    */
   isTabbable(instanceId: string, rowKey: string, colId: string): boolean {
-    const stop = this.tabStop();
+    const stop = this.stop.get();
     return (
       stop !== null &&
       stop.section === 'body' &&
@@ -117,6 +226,16 @@ export class FocusController {
       stop.rowKey === rowKey &&
       stop.colId === colId
     );
+  }
+
+  /**
+   * Whether this heading is the grid's tab stop.
+   *
+   * It is while it has focus, and when there are no rows to be the way in.
+   */
+  isHeaderTabbable(instanceId: string, colId: string): boolean {
+    const stop = this.stop.get();
+    return stop?.section === 'header' && stop.instanceId === instanceId && stop.colId === colId;
   }
 
   /**
@@ -133,18 +252,28 @@ export class FocusController {
    * viewport back to a cell they deliberately scrolled away from.
    */
   private tabStop(): CellPosition | null {
-    const position = this.position.get();
-    if (position !== null && this.isMounted(position.instanceId)) return position;
+    const position = this.focused.get();
+    if (position !== null && this.isDrawn(position)) return position;
 
     // A set naming none of the current instances is stale rather than empty —
     // the layout changed under it, and nothing unobserves a released slot. The
     // first instance is the right answer for any grid that keeps them all.
     const instances = this.getLayout().instances;
     const instance = instances.find((candidate) => this.isMounted(candidate.id)) ?? instances[0];
-    const rowKey = instance?.rows[0]?.id;
     const colId = this.getColumns()[0]?.colId;
-    if (instance === undefined || rowKey === undefined || colId === undefined) return null;
-    return { instanceId: instance.id, rowKey, colId, section: 'body' };
+    if (instance === undefined || colId === undefined) return null;
+    const row = nearestRealRow(instance.rows, 0);
+    return row
+      ? { instanceId: instance.id, rowKey: row.id, colId, section: 'body' }
+      : { instanceId: instance.id, rowKey: '', colId, section: 'header' };
+  }
+
+  /** Whether there is a cell on the page for this position. */
+  private isDrawn({ instanceId, rowKey, section }: CellPosition): boolean {
+    const { instances, list } = this.getLayout();
+    const instance = instances.find(({ id }) => id === instanceId);
+    if (!instance || (!list && !this.isMounted(instanceId))) return false;
+    return section === 'header' || indexOfRow(instance.rows, rowKey) !== -1;
   }
 
   private isMounted(instanceId: string): boolean {
@@ -153,7 +282,7 @@ export class FocusController {
   }
 
   isFocused(instanceId: string, rowKey: string, colId: string): boolean {
-    const current = this.position.get();
+    const current = this.focused.get();
     return (
       current !== null &&
       current.section === 'body' &&
@@ -165,7 +294,7 @@ export class FocusController {
 
   /** Whether the header cell of this column, in this instance, has focus. */
   isHeaderFocused(instanceId: string, colId: string): boolean {
-    const current = this.position.get();
+    const current = this.focused.get();
     return (
       current !== null &&
       current.section === 'header' &&
@@ -176,6 +305,13 @@ export class FocusController {
 
   focus(position: CellPosition | null): void {
     this.position.set(position);
+  }
+
+  /** As {@link focus}, for a move the reader made, which is followed by scrolling there. */
+  private moveTo(position: CellPosition): void {
+    this.position.set(position);
+    this.revealing = true;
+    this.onMove?.();
   }
 
   /** Focuses a header cell, the way clicking one would. */
@@ -189,11 +325,11 @@ export class FocusController {
 
   /** Focuses the first cell of the first instance. Used when focus enters the grid. */
   focusFirst(): void {
-    const instance = this.getLayout().instances[0];
+    const instance = this.navigable()[0];
     const column = this.getColumns()[0];
-    const row = instance?.rows[0];
+    const row = instance && nearestRealRow(instance.rows, 0);
     if (!instance || !column || !row) return;
-    this.position.set({
+    this.moveTo({
       instanceId: instance.id,
       rowKey: row.id,
       colId: column.colId,
@@ -342,6 +478,23 @@ export class FocusController {
     return this.commitHeader(instanceIndex, last);
   }
 
+  /**
+   * Moves by a number of rows, stopping at the first or last of them.
+   *
+   * For Page Up and Page Down in a layout that scrolls, where there is no other
+   * instance to go to. False in one with several, so that they are gone to instead.
+   */
+  movePage(rows: number): boolean {
+    const located = this.locate();
+    if (!located || !this.getLayout().list) return false;
+    if (located.section === 'header') return rows > 0 && this.moveRow(1);
+
+    const { instances, instanceIndex, rowIndex, colId } = located;
+    const last = (instances[instanceIndex]?.rows.length ?? 0) - 1;
+    const target = Math.max(0, Math.min(last, rowIndex + rows));
+    return target !== rowIndex && this.commit(instanceIndex, target, colId);
+  }
+
   /** Jumps a whole instance, keeping the row and column. */
   moveInstance(delta: number): boolean {
     const located = this.locate();
@@ -401,17 +554,18 @@ export class FocusController {
    * heading copied down from the instance before it.
    */
   private firstRealRow(instanceIndex: number): number {
-    const rows = this.getLayout().instances[instanceIndex]?.rows ?? [];
+    const rows = this.navigable()[instanceIndex]?.rows ?? [];
     const index = rows.findIndex((row) => !isRepeat(row));
     return index === -1 ? 0 : index;
   }
 
   private commit(instanceIndex: number, rowIndex: number, colId: string): boolean {
-    const instance = this.getLayout().instances[instanceIndex];
-    const row = instance?.rows[rowIndex];
+    const instance = this.navigable()[instanceIndex];
+    // A repeat is inert, so there would be nothing to focus.
+    const row = instance && nearestRealRow(instance.rows, rowIndex);
     if (!instance || !row) return false;
 
-    this.position.set({
+    this.moveTo({
       instanceId: instance.id,
       rowKey: row.id,
       // Snapped to the cell that actually covers this column in this row. Moving
@@ -468,10 +622,10 @@ export class FocusController {
   }
 
   private commitHeader(instanceIndex: number, colId: string): boolean {
-    const instance = this.getLayout().instances[instanceIndex];
+    const instance = this.navigable()[instanceIndex];
     if (!instance) return false;
 
-    this.position.set({ instanceId: instance.id, rowKey: '', colId, section: 'header' });
+    this.moveTo({ instanceId: instance.id, rowKey: '', colId, section: 'header' });
     return true;
   }
 
@@ -485,8 +639,8 @@ export class FocusController {
         section: FocusSection;
       }
     | undefined {
-    const current = this.position.get();
-    const instances = this.getLayout().instances;
+    const current = this.focused.get();
+    const instances = this.navigable();
     if (current === null) return undefined;
 
     const instanceIndex = instances.findIndex((instance) => instance.id === current.instanceId);
@@ -508,7 +662,7 @@ export class FocusController {
       };
     }
 
-    const rowIndex = instances[instanceIndex]!.rows.findIndex((row) => row.id === current.rowKey);
+    const rowIndex = indexOfRow(instances[instanceIndex]!.rows, current.rowKey);
     if (rowIndex === -1) return undefined;
 
     return { instances, instanceIndex, rowIndex, colIndex, colId: current.colId, section: 'body' };
@@ -524,4 +678,40 @@ export class FocusController {
  */
 function isRepeat(row: { meta?: Readonly<Record<string, unknown>> } | undefined): boolean {
   return row?.meta?.['isRepeat'] === true;
+}
+
+/** The row at an index, or the first after it that is not a repeat, or else before. */
+function nearestRealRow(rows: readonly DisplayRow[], index: number): DisplayRow | undefined {
+  if (!isRepeat(rows[index])) return rows[index];
+  return (
+    rows.slice(index).find((row) => !isRepeat(row)) ??
+    rows
+      .slice(0, index)
+      .reverse()
+      .find((row) => !isRepeat(row))
+  );
+}
+
+/** Each list's rows by id. Kept, as a long one is asked about at every key press. */
+const rowIndices = new WeakMap<readonly DisplayRow[], ReadonlyMap<string, number>>();
+
+function indexOfRow(rows: readonly DisplayRow[], id: string): number {
+  let indices = rowIndices.get(rows);
+  if (!indices) {
+    indices = new Map(rows.map((row, index) => [row.id, index]));
+    rowIndices.set(rows, indices);
+  }
+  return indices.get(id) ?? -1;
+}
+
+/** The position itself when nothing about it has changed, so that nothing redraws. */
+function same(
+  position: CellPosition,
+  instanceId: string,
+  rowKey: string,
+  colId: string,
+): CellPosition {
+  return position.instanceId === instanceId && position.colId === colId
+    ? position
+    : { ...position, instanceId, rowKey, colId };
 }

@@ -86,12 +86,10 @@ export class KeyboardNavigation<TData = unknown> {
         return jump ? this.edge('instanceStart', 1) : focus.moveToEdge('rowStart');
       case 'End':
         return jump ? this.edge('instanceEnd', -1) : focus.moveToEdge('rowEnd');
-      // A page is an instance: an instance is exactly one viewport of rows, so
-      // paging and jumping instances are the same movement here.
       case 'PageDown':
-        return this.jump(1);
+        return this.page(1);
       case 'PageUp':
-        return this.jump(-1);
+        return this.page(-1);
       // Reading order, and deliberately able to run out: at either end of the
       // grid this returns false, the key goes unhandled, and the browser moves
       // focus to whatever follows. A grid you cannot Tab out of is a
@@ -128,6 +126,25 @@ export class KeyboardNavigation<TData = unknown> {
     return false;
   }
 
+  /**
+   * Moves by a viewport of rows.
+   *
+   * An instance is exactly that in the flow layout, so there it is the same as
+   * jumping one. A list that scrolls keeps one row in view from the page before.
+   */
+  private page(delta: 1 | -1): boolean {
+    const { focus } = this;
+    const { height, rowHeight } = this.pipeline.viewport;
+    const start = focus.focused.get();
+    if (!focus.movePage(delta * Math.max(1, Math.floor(height / rowHeight) - 1))) {
+      return this.jump(delta);
+    }
+    if (this.settle(delta) || this.settle(delta === 1 ? -1 : 1)) return true;
+
+    focus.focus(start);
+    return false;
+  }
+
   /** Jumps an instance, then settles onto a row that is not skipped. */
   private jump(delta: 1 | -1): boolean {
     const { focus } = this;
@@ -159,17 +176,12 @@ export class KeyboardNavigation<TData = unknown> {
    */
   private settle(delta: 1 | -1): boolean {
     const { focus } = this;
-    let remaining = this.rowCount();
+    let remaining = this.focus.rowCount;
     while (this.shouldSkip(focus.focused.get())) {
       if (remaining-- <= 0) return false;
       if (!focus.moveRow(delta)) return false;
     }
     return true;
-  }
-
-  private rowCount(): number {
-    const layout = this.pipeline.layout.get();
-    return layout.instances.reduce((total, instance) => total + instance.rows.length, 0);
   }
 
   private shouldSkip(position: CellPosition | null): boolean {
@@ -178,10 +190,7 @@ export class KeyboardNavigation<TData = unknown> {
     // A header is not a row, so it is never a candidate.
     if (position.section === 'header') return false;
 
-    const row = this.pipeline.layout
-      .get()
-      .instances.find((instance) => instance.id === position.instanceId)
-      ?.rows.find((candidate) => candidate.id === position.rowKey);
+    const row = this.focus.rowAt(position);
     if (!row) return false;
 
     return skip({

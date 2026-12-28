@@ -267,6 +267,11 @@ export class GridCell extends SignalWatcher(LitElement) {
     this.addEventListener('focus', this.handleFocus);
   }
 
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.grid?.focus.onRemove?.();
+  }
+
   private readonly handleFocus = (): void => {
     const instanceId = this.instance?.id;
     const rowKey = this.row?.displayRow.id;
@@ -284,8 +289,8 @@ export class GridCell extends SignalWatcher(LitElement) {
 
     // Roving tabindex: exactly one cell is tabbable, and it pulls DOM focus to
     // itself so the browser scrolls it into view and screen readers follow.
-    if (this.isFocusedCell() && this.gridHasFocus() && this.getRootNode() instanceof ShadowRoot) {
-      if (!this.matches(':focus')) this.focus({ preventScroll: false });
+    if (this.isFocusedCell() && this.gridHasFocus() && this.isConnected) {
+      if (!this.matches(':focus')) this.grid?.focus.give(this);
     }
   }
 

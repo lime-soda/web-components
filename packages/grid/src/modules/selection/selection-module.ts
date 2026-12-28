@@ -424,23 +424,24 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
     const name = html`<span class="ls-grid-visually-hidden">Row selection</span>`;
     if (this.mode === 'single') return name;
 
+    const state = this.allState();
+    const none = this.membership.allLeaves().length === 0;
+    return html`${name}${selectionCheckboxTemplate(state, none, () => this.toggleAll())}`;
+  }
+
+  /** What the heading's checkbox does, by mouse or by key. */
+  private toggleAll(): void {
+    if (this.allState() === 'checked') this.clearSelection();
+    else this.selectAll();
+  }
+
+  private allState(): SelectionState {
     const leaves = this.membership.allLeaves();
     // Coverage, not membership of the set: with a hierarchy installed, a leaf
     // may be selected through an ancestor recorded while its group was collapsed.
-    const selectedCount = leaves.filter((rowId) =>
-      this.membership.covers(rowId, this.selected),
-    ).length;
-    const state: SelectionState =
-      leaves.length === 0 || selectedCount === 0
-        ? 'unchecked'
-        : selectedCount === leaves.length
-          ? 'checked'
-          : 'indeterminate';
-
-    return html`${name}${selectionCheckboxTemplate(state, leaves.length === 0, () => {
-      if (state === 'checked') this.clearSelection();
-      else this.selectAll();
-    })}`;
+    const covered = leaves.filter((rowId) => this.membership.covers(rowId, this.selected)).length;
+    if (covered === 0) return 'unchecked';
+    return covered === leaves.length ? 'checked' : 'indeterminate';
   }
 
   /**
@@ -570,6 +571,12 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
     const position = this.context?.focus.focused.get();
     if (!position) return false;
     if (this.hasCheckboxColumn && position.colId !== SELECTION_COL_ID) return false;
+
+    if (position.section === 'header') {
+      if (!this.hasCheckboxColumn || this.mode === 'single') return false;
+      this.toggleAll();
+      return true;
+    }
 
     // The focused row is identified by its DisplayRow id, which repeats of an
     // ancestor do not share; the selection is keyed by rowId.

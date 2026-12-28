@@ -21,6 +21,7 @@ This adds a column of checkboxes on the left, with one in the heading for every 
 | Ctrl-click a row, or Cmd-click on macOS | Adds or removes the row               |
 | Shift-click a row or a checkbox         | Selects from the last row to this one |
 | Space or Enter on a checkbox cell       | Adds or removes the row               |
+| The same on the checkboxes' heading     | Selects every row, or none            |
 | Click a row, with `clickToSelect` on    | Selects the row and no other          |
 
 ## One row at a time

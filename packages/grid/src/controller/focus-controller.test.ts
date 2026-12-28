@@ -1,9 +1,20 @@
 import { describe, expect, it } from 'vite-plus/test';
-import type { DisplayRow, LayoutResult, ViewportMetrics } from '../layout/types.js';
+import type { DisplayRow, LayoutEngine, LayoutResult, ViewportMetrics } from '../layout/types.js';
 import { FlowLayoutEngine } from '../layout/flow-layout-engine.js';
+import { StackLayoutEngine } from '../layout/stack-layout-engine.js';
+import { signal } from '../reactive/index.js';
 import { FocusController } from './focus-controller.js';
 
 const columns = [{ colId: 'a' }, { colId: 'b' }, { colId: 'c' }];
+
+const VIEWPORT: ViewportMetrics = {
+  width: 900,
+  height: 360,
+  rowHeight: 32,
+  headerHeight: 40,
+  instanceWidth: 300,
+  instanceGap: 0,
+};
 
 /** Three instances of 10 rows, laid out by the real engine. */
 const buildLayout = (rowCount: number): LayoutResult => {
@@ -11,15 +22,7 @@ const buildLayout = (rowCount: number): LayoutResult => {
     id: `r${i}`,
     rowId: `r${i}`,
   }));
-  const viewport: ViewportMetrics = {
-    width: 900,
-    height: 360,
-    rowHeight: 32,
-    headerHeight: 40,
-    instanceWidth: 300,
-    instanceGap: 0,
-  };
-  return new FlowLayoutEngine().layout(rows, viewport);
+  return new FlowLayoutEngine().layout(rows, VIEWPORT);
 };
 
 const setup = (rowCount = 25) => {
@@ -301,12 +304,95 @@ describe('FocusController', () => {
   });
 
   describe('staleness', () => {
-    it('refuses to move from a position that no longer exists', () => {
-      // A filter or a collapse can remove the focused row from under the user.
-      const { focus } = setup();
-      focus.focus({ instanceId: 'instance-9', rowKey: 'gone', colId: 'a', section: 'body' });
+    /** A grid whose rows and columns can be changed under the reader. */
+    const changing = (ids: string[], engine: LayoutEngine = new FlowLayoutEngine()) => {
+      const layoutOf = (rowIds: string[]) =>
+        engine.layout(
+          rowIds.map((id) => ({ id, rowId: id })),
+          { ...VIEWPORT, height: 136 },
+        );
+      const layout = signal(layoutOf(ids));
+      const cols = signal(columns);
+      const focus = new FocusController(
+        () => layout.get(),
+        () => cols.get(),
+      );
+      return {
+        focus,
+        setRows: (rowIds: string[]) => layout.set(layoutOf(rowIds)),
+        setColumns: (...colIds: string[]) => cols.set(colIds.map((colId) => ({ colId }))),
+      };
+    };
 
-      expect(focus.moveRow(1)).toBe(false);
+    it('is on the row that took the place of one that went', () => {
+      const { focus, setRows } = changing(['a', 'b', 'c', 'd', 'e']);
+      focus.focus({ instanceId: 'instance-0', rowKey: 'c', colId: 'a', section: 'body' });
+      focus.focused.get();
+
+      setRows(['a', 'b', 'd', 'e']);
+      expect(at(focus)).toBe('instance-0/d/a');
+
+      setRows(['a']);
+      expect(at(focus)).toBe('instance-0/a/a');
+    });
+
+    it('goes back to the row when it comes back', () => {
+      const { focus, setRows } = changing(['a', 'b', 'c']);
+      focus.focus({ instanceId: 'instance-0', rowKey: 'b', colId: 'a', section: 'body' });
+      focus.focused.get();
+      setRows(['a', 'c']);
+      expect(at(focus)).toBe('instance-0/c/a');
+
+      setRows(['c', 'a', 'b']);
+
+      expect(at(focus)).toBe('instance-0/b/a');
+    });
+
+    it('follows a row into another instance', () => {
+      const { focus, setRows } = changing(['a', 'b', 'c', 'd', 'e']);
+      focus.focus({ instanceId: 'instance-0', rowKey: 'a', colId: 'a', section: 'body' });
+
+      setRows(['e', 'd', 'c', 'b', 'a']);
+
+      expect(at(focus)).toBe('instance-1/a/a');
+    });
+
+    it('is on a heading when there are no rows', () => {
+      const { focus, setRows } = changing(['a', 'b']);
+      focus.focus({ instanceId: 'instance-0', rowKey: 'b', colId: 'b', section: 'body' });
+
+      setRows([]);
+
+      expect(focus.focused.get()).toMatchObject({ section: 'header', colId: 'b' });
+      expect(focus.isHeaderTabbable('instance-0', 'b')).toBe(true);
+    });
+
+    it('is on a column that is still there', () => {
+      const { focus, setColumns } = changing(['a']);
+      focus.focus({ instanceId: 'instance-0', rowKey: 'a', colId: 'c', section: 'body' });
+      focus.focused.get();
+
+      setColumns('a', 'b');
+
+      expect(at(focus)).toBe('instance-0/a/b');
+    });
+
+    it('moves through rows a list has not drawn', () => {
+      const { focus } = changing(
+        Array.from({ length: 200 }, (_, i) => `r${i}`),
+        new StackLayoutEngine(),
+      );
+      focus.focusFirst();
+
+      focus.moveToEdge('instanceEnd');
+      expect(at(focus)).toBe('instance-0/r199/a');
+      expect(focus.movePage(1)).toBe(false);
+
+      focus.movePage(-50);
+      expect(at(focus)).toBe('instance-0/r149/a');
+      // It has no cell, so the way in is one that has.
+      expect(focus.isTabbable('instance-0', 'r149', 'a')).toBe(false);
+      expect(focus.isTabbable('instance-0', 'r0', 'a')).toBe(true);
     });
   });
 

@@ -73,6 +73,11 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
         -webkit-font-smoothing: antialiased;
       }
 
+      /* It has focus only while the focused cell is out of view. */
+      :host(:focus) {
+        outline: none;
+      }
+
       /* Chrome above, scrolling body below. Only the body scrolls. */
       .viewport {
         position: relative;
@@ -279,6 +284,10 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
         this.controller = new GridController<TData>(this.gridOptions, (type, detail) =>
           this.emit(type, detail),
         );
+        const { focus } = this.controller;
+        focus.onMove = () => queueMicrotask(this.revealFocus);
+        focus.onArrive = this.releaseFocus;
+        focus.onRemove = this.holdFocus;
       }
     }
 
@@ -356,7 +365,57 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
   private readonly handleFocusOut = (event: FocusEvent): void => {
     const next = event.relatedTarget;
     if (next !== null && this.contains(next as Node)) return;
-    this.controller?.focus.setWithinGrid(false);
+    // Later, because this is also sent for a cell that is being taken away, and
+    // then focus stays in the grid.
+    queueMicrotask(() => {
+      if (this.matches(':focus-within')) return;
+      this.releaseFocus();
+      this.controller?.focus.setWithinGrid(false);
+    });
+  };
+
+  /**
+   * Keeps focus when the cell that had it is taken away.
+   *
+   * Scrolling, sorting and removing rows all do that, and the browser would then
+   * give focus to the page, where no key reaches the grid. The grid has it
+   * until the cell, or the one in its place, is drawn.
+   */
+  private readonly holdFocus = (): void => {
+    if (!this.isConnected || !this.controller?.focus.withinGrid.get()) return;
+    if (this.matches(':focus-within')) return;
+    // Only now: for as long as it is set, Tab skips everything inside.
+    this.tabIndex = -1;
+    this.focus({ preventScroll: true });
+  };
+
+  /**
+   * Undoes what holding focus needed.
+   *
+   * Before a cell takes focus and not after, as Chrome blurs whatever is inside
+   * an element that loses its `tabindex`.
+   */
+  private readonly releaseFocus = (): void => this.removeAttribute('tabindex');
+
+  /** Scrolls to the focused cell's row, or to its block if that is not drawn. */
+  private readonly revealFocus = (): void => {
+    const position = this.controller?.focus.focused.get();
+    const layout = this.controller?.layout.get();
+    const scroller = this.scrollerRef.value;
+    if (!position || !layout || !scroller) return;
+
+    if (layout.list) {
+      if (position.section === 'body') this.scrollList(position.rowKey);
+      return;
+    }
+    // One that is drawn is scrolled to by the cell, which may need less.
+    if (this.visibleInstances.has(position.instanceId)) return;
+    const instance = layout.instances.find(({ id }) => id === position.instanceId);
+    if (!instance) return;
+    const { scrollLeft, clientWidth } = scroller;
+    const end = instance.offset + instance.width - clientWidth;
+    scroller.scrollLeft =
+      instance.offset < scrollLeft ? instance.offset : Math.min(instance.offset, end);
   };
 
   override connectedCallback(): void {
@@ -710,15 +769,35 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
     const layout = this.controller?.layout.get();
     if (!scroller || !layout) return;
 
+    if (layout.list) {
+      const scroll = () => this.scrollList(layout.list?.rows.find((row) => row.rowId === id)?.id);
+      scroll();
+      // Again once drawn, for a row that has just been added past the end.
+      if (this.isUpdatePending) void this.updateComplete.then(scroll);
+      return;
+    }
+
     const instance = layout.instances.find((candidate) =>
       candidate.rows.some((row) => row.rowId === id),
     );
-    if (!instance) return;
+    if (instance) scroller.scrollLeft = instance.offset;
+  }
 
-    if ((this.controller?.options.layout ?? 'flow') === 'stack') {
-      scroller.scrollTop = instance.offset;
-    } else {
-      scroller.scrollLeft = instance.offset;
+  /** Scrolls a list as little as brings a row into view, clear of the pinned headings. */
+  private scrollList(rowKey: string | undefined): void {
+    const scroller = this.scrollerRef.value;
+    const viewport = this.controller?.pipeline.viewport;
+    const list = this.controller?.layout.get().list;
+    const index = list?.rows.findIndex((row) => row.id === rowKey) ?? -1;
+    const row = list?.rows[index];
+    if (!scroller || !viewport || !list || !row) return;
+
+    const top = list.offsets[index]!;
+    const pinned = (row.repeatOnBreak?.length ?? 0) * viewport.rowHeight;
+    const bottom = top + (row.height ?? viewport.rowHeight);
+    if (top - pinned < scroller.scrollTop) scroller.scrollTop = top - pinned;
+    else if (bottom > scroller.scrollTop + scroller.clientHeight) {
+      scroller.scrollTop = bottom - scroller.clientHeight;
     }
   }
 }
