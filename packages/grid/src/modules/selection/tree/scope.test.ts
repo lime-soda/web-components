@@ -40,10 +40,11 @@ const setup = (scope: TreeSelectionScope) => {
     getParentId: (bond) => bond.parentId,
   });
   const filter = new FilterModule<Bond>();
+  const dispatch = vi.fn();
   const registry = new ModuleRegistry<Bond>({
     pipeline,
     getColumns: () => resolveColumns<Bond>([{ field: 'name' }]),
-    dispatch: vi.fn(),
+    dispatch,
   });
   registry.register(
     withOptions(new TreeModule<Bond>(), { getParentId: (d) => d.parentId, defaultExpanded: true }),
@@ -54,7 +55,7 @@ const setup = (scope: TreeSelectionScope) => {
   registry.start();
   pipeline.projector.rows.get();
 
-  return { selection, group, filter, pipeline };
+  return { selection, group, filter, pipeline, dispatch };
 };
 
 /** Hides the two 'drop' rows, leaving the group and its two 'keep' children. */
@@ -353,5 +354,28 @@ describe('tree selection scope', () => {
 
       expect([...selection.getSelectedRows()].sort()).toEqual(['de-1', 'uk-2']);
     });
+  });
+
+  it('counts a row under the heading an update moved it to', () => {
+    const { selection, pipeline } = setup('children');
+    pipeline.store.applyTransaction({ add: [{ id: 'h', parentId: null, name: 'Bunds' }] });
+    expect(selection.standsFor('g')).toContain('keep-1');
+
+    pipeline.store.applyTransaction({
+      update: [{ id: 'keep-1', parentId: 'h', name: 'keep one' }],
+    });
+    pipeline.store.flushSync();
+
+    expect(selection.standsFor('g')).not.toContain('keep-1');
+    expect(selection.standsFor('h')).toEqual(['keep-1']);
+  });
+
+  it('announces as many rows as it lists, when a heading was restored', () => {
+    const { selection, dispatch } = setup('children');
+
+    selection.setState(['g']);
+
+    const [, detail] = dispatch.mock.lastCall!;
+    expect(detail).toEqual({ selected: ['keep-1', 'keep-2', 'drop-1', 'drop-2'], count: 4 });
   });
 });

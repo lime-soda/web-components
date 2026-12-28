@@ -48,6 +48,8 @@ const getParentId = (row: Row) => (row.kind === 'quote' ? row.groupId : null);
 
 To keep headings from being [edited](./editing.md), use the same test in `editable`.
 
+An update that gives a row another parent moves it there.
+
 Rows are sorted within their parent. To select a whole group by its heading, see
 [Selection](./selection.md#groups).
 

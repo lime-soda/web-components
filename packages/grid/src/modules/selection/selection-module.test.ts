@@ -334,4 +334,71 @@ describe('SelectionModule', () => {
 
     expect(run.mock.calls.length).toBe(before);
   });
+
+  describe('what it announces', () => {
+    const lastDetail = (dispatch: ReturnType<typeof vi.fn>) => dispatch.mock.lastCall?.[1];
+
+    it('says so when a selected row is removed, and only then', () => {
+      const { pipeline, selection, dispatch } = setup(rows(3));
+      selection.setRowsSelected(['r0', 'r1'], true);
+      dispatch.mockClear();
+
+      pipeline.store.applyTransaction({ remove: ['r2'] });
+      pipeline.store.flushSync();
+      expect(dispatch).not.toHaveBeenCalled();
+
+      pipeline.store.applyTransaction({ remove: ['r1'] });
+      pipeline.store.flushSync();
+      expect(dispatch).toHaveBeenCalledTimes(1);
+      expect(lastDetail(dispatch)).toEqual({ selected: ['r0'], count: 1 });
+    });
+
+    it('keeps a row that was removed and added again at once', () => {
+      const { pipeline, selection } = setup(rows(3));
+      selection.setRowSelected('r1', true);
+
+      pipeline.store.applyTransaction({ remove: ['r1'] });
+      pipeline.store.applyTransaction({ add: [quote('r1')] });
+      pipeline.store.flushSync();
+
+      expect(selection.getSelectedRows()).toEqual(['r1']);
+    });
+
+    it('says nothing when the row selected in single mode is selected again', () => {
+      const { selection, dispatch } = setup(rows(2), { mode: 'single' });
+      selection.setRowSelected('r0', true);
+      dispatch.mockClear();
+
+      selection.setRowSelected('r0', true);
+      expect(dispatch).not.toHaveBeenCalled();
+
+      selection.setRowSelected('r1', true);
+      expect(lastDetail(dispatch)).toEqual({ selected: ['r1'], count: 1 });
+    });
+
+    it('says nothing when every row is selected already', () => {
+      const { selection, dispatch } = setup(rows(2));
+      selection.selectAll();
+      dispatch.mockClear();
+
+      selection.selectAll();
+
+      expect(dispatch).not.toHaveBeenCalled();
+    });
+  });
+
+  it('keeps the selection when a row that cannot be selected is clicked', () => {
+    const { selection, pipeline } = setup(rows(2), {
+      clickToSelect: true,
+      isSelectable: (rowId) => rowId !== 'r1',
+    });
+    selection.setRowSelected('r0', true);
+    const row = pipeline.projector.rows.get()[1]!;
+
+    selection
+      .rowDecorator({ row, node: pipeline.store.getRowNode('r1') })
+      ?.onActivate?.({ shiftKey: false, ctrlKey: false, metaKey: false } as MouseEvent);
+
+    expect(selection.getSelectedRows()).toEqual(['r0']);
+  });
 });

@@ -35,8 +35,15 @@ export class CellFlashModule<TData = unknown> implements GridModule<TData> {
 
   private options: CellFlashModuleOptions = {};
   private context?: ModuleContext<TData>;
-  private readonly previous = new Map<string, unknown>();
-  private readonly running = new Map<string, Animation>();
+  /**
+   * What each cell on the page last showed.
+   *
+   * By element rather than by row and column. A cell that scrolls away is
+   * forgotten with its element, so it does not flash on its return for a change
+   * nobody was looking at. A row drawn twice has a cell in each, and both flash.
+   */
+  private shown = new WeakMap<HTMLElement, unknown>();
+  private readonly running = new Map<HTMLElement, Animation>();
 
   configure(options: CellFlashModuleOptions | undefined): void {
     this.options = options ?? {};
@@ -52,47 +59,32 @@ export class CellFlashModule<TData = unknown> implements GridModule<TData> {
 
   init(context: ModuleContext<TData>): void {
     this.context = context;
-
-    // Values for departed rows would otherwise accumulate for the life of the
-    // grid — 5,000 instruments by 6 columns is 30,000 entries before any churn.
-    context.addTeardown(
-      context.pipeline.store.subscribe((result) => {
-        for (const rowId of result.removed) {
-          // Copied: the loop deletes from the map it is walking.
-          for (const key of [...this.previous.keys()]) {
-            if (key.startsWith(`${rowId}\u0000`)) this.previous.delete(key);
-          }
-        }
-      }),
-    );
   }
 
   destroy(): void {
     for (const animation of this.running.values()) animation.cancel();
     this.running.clear();
-    this.previous.clear();
+    this.shown = new WeakMap();
   }
 
   cellDecorator(ctx: CellContext<TData>): CellDecoration | null {
     if (ctx.column.enableCellFlash === false) return null;
     if (!ctx.node) return null;
 
-    const key = `${ctx.row.rowId}\u0000${ctx.column.colId}`;
     const value = getCellValue(ctx.column, ctx.node);
-    // Read before writing. Whether the cell has been seen is what decides the
-    // flash, and an undefined previous value is a real value, not an absent one.
-    const seen = this.previous.has(key);
-    const previous = this.previous.get(key);
-    this.previous.set(key, value);
+    return { onRendered: (cell) => this.show(cell, value) };
+  }
 
-    // No flash on first sight: a cell scrolling into view has not changed, it has
-    // simply never been rendered before.
-    if (!seen || Object.is(previous, value)) return null;
+  private show(cell: HTMLElement, value: unknown): void {
+    // Whether the cell has shown anything is what decides the flash, and an
+    // undefined previous value is a real value, not an absent one.
+    const isNew = !this.shown.has(cell);
+    const previous = this.shown.get(cell);
+    this.shown.set(cell, value);
+    if (isNew || Object.is(previous, value)) return;
 
     const direction = this.directionOf(value, previous);
-    if (direction === null) return null;
-
-    return { onRendered: (cell) => this.flash(cell, key, direction) };
+    if (direction !== null) this.flash(cell, direction);
   }
 
   private directionOf(next: unknown, previous: unknown): FlashDirection | null {
@@ -105,8 +97,8 @@ export class CellFlashModule<TData = unknown> implements GridModule<TData> {
     return 'neutral';
   }
 
-  private flash(cell: HTMLElement, key: string, direction: FlashDirection): void {
-    this.running.get(key)?.cancel();
+  private flash(cell: HTMLElement, direction: FlashDirection): void {
+    this.running.get(cell)?.cancel();
 
     const colour = this.colourFor(cell, direction);
     // No token, no flash. The colours come from the design system, and a
@@ -121,9 +113,9 @@ export class CellFlashModule<TData = unknown> implements GridModule<TData> {
     // Ending at transparent hid a selected row's until the flash was over.
     const animation = cell.animate([{ backgroundColor: colour, offset: 0 }], { duration, easing });
 
-    animation.onfinish = () => this.running.delete(key);
-    animation.oncancel = () => this.running.delete(key);
-    this.running.set(key, animation);
+    animation.onfinish = () => this.running.delete(cell);
+    animation.oncancel = () => this.running.delete(cell);
+    this.running.set(cell, animation);
   }
 
   /**

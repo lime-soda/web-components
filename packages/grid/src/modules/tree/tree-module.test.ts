@@ -420,4 +420,31 @@ describe('TreeModule', () => {
       expect(p.projector.rows.get().map((r) => r.rowId)).toEqual(['g', 'i', 'o']);
     });
   });
+
+  describe('a row given another parent', () => {
+    it('moves under it', () => {
+      const { pipeline, tree } = setup([...group('a', 1), ...group('b', 1)], {
+        defaultExpanded: true,
+      });
+      expect(ids()).toEqual(['a', 'a-c0', 'b', 'b-c0']);
+
+      pipeline.store.applyTransaction({ update: [bond('a-c0', 'b')] });
+      pipeline.store.flushSync();
+
+      expect(ids()).toEqual(['a', 'b', 'a-c0', 'b-c0']);
+      expect(tree.getPath('a-c0')).toEqual(['b']);
+    });
+
+    it('does not lay the rows out again for any other update', () => {
+      const { pipeline } = setup([...group('a', 1), bond('lost', 'nowhere')]);
+      const before = visible();
+
+      pipeline.store.applyTransaction({
+        update: [bond('a-c0', 'a', 5), bond('lost', 'nowhere', 5)],
+      });
+      pipeline.store.flushSync();
+
+      expect(visible()).toBe(before);
+    });
+  });
 });

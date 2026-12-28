@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vite-plus/test';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import { resolveColumns } from '../../columns/resolve-columns.js';
 import { GridPipeline } from '../../pipeline/grid-pipeline.js';
 import { ModuleRegistry } from '../module-registry.js';
@@ -273,5 +273,45 @@ describe('ClipboardModule', () => {
       .split('\n')[0];
 
     expect(header).toBe('Price,Instrument');
+  });
+
+  describe('Ctrl-C', () => {
+    const press = (
+      modules: GridModule<Bond>[] = [],
+      position?: { rowKey: string; colId: string },
+    ) => {
+      const writeText = vi.fn<(text: string) => Promise<void>>(async () => {});
+      vi.stubGlobal('navigator', { clipboard: { writeText } });
+      vi.stubGlobal('HTMLElement', class {});
+      const { clipboard, registry } = setup(modules, [...readOnlyColumns, { colId: 'buttons' }]);
+      if (position) {
+        registry.focus.focus({ instanceId: 'instance-0', section: 'body', ...position });
+      }
+      const event = { key: 'c', ctrlKey: true, composedPath: () => [] } as unknown as KeyboardEvent;
+      const claimed = clipboard.onKeyDown(event);
+      vi.unstubAllGlobals();
+      return { claimed, text: writeText.mock.lastCall?.[0] };
+    };
+
+    it('takes the focused cell as it reads, when no row is selected', () => {
+      expect(press([], { rowKey: 'b', colId: 'size' })).toEqual({ claimed: true, text: '250,000' });
+    });
+
+    it('takes the selected rows over the focused cell', () => {
+      const selection = withOptions(new SelectionModule<Bond>(), {});
+      selection.setState(['a']);
+
+      const { text } = press([selection], { rowKey: 'b', colId: 'size' });
+
+      expect(lines(text!)).toHaveLength(2);
+      expect(text).toContain('UKT 4% 2030');
+    });
+
+    it.each([
+      ['nothing has focus', undefined],
+      ['the cell has no value of its own', { rowKey: 'b', colId: 'buttons' }],
+    ])('leaves the key alone when %s', (_, position) => {
+      expect(press([], position)).toEqual({ claimed: false, text: undefined });
+    });
   });
 });

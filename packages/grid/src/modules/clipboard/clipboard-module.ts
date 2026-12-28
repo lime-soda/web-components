@@ -39,7 +39,7 @@ export interface ExportOptions {
 
 export interface ClipboardModuleOptions {
   /**
-   * Bind Ctrl-C, and Cmd-C on macOS. On by default.
+   * Bind Ctrl-C, and Cmd-C on macOS, to copy the selected rows or the focused cell. On by default.
    *
    * Turn it off to drive copying from the api alone — a toolbar button, say —
    * without the grid claiming a key the application may want.
@@ -88,11 +88,41 @@ export class ClipboardModule<TData = unknown> implements GridModule<TData> {
     if (isEditable(event.composedPath()[0])) return false;
 
     if ((event.key === 'c' || event.key === 'C') && this.options.copyOnKeyboard !== false) {
+      return this.copyFromKeyboard();
+    }
+
+    return false;
+  }
+
+  /**
+   * Copies the selected rows, or the focused cell when none are.
+   *
+   * One value is what is wanted from a cell the reader has gone to. All of the
+   * rows are a copy too large to make by accident, so they have to be selected,
+   * or asked for through the api.
+   */
+  private copyFromKeyboard(): boolean {
+    if (this.selectedRowIds().length > 0) {
       void this.copy();
       return true;
     }
 
-    return false;
+    const text = this.focusedText();
+    if (text === undefined) return false;
+    void write(text);
+    return true;
+  }
+
+  /** What the focused cell shows. Undefined on a heading, or a cell with no value to copy. */
+  private focusedText(): string | undefined {
+    const { context } = this;
+    const position = context?.focus.focused.get();
+    if (!context || !position || position.section !== 'body') return undefined;
+
+    const column = this.columnsFor({}).find(({ colId }) => colId === position.colId);
+    const rowId = context.focus.rowAt(position)?.rowId;
+    const node = rowId === undefined ? undefined : context.pipeline.store.getRowNode(rowId);
+    return column && node && escape(formatCellValue(column, node), '\t');
   }
 
   /** Serialises to text without touching the clipboard. */
@@ -129,14 +159,7 @@ export class ClipboardModule<TData = unknown> implements GridModule<TData> {
    */
   async copy(options: ExportOptions = {}): Promise<boolean> {
     const text = this.toDelimitedText({ delimiter: '\t', ...options });
-    if (!text) return false;
-
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {
-      return false;
-    }
+    return text !== '' && write(text);
   }
 
   apiExtension(): Record<string, unknown> {
@@ -222,6 +245,15 @@ export class ClipboardModule<TData = unknown> implements GridModule<TData> {
   private selectedRowIds(): readonly string[] {
     const modules = this.context?.getModules() ?? [];
     return modules.flatMap((module) => module.provideSelectedRowIds?.() ?? []);
+  }
+}
+
+async function write(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
   }
 }
 

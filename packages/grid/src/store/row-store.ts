@@ -35,7 +35,8 @@ export class RowStore<TData = unknown> {
 
   /**
    * Rows in insertion order. Rebuilt only when {@link structuralVersion} changes,
-   * so its identity is stable across value updates.
+   * so its identity is stable across value updates. A row's data here can therefore
+   * be older than what {@link getRow} gives.
    */
   readonly rows: ReadableSignal<readonly RowNode<TData>[]>;
 
@@ -106,11 +107,13 @@ export class RowStore<TData = unknown> {
     for (const data of transaction.add ?? []) {
       const id = this.getRowId(data);
       const node: RowNode<TData> = { id, data };
-      const replaced = this.nodes.has(id);
+      const replaced = this.nodes.get(id);
       this.nodes.set(id, node);
       this.writableRowSignal(id).set(node);
-      if (replaced) updated.push(id);
-      else added.push(id);
+      if (replaced) {
+        updated.push(id);
+        for (const field of changedFields(replaced.data, data)) fieldsChanged.add(field);
+      } else added.push(id);
     }
 
     for (const data of transaction.update ?? []) {

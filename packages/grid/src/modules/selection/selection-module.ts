@@ -122,17 +122,26 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
     // Rows removed while the grid was out of the page.
     if (this.stopped) {
       this.stopped = false;
-      for (const rowId of this.selected) {
-        if (!context.pipeline.store.has(rowId)) this.selected.delete(rowId);
-      }
+      this.forgetRemoved(this.selected);
     }
 
     context.addTeardown(
       context.pipeline.store.subscribe((result) => {
-        if (!result.structural) return;
-        for (const rowId of result.removed) this.selected.delete(rowId);
+        if (result.structural) this.forgetRemoved(result.removed);
       }),
     );
+  }
+
+  /** Drops rows that are no longer there, which changes the selection if they were in it. */
+  private forgetRemoved(rowIds: Iterable<string>): void {
+    let dropped = false;
+    for (const rowId of rowIds) {
+      // It may have been added again since.
+      if (this.context?.pipeline.store.has(rowId)) continue;
+      if (this.anchor === rowId) this.anchor = null;
+      dropped = this.selected.delete(rowId) || dropped;
+    }
+    if (dropped) this.changed();
   }
 
   /**
@@ -252,9 +261,8 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
     const leaves = this.membership.leavesOf(rowId);
     if (leaves.length === 0) return;
 
-    if (selected && this.mode === 'single') this.selected.clear();
-
     const before = this.snapshot();
+    if (selected && this.mode === 'single') this.selected.clear();
 
     if (selected) {
       for (const leaf of leaves) {
@@ -318,8 +326,9 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
    */
   selectAll(): void {
     if (this.mode === 'single') return;
+    const before = this.selected.size;
     for (const rowId of this.membership.allLeaves()) this.selected.add(rowId);
-    this.changed();
+    if (this.selected.size !== before) this.changed();
   }
 
   clearSelection(): void {
@@ -482,11 +491,11 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
     this.replaceSelection(rowId);
   }
 
-  /** Selects one row and nothing else, in a single change. */
+  /** Selects one row and nothing else, in a single change. Not one that cannot be selected. */
   private replaceSelection(rowId: string): void {
     const membership = this.membership.leavesOf(rowId);
+    if (membership.length === 0) return;
     const alreadyOnlyThisRow =
-      membership.length > 0 &&
       this.selected.size === membership.length &&
       membership.every((leaf) => this.selected.has(leaf));
     if (alreadyOnlyThisRow) return;
@@ -621,10 +630,8 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
 
   private changed(): void {
     this.context?.requestRender();
-    this.context?.dispatch('ls-grid-selection-changed', {
-      selected: this.getSelectedRows(),
-      count: this.selected.size,
-    });
+    const selected = this.getSelectedRows();
+    this.context?.dispatch('ls-grid-selection-changed', { selected, count: selected.length });
   }
 }
 

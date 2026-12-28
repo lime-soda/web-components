@@ -142,6 +142,22 @@ export class TreeSelectionModule<TData = unknown>
         return rows;
       },
     });
+
+    // A row given another parent by an update is under that heading from now on.
+    context.addTeardown(
+      context.pipeline.store.subscribe(({ updated }) => {
+        const parents = this.cachedHierarchy?.parents;
+        if (!parents) return;
+        const moved = updated.some((id) => {
+          const data = context.pipeline.store.getRow(id);
+          if (data === undefined) return false;
+          return (this.options.getParentId?.(data, id) ?? undefined) !== parents.get(id);
+        });
+        if (!moved) return;
+        this.cachedHierarchy = undefined;
+        context.requestRender();
+      }),
+    );
   }
 
   private get scope(): TreeSelectionScope {
@@ -251,7 +267,9 @@ export class TreeSelectionModule<TData = unknown>
     const children = new Map<string, string[]>();
 
     for (const row of rows) {
-      const parentId = this.options.getParentId?.(row.data, row.id);
+      // By id, as the list is not made again for an update and can hold an older row.
+      const data = this.context?.pipeline.store.getRow(row.id) ?? row.data;
+      const parentId = this.options.getParentId?.(data, row.id);
       if (parentId === null || parentId === undefined) continue;
       parents.set(row.id, parentId);
       const siblings = children.get(parentId);

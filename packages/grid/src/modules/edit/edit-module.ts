@@ -557,12 +557,12 @@ function writePath<TData>(
   const [head, ...rest] = field.split('.');
   if (head === undefined) return undefined;
 
-  const source = data as Record<string, unknown>;
-  if (rest.length === 0) return { ...source, [head]: value } as TData;
-
-  const nested = source[head];
+  // A list stays a list, where a path has a place in one: `legs.0.price`.
+  const copy = (Array.isArray(data) ? [...data] : { ...data }) as Record<string, unknown>;
+  const nested = copy[head];
   const child = typeof nested === 'object' && nested !== null ? nested : {};
-  return { ...source, [head]: writePath(child, rest.join('.'), value) } as TData;
+  copy[head] = rest.length === 0 ? value : writePath(child, rest.join('.'), value);
+  return copy as TData;
 }
 
 const tagCache = new Map<string, ReturnType<typeof literal>>();

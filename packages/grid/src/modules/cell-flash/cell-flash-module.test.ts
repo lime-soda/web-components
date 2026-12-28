@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vite-plus/test';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { resolveColumns } from '../../columns/resolve-columns.js';
 import type { ColumnDef, ResolvedColumn } from '../../columns/types.js';
 import { GridPipeline } from '../../pipeline/grid-pipeline.js';
@@ -27,113 +27,106 @@ const setup = (options: CellFlashModuleOptions = {}, defs = columns) => {
   });
   registry.register(flash);
   registry.start();
-  return { pipeline, flash, resolved: resolveColumns<Quote>(defs) };
+  return { flash, resolved: resolveColumns<Quote>(defs) };
 };
 
-/** One cellDecorator call for a row at a given value. */
-const decorateAt = (
+/** A cell on the page, which keeps the colour it last flashed. */
+const cellElement = () => {
+  const cell = {
+    flashed: null as string | null,
+    animate: (frames: Keyframe[]) => {
+      cell.flashed = (frames[0] as { backgroundColor: string }).backgroundColor;
+      return { cancel() {}, set onfinish(_: unknown) {}, set oncancel(_: unknown) {} };
+    },
+  };
+  return cell as unknown as HTMLElement & typeof cell;
+};
+
+/** Draws a value in a cell, and gives the colour it flashed, if it did. */
+const draw = (
   flash: CellFlashModule<Quote>,
   column: ResolvedColumn<Quote>,
-  rowId: string,
+  cell: ReturnType<typeof cellElement>,
   data: Quote,
 ) => {
-  const node: RowNode<Quote> = { id: rowId, data };
+  const node: RowNode<Quote> = { id: data.id, data };
   const ctx: CellContext<Quote> = {
-    row: { id: rowId, rowId },
+    row: { id: data.id, rowId: data.id },
     node,
     column,
     value: undefined,
   };
-  return flash.cellDecorator(ctx);
+  cell.flashed = null;
+  flash.cellDecorator(ctx)?.onRendered?.(cell);
+  return cell.flashed;
 };
 
+// Each token answers with its own name, so the colour says which one was read.
+// Asserting the direction rather than a palette: the colours are the design
+// system's and change without this being wrong.
+beforeEach(() => {
+  vi.stubGlobal('getComputedStyle', () => ({ getPropertyValue: (name: string) => name }));
+});
+afterEach(() => void vi.unstubAllGlobals());
+
 describe('CellFlashModule', () => {
-  it('does not flash a cell it has never seen', () => {
-    // A cell scrolling into view has not changed; it has never been rendered.
+  it('does not flash a cell that has just been drawn', () => {
     const { flash, resolved } = setup();
 
-    expect(decorateAt(flash, resolved[0]!, 'a', { id: 'a', price: 100 })).toBeNull();
+    expect(draw(flash, resolved[0]!, cellElement(), { id: 'a', price: 100 })).toBeNull();
   });
 
   it('does not flash when the value is unchanged', () => {
     const { flash, resolved } = setup();
-    decorateAt(flash, resolved[0]!, 'a', { id: 'a', price: 100 });
+    const cell = cellElement();
+    draw(flash, resolved[0]!, cell, { id: 'a', price: 100 });
 
-    expect(decorateAt(flash, resolved[0]!, 'a', { id: 'a', price: 100 })).toBeNull();
+    expect(draw(flash, resolved[0]!, cell, { id: 'a', price: 100 })).toBeNull();
   });
 
-  it('flashes when the value changes', () => {
+  it('does not flash for a change made while the cell was scrolled away', () => {
     const { flash, resolved } = setup();
-    decorateAt(flash, resolved[0]!, 'a', { id: 'a', price: 100 });
+    draw(flash, resolved[0]!, cellElement(), { id: 'a', price: 100 });
 
-    const decoration = decorateAt(flash, resolved[0]!, 'a', { id: 'a', price: 101 });
-
-    expect(decoration?.onRendered).toBeTypeOf('function');
+    // The same row and column, drawn afresh.
+    expect(draw(flash, resolved[0]!, cellElement(), { id: 'a', price: 101 })).toBeNull();
   });
 
-  it('tracks each cell separately, so one column changing does not flash another', () => {
+  it('flashes every copy of a row that is drawn more than once', () => {
     const { flash, resolved } = setup();
-    decorateAt(flash, resolved[0]!, 'a', { id: 'a', price: 100, label: 'x' });
-    decorateAt(flash, resolved[1]!, 'a', { id: 'a', price: 100, label: 'x' });
+    const copies = [cellElement(), cellElement()];
+    for (const cell of copies) draw(flash, resolved[0]!, cell, { id: 'a', price: 100 });
 
-    const priceChanged = decorateAt(flash, resolved[0]!, 'a', { id: 'a', price: 101, label: 'x' });
-    const labelSame = decorateAt(flash, resolved[1]!, 'a', { id: 'a', price: 101, label: 'x' });
+    const flashed = copies.map((cell) => draw(flash, resolved[0]!, cell, { id: 'a', price: 101 }));
 
-    expect(priceChanged).not.toBeNull();
-    expect(labelSame).toBeNull();
-  });
-
-  it('tracks each row separately', () => {
-    const { flash, resolved } = setup();
-    decorateAt(flash, resolved[0]!, 'a', { id: 'a', price: 100 });
-
-    expect(decorateAt(flash, resolved[0]!, 'b', { id: 'b', price: 999 })).toBeNull();
+    expect(flashed).toEqual(['--grid-flash-up', '--grid-flash-up']);
   });
 
   it('respects enableCellFlash: false, for a renderer that animates itself', () => {
     const { flash, resolved } = setup({}, [{ field: 'price', enableCellFlash: false }]);
-    decorateAt(flash, resolved[0]!, 'a', { id: 'a', price: 100 });
+    const cell = cellElement();
+    draw(flash, resolved[0]!, cell, { id: 'a', price: 100 });
 
-    expect(decorateAt(flash, resolved[0]!, 'a', { id: 'a', price: 101 })).toBeNull();
+    expect(draw(flash, resolved[0]!, cell, { id: 'a', price: 101 })).toBeNull();
   });
 
-  it('flashes on the resolved value, so a formatter that rounds a move away produces none', () => {
+  it('flashes on the resolved value, so a getter that rounds a move away produces none', () => {
     const { flash } = setup();
     const rounded = resolveColumns<Quote>([
       { colId: 'rounded', valueGetter: ({ data }) => Math.round(data.price) },
     ])[0]!;
+    const cell = cellElement();
+    draw(flash, rounded, cell, { id: 'a', price: 100.1 });
 
-    decorateAt(flash, rounded, 'a', { id: 'a', price: 100.1 });
-
-    expect(decorateAt(flash, rounded, 'a', { id: 'a', price: 100.2 })).toBeNull();
+    expect(draw(flash, rounded, cell, { id: 'a', price: 100.2 })).toBeNull();
   });
 
   describe('direction', () => {
     const directionFor = (from: number, to: number, options: CellFlashModuleOptions = {}) => {
       const { flash, resolved } = setup(options);
-      const column = resolved[0]!;
-      decorateAt(flash, column, 'a', { id: 'a', price: from });
-      decorateAt(flash, column, 'a', { id: 'a', price: to });
-
-      // Capture the direction by intercepting the colour lookup through a stub cell.
-      let captured: string | undefined;
-      const cell = {
-        animate: (frames: Keyframe[]) => {
-          captured = (frames[0] as { backgroundColor?: string }).backgroundColor;
-          return { cancel() {}, set onfinish(_: unknown) {}, set oncancel(_: unknown) {} };
-        },
-      } as unknown as HTMLElement;
-      // Each token answers with its own name, so the captured colour says which
-      // one was read. Asserting the direction rather than a palette: the
-      // colours are the design system's and change without this being wrong.
-      vi.stubGlobal('getComputedStyle', () => ({
-        getPropertyValue: (name: string) => name,
-      }));
-
-      const decoration = decorateAt(flash, column, 'a', { id: 'a', price: to + (to - from) });
-      decoration?.onRendered?.(cell);
-      vi.unstubAllGlobals();
-      return captured;
+      const cell = cellElement();
+      draw(flash, resolved[0]!, cell, { id: 'a', price: from });
+      return draw(flash, resolved[0]!, cell, { id: 'a', price: to });
     };
 
     it('takes the up token on a rise', () => {
@@ -152,44 +145,13 @@ describe('CellFlashModule', () => {
       // Which means the application has not loaded the design system's
       // stylesheet. Inventing a colour there is how a palette acquires greens
       // nobody chose.
-      const { flash, resolved } = setup();
-      const column = resolved[0]!;
-      decorateAt(flash, column, 'a', { id: 'a', price: 100 });
-      decorateAt(flash, column, 'a', { id: 'a', price: 101 });
-
-      let animated = false;
-      const cell = {
-        animate: () => {
-          animated = true;
-          return { cancel() {}, set onfinish(_: unknown) {}, set oncancel(_: unknown) {} };
-        },
-      } as unknown as HTMLElement;
       vi.stubGlobal('getComputedStyle', () => ({ getPropertyValue: () => '' }));
 
-      decorateAt(flash, column, 'a', { id: 'a', price: 102 })?.onRendered?.(cell);
-      vi.unstubAllGlobals();
-
-      expect(animated).toBe(false);
+      expect(directionFor(100, 101)).toBeNull();
     });
 
     it('honours a custom getDirection, for values that are not numbers', () => {
-      const { flash, resolved } = setup({ getDirection: () => null });
-      decorateAt(flash, resolved[0]!, 'a', { id: 'a', price: 100 });
-
-      expect(decorateAt(flash, resolved[0]!, 'a', { id: 'a', price: 101 })).toBeNull();
+      expect(directionFor(100, 101, { getDirection: () => null })).toBeNull();
     });
-  });
-
-  it('forgets a removed row rather than growing forever', () => {
-    // 5,000 instruments by 6 columns is 30,000 entries before any churn.
-    const { flash, pipeline, resolved } = setup();
-    pipeline.store.setRowData([{ id: 'a', price: 100 }]);
-    decorateAt(flash, resolved[0]!, 'a', { id: 'a', price: 100 });
-
-    pipeline.store.applyTransaction({ remove: ['a'] });
-    pipeline.store.flushSync();
-
-    // Seen afresh, so no flash — the entry is gone.
-    expect(decorateAt(flash, resolved[0]!, 'a', { id: 'a', price: 999 })).toBeNull();
   });
 });

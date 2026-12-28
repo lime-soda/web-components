@@ -35,6 +35,7 @@ const columns: ColumnDefs<Bond> = [
   { field: 'instrument', headerName: 'Instrument', editable: true },
   { field: 'price', headerName: 'Price', valueType: 'number', editable: true },
   { field: 'desk.trader', headerName: 'Trader', editable: true },
+  { field: 'legs.1.price', headerName: 'Leg', editable: true },
   { field: 'id', headerName: 'Id' },
 ];
 
@@ -159,6 +160,19 @@ describe('EditModule', () => {
 
       expect(rowOf('a').desk.trader).toBe('AB');
       expect(rowOf('a').instrument).toBe('UKT 4% 2030');
+    });
+
+    it('keeps a list a list when a path goes through one', () => {
+      const { edit, pipeline } = setup();
+      const before = { ...pipeline.store.getRow('a')!, legs: [{ price: 1 }, { price: 2 }] };
+      pipeline.store.applyTransaction({ update: [before] });
+      type(edit, 'a', 'legs.1.price', 3);
+
+      edit.stopEditing(true);
+
+      expect(pipeline.store.getRow('a')).toMatchObject({ legs: [{ price: 1 }, { price: 3 }] });
+      expect((pipeline.store.getRow('a') as typeof before).legs).toBeInstanceOf(Array);
+      expect(before.legs[1]).toEqual({ price: 2 });
     });
 
     it('replaces the row rather than mutating it', () => {

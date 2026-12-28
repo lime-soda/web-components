@@ -67,6 +67,17 @@ export class TreeModule<TData = unknown> implements GridModule<TData, string[]> 
     this.index = new TreeIndex(store, this.options);
     this.seedExpansion();
     context.addStage(this.createStage());
+
+    // An update does not project the rows again, but one that gives a row another
+    // parent has moved it. Asked only of the rows updated, so a tick stays cheap.
+    context.addTeardown(
+      store.subscribe((result) => {
+        const index = this.index;
+        if (!index || !result.updated.some((id) => index.hasMoved(id))) return;
+        index.rebuild();
+        context.invalidate();
+      }),
+    );
   }
 
   private createStage(): ProjectionStage<TData> {
@@ -396,7 +407,9 @@ export class TreeModule<TData = unknown> implements GridModule<TData, string[]> 
       this.seeded.add(node.id);
 
       const shouldExpand =
-        typeof defaultExpanded === 'function' ? defaultExpanded(node.data) : defaultExpanded;
+        typeof defaultExpanded === 'function'
+          ? defaultExpanded(store.getRow(node.id) ?? node.data)
+          : defaultExpanded;
       if (shouldExpand) this.expanded.add(node.id);
     }
   }

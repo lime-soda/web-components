@@ -10,13 +10,15 @@ export interface TreeIndexOptions<TData> {
 /**
  * Parent and child lookups over the row store.
  *
- * Rebuilt only on structural change and only for the rows involved, rather than
+ * Rebuilt only on structural change, or when a row names another parent, rather than
  * reconstructing the whole tree on every notification the way the prototype's
  * `buildTreeFromMap` did — at tick rates that walk dominated the frame.
  */
 export class TreeIndex<TData = unknown> {
   private readonly parents = new Map<string, string | null>();
   private readonly children = new Map<string | null, string[]>();
+  /** The parent each row names, whether or not there is such a row. */
+  private readonly declared = new Map<string, string | null>();
   private readonly getParent: (data: TData) => string | null;
   private builtVersion = -1;
 
@@ -44,14 +46,23 @@ export class TreeIndex<TData = unknown> {
     return true;
   }
 
+  /** Whether a row now names another parent than it did. */
+  hasMoved(id: string): boolean {
+    const node = this.store.getRowNode(id);
+    return node !== undefined && this.getParent(node.data) !== (this.declared.get(id) ?? null);
+  }
+
   /** Rebuilds from the store. Cheap relative to a render, and only on structural change. */
   rebuild(): void {
     this.builtVersion = this.store.structuralVersion.get();
     this.parents.clear();
     this.children.clear();
+    this.declared.clear();
 
     for (const node of this.store.rows.get()) {
-      const parentId = this.getParent(node.data);
+      // By id, as the list is not made again for an update and can hold an older row.
+      const parentId = this.getParent(this.store.getRow(node.id) ?? node.data);
+      this.declared.set(node.id, parentId);
       this.parents.set(node.id, parentId);
     }
 

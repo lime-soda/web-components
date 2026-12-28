@@ -139,4 +139,13 @@ describe('FilterModule', () => {
 
     expect(Object.keys(api.getState())).toEqual(['sort']);
   });
+
+  it('looks again at a row replaced through add', () => {
+    const { controller, api } = setup([quote('a', 90), quote('b', 90)], { filter: cheap });
+
+    api.applyTransaction({ add: [quote('a', 200)] });
+    controller.pipeline.store.flushSync();
+
+    expect(shown(controller)).toEqual(['b']);
+  });
 });

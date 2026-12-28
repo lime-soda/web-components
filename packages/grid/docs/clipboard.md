@@ -6,8 +6,10 @@ import { ClipboardModule } from '@lime-soda/grid/clipboard';
 grid.gridOptions = { columns, modules: [new ClipboardModule<Quote>()] };
 ```
 
-Ctrl-C, or Cmd-C on macOS, copies the selected rows, or every row shown if none are
-selected. They paste into a spreadsheet as cells.
+Ctrl-C, or Cmd-C on macOS, copies the selected rows, or the focused cell if none are
+selected. Rows paste into a spreadsheet as cells.
+
+The methods copy every row shown if none are selected.
 
 From code:
 
@@ -48,10 +50,10 @@ Set under `clipboard` in the grid options, or with `setClipboard`.
 
 <!-- api type ClipboardModuleOptions modules/clipboard -->
 
-| Name              | Type                | Description                                       |
-| ----------------- | ------------------- | ------------------------------------------------- |
-| `copyOnKeyboard?` | `boolean`           | Bind Ctrl-C, and Cmd-C on macOS. On by default.   |
-| `excludeColumns?` | `readonly string[]` | Columns never copied, whatever else is asked for. |
+| Name              | Type                | Description                                                                                    |
+| ----------------- | ------------------- | ---------------------------------------------------------------------------------------------- |
+| `copyOnKeyboard?` | `boolean`           | Bind Ctrl-C, and Cmd-C on macOS, to copy the selected rows or the focused cell. On by default. |
+| `excludeColumns?` | `readonly string[]` | Columns never copied, whatever else is asked for.                                              |
 
 <!-- /api -->
 

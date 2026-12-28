@@ -13,7 +13,7 @@ grid.gridOptions = {
 ```
 
 A cell flashes when its value differs, even if its formatter then writes the same text. One
-that has just scrolled into view does not flash.
+that has just scrolled into view does not flash, even if it changed while it was away.
 
 The colours and the length are tokens: `--grid-flash-up`, `--grid-flash-down`,
 `--grid-flash-neutral`, `--grid-flash-duration` and `--grid-flash-easing`.

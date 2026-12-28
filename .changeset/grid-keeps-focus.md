@@ -12,6 +12,3 @@ The keyboard keeps working when the focused cell is not on the page:
 - A grid with no rows can be tabbed into, at its headings.
 
 `scrollToRow` works in the `stack` layout, for rows that are not drawn as well.
-
-For a layout engine of your own, `LayoutResult` has an optional `list`: every row and where it
-starts, for an engine whose instance holds only the rows near the viewport.
