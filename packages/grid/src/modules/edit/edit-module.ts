@@ -4,6 +4,7 @@ import { ref } from 'lit/directives/ref.js';
 import { literal, html as staticHtml, unsafeStatic } from 'lit/static-html.js';
 import { getCellValue } from '../../columns/resolve-columns.js';
 import type { ColumnValueType, ResolvedColumn } from '../../columns/types.js';
+import { isRepeat } from '../../layout/is-repeat.js';
 import type { RowNode } from '../../store/types.js';
 import type { CellContext, CellDecoration, GridModule, ModuleContext } from '../types.js';
 import { defineEditors } from './editors.js';
@@ -224,6 +225,7 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
   // --- the cell it takes over -----------------------------------------------
 
   cellContent(ctx: CellContext<TData>): TemplateResult | null {
+    if (isRepeat(ctx.row)) return null;
     if (!this.isOpen(ctx)) return null;
 
     const tag = tagFor(ctx.column.cellEditor ?? DEFAULT_EDITORS[ctx.column.valueType]);
@@ -243,6 +245,9 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
   }
 
   cellDecorator(ctx: CellContext<TData>): CellDecoration | null {
+    // An edit opens in the row itself and not in a copy of it, or there would be an
+    // editor in each, all of them asking for focus.
+    if (isRepeat(ctx.row)) return null;
     if (this.isOpen(ctx)) {
       // Announced, not merely drawn. A cell whose contents have become a text
       // box has to say so, or a reader is told the old value and then types

@@ -1,3 +1,4 @@
+import { isRepeat } from '../layout/is-repeat.js';
 import type { DisplayRow, LayoutInstance, LayoutResult } from '../layout/types.js';
 import { type ReadableSignal, type WritableSignal, computed, signal } from '../reactive/index.js';
 
@@ -303,8 +304,19 @@ export class FocusController {
     );
   }
 
+  /** Puts focus on a cell. On a repeated heading, that is the heading it repeats. */
   focus(position: CellPosition | null): void {
-    this.position.set(position);
+    this.position.set(position && this.original(position));
+  }
+
+  private original(position: CellPosition): CellPosition {
+    const row = position.section === 'body' ? this.rowAt(position) : undefined;
+    if (!row || !isRepeat(row)) return position;
+    for (const { id, rows } of this.navigable()) {
+      const own = rows.find((candidate) => candidate.rowId === row.rowId && !isRepeat(candidate));
+      if (own) return { ...position, instanceId: id, rowKey: own.id };
+    }
+    return position;
   }
 
   /** As {@link focus}, for a move the reader made, which is followed by scrolling there. */
@@ -366,8 +378,7 @@ export class FocusController {
 
     // A repeated ancestor is skipped in whichever direction we are travelling.
     // It is the same row already sitting in an earlier instance, so stopping on
-    // it would visit one row of data twice — and it is inert, so there would be
-    // nothing there to operate once we arrived.
+    // it would visit one row of data twice.
     for (;;) {
       while (nextRow < 0 || nextRow >= (instances[nextInstance]?.rows.length ?? 0)) {
         if (nextRow < 0) return this.commitHeader(nextInstance, colId);
@@ -561,7 +572,7 @@ export class FocusController {
 
   private commit(instanceIndex: number, rowIndex: number, colId: string): boolean {
     const instance = this.navigable()[instanceIndex];
-    // A repeat is inert, so there would be nothing to focus.
+    // A repeat never has focus: the row it copies does.
     const row = instance && nearestRealRow(instance.rows, rowIndex);
     if (!instance || !row) return false;
 
@@ -667,17 +678,6 @@ export class FocusController {
 
     return { instances, instanceIndex, rowIndex, colIndex, colId: current.colId, section: 'body' };
   }
-}
-
-/**
- * Whether a row is a second drawing of one that already has a place.
- *
- * The flag is a module's — the tree module sets it when the flow layout
- * re-emits an ancestor at a break — so this reads it the way the components do
- * rather than knowing what a group is.
- */
-function isRepeat(row: { meta?: Readonly<Record<string, unknown>> } | undefined): boolean {
-  return row?.meta?.['isRepeat'] === true;
 }
 
 /** The row at an index, or the first after it that is not a repeat, or else before. */

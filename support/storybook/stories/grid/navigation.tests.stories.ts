@@ -255,8 +255,7 @@ export const ArrowingStepsOverARepeatedHeading: Story = {
     }),
   play: async ({ canvasElement }) => {
     // A continued group redraws its heading at the top of the next instance.
-    // That copy is the same row already visited, so walking never rests on it —
-    // and it is inert, so there would be nothing there to operate.
+    // That copy is the same row already visited, so walking never rests on it.
     await gridReady(canvasElement);
     const repeats = queryAllByRole(canvasElement, 'row', { includeHidden: true }).filter(
       (row) => row.getAttribute('aria-hidden') === 'true',

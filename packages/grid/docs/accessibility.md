@@ -53,6 +53,7 @@ keyboard can.
 The grid is one `grid` of all its rows, however many blocks it is drawn in, or a `treegrid`
 with the tree module. It says how many rows and columns there are, and each row and cell says
 its place among them, though only those on screen are in the page. A repeated heading is hidden
-from screen readers, as it has been read already.
+from screen readers, as it has been read already. The mouse can use it like the first, and
+focus goes to the first.
 
 If you draw your own cells, anything shown as a colour or a shape needs text as well.

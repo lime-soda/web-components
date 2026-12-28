@@ -66,7 +66,9 @@ function elementIn(packageDir, tag) {
 
 function element(packageDir, tag, only) {
   const found = elementIn(packageDir, tag);
-  const attributes = (found.attributes ?? []).filter(({ name }) => !name.startsWith('aria-'));
+  const attributes = (found.attributes ?? []).filter(
+    ({ name }) => !name.startsWith('aria-') && name !== 'tabindex',
+  );
   const attributeFields = new Set((found.attributes ?? []).map(({ fieldName }) => fieldName));
   const members = (found.members ?? []).filter(
     (member) => !member.privacy && !member.static && !member.name.startsWith('#'),

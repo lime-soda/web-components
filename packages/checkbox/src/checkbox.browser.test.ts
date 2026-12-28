@@ -155,6 +155,15 @@ afterEach(() => {
   mounted = undefined;
 });
 
+it('passes its tabindex on to the input, and stops when it is taken away', async () => {
+  const checkbox = await mount('tabindex="-1"');
+  expect(field(checkbox).getAttribute('tabindex')).toBe('-1');
+
+  checkbox.removeAttribute('tabindex');
+  await checkbox.updateComplete;
+  expect(field(checkbox).hasAttribute('tabindex')).toBe(false);
+});
+
 describe('its name', () => {
   it.each([
     ['a label for it', '<label for="box">Remember me</label><ls-checkbox id="box"></ls-checkbox>'],

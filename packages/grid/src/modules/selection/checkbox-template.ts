@@ -9,6 +9,8 @@ export type SelectionState = 'checked' | 'indeterminate' | 'unchecked';
  *
  * It refuses the change it reports, so a click the selection answers some other
  * way, such as Shift re-cutting a span, leaves no box ticked that is not selected.
+ *
+ * Not a tab stop. The cell it is in has focus, and Space or Enter there ticks it.
  */
 export const selectionCheckboxTemplate = (
   state: SelectionState,
@@ -21,6 +23,7 @@ export const selectionCheckboxTemplate = (
     .checked=${state === 'checked'}
     .indeterminate=${state === 'indeterminate'}
     ?disabled=${disabled}
+    tabindex="-1"
     aria-label=${state === 'checked' ? 'Deselect' : 'Select'}
     @click=${(event: Event) => event.stopPropagation()}
     @ls-change=${(event: CustomEvent<CheckboxChangeDetail>) => {

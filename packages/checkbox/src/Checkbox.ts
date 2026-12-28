@@ -116,6 +116,10 @@ export class Checkbox extends LitElement {
   @property({ attribute: 'aria-labelledby' })
   private accessor givenLabelledBy: string | null = null;
 
+  // Passed on, as a `-1` is about the input: it is what Tab would stop at.
+  @property({ attribute: 'tabindex' })
+  private accessor givenTabIndex: string | null = null;
+
   @query('input')
   private accessor field!: HTMLInputElement;
 
@@ -140,6 +144,7 @@ export class Checkbox extends LitElement {
         part="field"
         type="checkbox"
         aria-label=${this.givenLabel ?? nothing}
+        tabindex=${this.givenTabIndex ?? nothing}
         .checked=${live(this.checked)}
         .indeterminate=${live(this.indeterminate)}
         @click=${this.handleClick}

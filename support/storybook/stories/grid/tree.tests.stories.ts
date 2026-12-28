@@ -78,7 +78,7 @@ export const CollapsingAGroupIsAnnounced: Story = {
   },
 };
 
-export const AContinuedGroupRedrawsItsHeadingOutOfReach: Story = {
+export const AContinuedGroupRedrawsAWorkingHeading: Story = {
   render: () =>
     mountGrid({
       data: grouped(1, 40),
@@ -87,8 +87,7 @@ export const AContinuedGroupRedrawsItsHeadingOutOfReach: Story = {
     }),
   play: async ({ canvasElement }) => {
     // The redrawn heading is context, not a second row: hidden from the reading
-    // order so the count stays honest, and inert so the copy cannot be operated
-    // while the row it copies still can be.
+    // order so the count stays honest. A mouse can still use it.
     await gridReady(canvasElement);
 
     const repeats = queryAllByRole(canvasElement, 'row', { includeHidden: true }).filter(
@@ -98,8 +97,11 @@ export const AContinuedGroupRedrawsItsHeadingOutOfReach: Story = {
     // Asserted, because an empty list would pass the loop regardless.
     await expect(repeats.length).toBeGreaterThan(0);
     for (const repeat of repeats) {
-      await expect((repeat as HTMLElement).inert).toBe(true);
       await expect(repeat.hasAttribute('aria-rowindex')).toBe(false);
     }
+
+    const expander = getAllByRole(repeats[0] as HTMLElement, 'button', { includeHidden: true })[0]!;
+    await userEvent.click(expander);
+    await expect(dataRows(canvasElement)[0]!.getAttribute('aria-expanded')).toBe('false');
   },
 };
