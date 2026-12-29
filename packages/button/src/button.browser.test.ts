@@ -266,7 +266,10 @@ describe('in a form', () => {
     await userEvent.click(button);
     expect(submitted).toEqual([]);
 
-    form().querySelector('input')!.value = 'x';
+    const input = form().querySelector('input')!;
+    input.value = 'x';
+    // Takes away the browser's message about it, which may be over the button.
+    input.blur();
     button.addEventListener('click', (event) => event.preventDefault(), { once: true });
     await userEvent.click(button);
     expect(submitted).toEqual([]);
