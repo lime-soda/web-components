@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { FlowLayoutEngine, GridPipeline, type ViewportMetrics } from '@lime-soda/grid';
+import { GridPipeline, type ViewportMetrics } from '@lime-soda/grid';
 import { TreeModule } from '@lime-soda/grid/tree';
 import { SortModule } from '@lime-soda/grid/sort';
 import { FilterModule } from '@lime-soda/grid/filter';
@@ -79,7 +79,8 @@ const buildGrid = () => {
 describe('pipeline benchmarks', () => {
   it('lays out 10,000 rows within budget', () => {
     const rows = generate().map((row) => ({ id: row.id, rowId: row.id }));
-    const engine = new FlowLayoutEngine();
+    // The flow engine, which a pipeline has unless given another.
+    const { engine } = new GridPipeline<Bond>({ getRowId: (row) => row.id });
 
     const result = measure(`flow layout, ${ROWS.toLocaleString()} rows`, 20, () => {
       engine.layout(rows, viewport);

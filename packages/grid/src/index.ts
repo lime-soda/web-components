@@ -64,11 +64,8 @@ export type {
 export { RowStore } from './store/row-store.js';
 export type { RowNode, RowTransaction, TransactionResult } from './store/types.js';
 
-// Layout. The classes are here; which of them a grid can actually use follows
-// from the entry point that registered it.
-export { registerLayoutEngine, createLayoutEngine } from './layout/engine-registry.js';
-export { FlowLayoutEngine } from './layout/flow-layout-engine.js';
-export { StackLayoutEngine } from './layout/stack-layout-engine.js';
+// Layout, as `api.getLayout()` describes it. The engines are not here: a grid has the
+// two there are, from the entry points above, and takes no others.
 export type {
   DisplayRow,
   LayoutEngine,
