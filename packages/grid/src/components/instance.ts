@@ -35,11 +35,26 @@ export class GridInstance extends SignalWatcher(LitElement) {
   static override styles = css`
     :host {
       display: block;
-      box-sizing: border-box;
+      position: relative;
+      /* So that what is over the border here is not also over a pinned heading. */
+      isolation: isolate;
       background: ${tokens.instance.background};
-      border: ${tokens.instance.border};
       border-radius: ${tokens.instance.radius};
       overflow: hidden;
+    }
+
+    /*
+     * Over the edge of the cells and not around them, so that a block is as wide
+     * as its columns and as high as its rows whatever border a theme gives it.
+     * The layout has to know both, and a stylesheet cannot tell it.
+     */
+    :host::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: ${tokens.instance.border};
+      border-radius: inherit;
+      pointer-events: none;
     }
 
     /*
@@ -65,14 +80,25 @@ export class GridInstance extends SignalWatcher(LitElement) {
      * Split bands meet, so the join between them carries no border or radius —
      * otherwise a stacked header and body read as two separate tables.
      */
-    :host([parts='header']) {
+    :host([parts='header'])::after {
       border-bottom: none;
+    }
+
+    :host([parts='header']) {
       border-bottom-left-radius: 0;
       border-bottom-right-radius: 0;
     }
 
-    :host([parts='rows']) {
+    :host([parts='rows'])::after {
       border-top: none;
+    }
+
+    /* The last row of the pinned band draws a line there already. */
+    :host([sticky])::after {
+      border-bottom: none;
+    }
+
+    :host([parts='rows']) {
       border-top-left-radius: 0;
       border-top-right-radius: 0;
     }
@@ -80,8 +106,8 @@ export class GridInstance extends SignalWatcher(LitElement) {
     .grid {
       display: grid;
       grid-template-columns: var(--_grid-column-template);
-      grid-template-rows: ${tokens.header.height};
-      grid-auto-rows: ${tokens.row.height};
+      grid-template-rows: var(--_grid-header-height);
+      grid-auto-rows: var(--_grid-row-height);
       width: var(--_grid-instance-width, 100%);
     }
 

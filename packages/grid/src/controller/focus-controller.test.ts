@@ -27,11 +27,20 @@ const buildLayout = (rowCount: number): LayoutResult => {
 
 const setup = (rowCount = 25) => {
   const layout = buildLayout(rowCount);
+  const drawn = signal<readonly number[]>(layout.instances.map(({ index }) => index));
+  const inView = signal(0);
   const focus = new FocusController(
     () => layout,
     () => columns,
+    undefined,
+    { isDrawn: (index) => drawn.get().includes(index), inView: () => inView.get() },
   );
-  return { focus, layout };
+  /** Draws only these blocks, with the first of them in view unless another is given. */
+  const draw = (indices: readonly number[], looking = indices[0]!) => {
+    drawn.set(indices);
+    inView.set(looking);
+  };
+  return { focus, layout, draw };
 };
 
 const at = (focus: FocusController) => {
@@ -417,42 +426,38 @@ describe('FocusController', () => {
 
 /**
  * The flow layout builds only the instances near the viewport, so most of what
- * the layout describes is a placeholder. The tab stop is a single cell, and one
- * named inside a placeholder is no tab stop at all: the scroller ends up with
+ * the layout describes is not on the page. The tab stop is a single cell, and one
+ * in a block that is not drawn is no tab stop at all: the scroller ends up with
  * no focusable content and a keyboard user cannot reach what is on screen.
  */
 describe('FocusController with instances released', () => {
-  const mounted = (focus: FocusController, ...ids: string[]) => focus.setMounted(new Set(ids));
-
-  it('takes every instance to be built until something says otherwise', () => {
-    // A grid that never releases one, and the moment before the observer fires.
+  it('starts at the first instance', () => {
     const { focus, layout } = setup();
 
     expect(focus.isTabbable('instance-0', layout.instances[0]!.rows[0]!.id, 'a')).toBe(true);
   });
 
   it('moves the tab stop to the first instance on screen', () => {
-    const { focus, layout } = setup();
-    mounted(focus, 'instance-1', 'instance-2');
+    const { focus, layout, draw } = setup();
+    draw([1, 2]);
 
     expect(focus.isTabbable('instance-0', layout.instances[0]!.rows[0]!.id, 'a')).toBe(false);
     expect(focus.isTabbable('instance-1', layout.instances[1]!.rows[0]!.id, 'a')).toBe(true);
   });
 
   it('prefers the instance in view to one drawn ahead of it', () => {
-    const { focus, layout } = setup();
-    mounted(focus, 'instance-0', 'instance-1', 'instance-2');
-    focus.setInView('instance-1');
+    const { focus, layout, draw } = setup();
+    draw([0, 1, 2], 1);
 
     expect(focus.isTabbable('instance-0', layout.instances[0]!.rows[0]!.id, 'a')).toBe(false);
     expect(focus.isTabbable('instance-1', layout.instances[1]!.rows[0]!.id, 'a')).toBe(true);
   });
 
   it('leaves the tab stop where focus is while that instance is on screen', () => {
-    const { focus, layout } = setup();
+    const { focus, layout, draw } = setup();
     const row = layout.instances[1]!.rows[3]!;
     focus.focus({ instanceId: 'instance-1', rowKey: row.id, colId: 'b', section: 'body' });
-    mounted(focus, 'instance-0', 'instance-1');
+    draw([0, 1]);
 
     expect(focus.isTabbable('instance-1', row.id, 'b')).toBe(true);
     expect(focus.isTabbable('instance-0', layout.instances[0]!.rows[0]!.id, 'a')).toBe(false);
@@ -461,9 +466,9 @@ describe('FocusController with instances released', () => {
   it('hands the tab stop to what is on screen once focus is scrolled away from', () => {
     // The whole point: scrolling releases the instance focus was left in, and
     // the grid must still be reachable by Tab.
-    const { focus, layout } = setup();
+    const { focus, layout, draw } = setup();
     focus.focus({ instanceId: 'instance-0', rowKey: 'r0', colId: 'a', section: 'body' });
-    mounted(focus, 'instance-2');
+    draw([2]);
 
     expect(focus.isTabbable('instance-0', 'r0', 'a')).toBe(false);
     expect(focus.isTabbable('instance-2', layout.instances[2]!.rows[0]!.id, 'a')).toBe(true);
@@ -471,31 +476,21 @@ describe('FocusController with instances released', () => {
 
   it('remembers where focus was, so Tab returns there when it is back', () => {
     // The position is not discarded — only the tab stop moves.
-    const { focus } = setup();
+    const { focus, draw } = setup();
     focus.focus({ instanceId: 'instance-0', rowKey: 'r0', colId: 'a', section: 'body' });
 
-    mounted(focus, 'instance-2');
-    mounted(focus, 'instance-0', 'instance-1');
+    draw([2]);
+    draw([0, 1]);
 
     expect(at(focus)).toBe('instance-0/r0/a');
     expect(focus.isTabbable('instance-0', 'r0', 'a')).toBe(true);
   });
 
   it('gives no body cell the tab stop while a header on screen has focus', () => {
-    const { focus, layout } = setup();
+    const { focus, layout, draw } = setup();
     focus.focusHeader('instance-0', 'a');
-    mounted(focus, 'instance-0', 'instance-1');
+    draw([0, 1]);
 
     expect(focus.isTabbable('instance-0', layout.instances[0]!.rows[0]!.id, 'a')).toBe(false);
-  });
-
-  it('ignores a set that names none of the current instances', () => {
-    // Nothing unobserves a released slot, so switching layout leaves the set
-    // describing instances that no longer exist. Believing it would leave the
-    // grid with no tab stop at all.
-    const { focus, layout } = setup();
-    mounted(focus, 'stack-instance-0');
-
-    expect(focus.isTabbable('instance-0', layout.instances[0]!.rows[0]!.id, 'a')).toBe(true);
   });
 });

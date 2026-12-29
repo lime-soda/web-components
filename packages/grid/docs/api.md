@@ -42,9 +42,9 @@ The rows, and what the reader has sorted, selected or opened, are kept.
 | `getRowId?`      | `(data: TData) => string`      | A row's id. Unset, it is the row's own `id`, and a row without one throws.                            |
 | `modules?`       | `readonly GridModule<TData>[]` | The features to add. Each is imported from its own entry point.                                       |
 | `layout?`        | `'flow' \| 'stack'`            | `flow` fills the height and then starts another block beside it. `stack` scrolls down.                |
-| `rowHeight?`     | `number`                       | Height of a row, in px. Unset, it comes from the `--grid-row-height` token.                           |
-| `headerHeight?`  | `number`                       | Height of the headings, in px. Unset, `--grid-header-height`.                                         |
-| `instanceGap?`   | `number`                       | Space between instances, in px. Unset, `--grid-instance-gap`.                                         |
+| `rowHeight?`     | `number`                       | Height of a row, in px. 24 unless set.                                                                |
+| `headerHeight?`  | `number`                       | Height of the headings, in px. 24 unless set.                                                         |
+| `instanceGap?`   | `number`                       | Space between the blocks of the `flow` layout, in px. 8 unless set.                                   |
 | `maxInstances?`  | `number`                       | The most blocks the `flow` layout makes. Rows past the last are not shown, and are counted beside it. |
 | `keyboard?`      | `KeyboardOptions<TData>`       | How the keyboard moves between cells.                                                                 |
 | `ariaLabel?`     | `string`                       | The grid's name, read out by screen readers. An `aria-label` on the element does the same.            |

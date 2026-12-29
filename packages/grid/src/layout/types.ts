@@ -41,9 +41,7 @@ export interface ViewportMetrics {
   /**
    * Current scroll position along the engine's scroll axis, in px.
    *
-   * The flow engine ignores this — it virtualises whole instances through an
-   * IntersectionObserver, so it never needs to know where the scroller is. The
-   * stack engine windows rows and does.
+   * Only given to an engine that {@link LayoutEngine.followsScroll | follows it}.
    */
   readonly scrollOffset?: number;
   /** Rows to render beyond each edge of the window. Stack layout only. */
@@ -120,5 +118,13 @@ export interface LayoutResult {
  */
 export interface LayoutEngine {
   readonly id: string;
+  /**
+   * Whether what it lays out depends on where the reader has scrolled to.
+   *
+   * It is then run again at every scroll. The stack engine is, as it lays out only
+   * the rows in view. The flow engine lays out every block, and which of them are
+   * drawn is worked out from that.
+   */
+  readonly followsScroll?: boolean;
   layout(rows: readonly DisplayRow[], viewport: ViewportMetrics): LayoutResult;
 }

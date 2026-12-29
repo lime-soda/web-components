@@ -5,7 +5,6 @@ import { property, state } from 'lit/decorators.js';
 import { createRef, ref } from 'lit/directives/ref.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { styleMap } from 'lit/directives/style-map.js';
-import { propertyOf } from '../theme/read-token.js';
 import { GRID_EVENTS } from '../api/events.js';
 import type { GridApi } from '../api/types.js';
 import { gridContext } from '../context/index.js';
@@ -14,7 +13,6 @@ import { INSTANCE_PARTS, forwardedParts } from './part-forwarding.js';
 import { SignalWatcher } from '../reactive/index.js';
 import { isRepeat } from '../layout/is-repeat.js';
 import type { DisplayRow, LayoutInstance } from '../layout/types.js';
-import { InstanceVirtualizer } from '../virtualize/instance-virtualizer.js';
 
 /**
  * The grid host.
@@ -31,7 +29,6 @@ import { InstanceVirtualizer } from '../virtualize/instance-virtualizer.js';
  * @csspart instance - One instance: a block of rows filled to the viewport height
  * @csspart instance-header - The static column header, in the stacked layout only
  * @csspart instance-sticky - The pinned group heading band, in the stacked layout only
- * @csspart placeholder - Stands in for an instance that is scrolled out of view
  * @csspart instance-grid - An instance's grid container, which owns the column tracks
  * @csspart row - One row
  * @csspart header-cell - One column heading
@@ -125,14 +122,22 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
       .scroller[data-layout='flow'] {
         display: flex;
         align-items: flex-start;
-        gap: ${tokens.instance.gap};
+        gap: var(--_grid-instance-gap);
         overflow-y: hidden;
       }
 
-      .instance-slot {
+      .blocks {
+        position: relative;
         flex: 0 0 auto;
-        box-sizing: border-box;
-        height: var(--_grid-instance-height, auto);
+        width: var(--_grid-blocks-width);
+        height: 100%;
+      }
+
+      .blocks > ls-grid-instance {
+        position: absolute;
+        top: 0;
+        inset-inline-start: var(--_grid-instance-offset);
+        width: var(--_grid-instance-width);
       }
 
       .not-shown {
@@ -142,26 +147,10 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
         color: ${tokens.notShown.text};
       }
 
-      /* Offscreen instances keep their exact footprint so the scrollbar never jumps. */
-      .placeholder {
-        display: grid;
-        /*
-         * The width of the columns is given to what is inside the border, here
-         * and in the instance, and the slot takes its size from that. A theme
-         * can then change the border without the last column being clipped.
-         */
-        grid-template-columns: var(--_grid-instance-width);
-        box-sizing: border-box;
-        height: 100%;
-        background: ${tokens.instance.placeholderBackground};
-        border: ${tokens.instance.border};
-        border-radius: ${tokens.instance.radius};
-      }
-
       /* Over the rows' place, whichever layout, and in view however wide it is. */
       .empty {
         position: absolute;
-        inset: ${tokens.header.height} 0 0;
+        inset: var(--_grid-header-height) 0 0;
         display: grid;
         place-content: center;
         box-sizing: border-box;
@@ -174,22 +163,6 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
 
       .empty ::slotted(*) {
         pointer-events: auto;
-      }
-
-      /* Holds the size tokens, so that they can be measured. Never drawn. */
-      .sizes {
-        position: absolute;
-        visibility: hidden;
-        pointer-events: none;
-      }
-
-      .sizes > .heights {
-        width: ${tokens.header.height};
-        height: ${tokens.row.height};
-      }
-
-      .sizes > .gap {
-        width: ${tokens.instance.gap};
       }
 
       .stack-spacer {
@@ -213,17 +186,6 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
         top: 0;
         z-index: 1;
         margin-bottom: calc(-1 * var(--_grid-sticky-height, 0px));
-
-        /*
-         * The band's own bottom edge would be a second line.
-         *
-         * It keeps its sides, which continue the body's outline through the row
-         * it covers — dropping those left a gap in the grid's left and right
-         * edges for exactly one row's height. What it does not need is a bottom:
-         * the row inside it already draws a separator, and an instance border
-         * beneath that is a heavier line one pixel lower.
-         */
-        border-bottom: none;
       }
     `,
   ];
@@ -239,9 +201,6 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
   /** @internal */
   @provide({ context: gridContext })
   accessor controller: GridController<TData> | undefined;
-
-  @state()
-  private accessor visibleInstances: ReadonlySet<string> = new Set();
 
   /**
    * Body scroll offset, so the static header can follow it sideways.
@@ -267,10 +226,6 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
   private stickyKey = '';
 
   private readonly scrollerRef = createRef<HTMLElement>();
-  private readonly heightsRef = createRef<HTMLElement>();
-  private readonly gapRef = createRef<HTMLElement>();
-  private sizeObserver?: ResizeObserver;
-  private virtualizer?: InstanceVirtualizer;
   private resizeObserver: ResizeObserver | undefined;
   // Explicit `| undefined` rather than `?`: exactOptionalPropertyTypes forbids
   // assigning undefined back to an optional property, and these are cleared on
@@ -332,29 +287,6 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
       this.scrollbarWidth = scroller.offsetWidth - scroller.clientWidth;
     });
     this.resizeObserver.observe(scroller);
-
-    // Before the first paint, then whenever a token changes: from a class, a
-    // media query or a stylesheet arriving late.
-    this.measureSizes();
-    this.sizeObserver = new ResizeObserver(() => this.measureSizes());
-    for (const element of [this.heightsRef.value, this.gapRef.value]) {
-      if (element) this.sizeObserver.observe(element);
-    }
-
-    this.virtualizer = new InstanceVirtualizer(
-      (visible) => {
-        this.visibleInstances = new Set(visible);
-        // Focus needs the same answer this render does. It picks the grid's one
-        // tab stop, and an instance that has been released cannot hold it.
-        this.controller?.focus.setMounted(this.visibleInstances);
-      },
-      {
-        root: scroller,
-        onInView: (id) => this.controller?.focus.setInView(id),
-      },
-    );
-    // Drawn before there was anything to watch them with.
-    for (const slot of scroller.querySelectorAll('.instance-slot')) this.virtualizer.observe(slot);
   }
 
   override updated(): void {
@@ -441,13 +373,15 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
       return;
     }
     // One that is drawn is scrolled to by the cell, which may need less.
-    if (this.visibleInstances.has(position.instanceId)) return;
     const instance = layout.instances.find(({ id }) => id === position.instanceId);
-    if (!instance) return;
-    const { scrollLeft, clientWidth } = scroller;
-    const end = instance.offset + instance.width - clientWidth;
-    scroller.scrollLeft =
-      instance.offset < scrollLeft ? instance.offset : Math.min(instance.offset, end);
+    const { first, last } = this.controller!.pipeline.drawn.get();
+    if (!instance || (instance.index >= first && instance.index <= last)) return;
+    const end = instance.offset + instance.width - scroller.clientWidth;
+    this.scrollAcross(
+      instance.offset < Math.abs(scroller.scrollLeft)
+        ? instance.offset
+        : Math.min(instance.offset, end),
+    );
   };
 
   override connectedCallback(): void {
@@ -490,8 +424,6 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
   private stop(): void {
     this.resizeObserver?.disconnect();
     this.resizeObserver = undefined;
-    this.sizeObserver?.disconnect();
-    this.virtualizer?.disconnect();
     this.controller?.focus.setWithinGrid(false);
     this.controller?.stop();
   }
@@ -527,10 +459,6 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
     // Publishing the configured heights as custom properties is what keeps them
     // in step; leaving CSS on its own default silently overflows every instance.
     return html`
-      <div class="sizes" role="presentation">
-        <div class="heights" ${ref(this.heightsRef)}></div>
-        <div class="gap" ${ref(this.gapRef)}></div>
-      </div>
       <div class="viewport" data-layout=${mode} style=${styleMap(this.scrollerProperties())}>
         ${mode === 'stack' ? this.renderStackChrome(layout) : nothing}
         <div class="scroller" part="scroller" data-layout=${mode} ${ref(this.scrollerRef)}>
@@ -575,9 +503,8 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
   /**
    * The geometry, as custom properties.
    *
-   * Set even where it came from a token to begin with. The layout decided how
-   * many rows fit from these numbers, so CSS has to lay rows out at exactly
-   * them, or every instance quietly overflows.
+   * The layout decided how many rows fit from these numbers, so CSS has to lay
+   * rows out at exactly them, or every instance quietly overflows.
    */
   private scrollerProperties(): Record<string, string> {
     const controller = this.controller;
@@ -585,43 +512,38 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
 
     const viewport = controller.pipeline.viewport;
     return {
-      [propertyOf(tokens.row.height)]: `${viewport.rowHeight}px`,
-      [propertyOf(tokens.header.height)]: `${viewport.headerHeight}px`,
-      [propertyOf(tokens.instance.gap)]: `${viewport.instanceGap}px`,
+      '--_grid-row-height': `${viewport.rowHeight}px`,
+      '--_grid-header-height': `${viewport.headerHeight}px`,
+      '--_grid-instance-gap': `${viewport.instanceGap}px`,
       '--_grid-scroll-left': `${this.bodyScrollLeft}px`,
       '--_grid-scrollbar-width': `${this.scrollbarWidth}px`,
     };
   }
 
   private renderFlow(layout: ReturnType<GridController<TData>['layout']['get']>): unknown {
-    const height = this.controller?.pipeline.viewport.height ?? 0;
+    const { first, last } = this.controller!.pipeline.drawn.get();
 
-    const blocks = repeat(
-      layout.instances,
-      (instance) => instance.id,
-      (instance) => html`
-        <div
-          class="instance-slot"
-          data-instance-id=${instance.id}
-          style=${styleMap({
-            '--_grid-instance-width': `${instance.width}px`,
-            '--_grid-instance-height': `${height}px`,
-          })}
-          ${ref((element) => this.observeSlot(element))}
-        >
-          ${
-            this.visibleInstances.has(instance.id)
-              ? html`<ls-grid-instance
-                  part="instance"
-                  exportparts=${forwardedParts(INSTANCE_PARTS, this.moduleParts())}
-                  .instance=${instance}
-                ></ls-grid-instance>`
-              : html`<div class="placeholder" part="placeholder"></div>`
-          }
-        </div>
-      `,
-    );
-    return html`${blocks}${layout.truncated ? this.renderNotShown(layout) : nothing}`;
+    // Only the blocks near the view are here. The element around them is as wide as
+    // all of them, for the scrollbar, and each says how far along it is.
+    return html`
+      <div class="blocks" style=${styleMap({ '--_grid-blocks-width': `${layout.totalWidth}px` })}>
+        ${repeat(
+          layout.instances.slice(first, last + 1),
+          (instance) => instance.id,
+          (instance) =>
+            html`<ls-grid-instance
+              part="instance"
+              exportparts=${forwardedParts(INSTANCE_PARTS, this.moduleParts())}
+              .instance=${instance}
+              style=${styleMap({
+                '--_grid-instance-offset': `${instance.offset}px`,
+                '--_grid-instance-width': `${instance.width}px`,
+              })}
+            ></ls-grid-instance>`,
+        )}
+      </div>
+      ${layout.truncated ? this.renderNotShown(layout) : nothing}
+    `;
   }
 
   /** Says how many rows `maxInstances` leaves out, so that nobody takes these for all. */
@@ -766,30 +688,6 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
     return this.controller?.registry.moduleParts() ?? [];
   }
 
-  private observeSlot(element: Element | undefined): void {
-    if (!element || !this.virtualizer) return;
-    this.virtualizer.observe(element);
-  }
-
-  /**
-   * Hands the layout what the size tokens come to.
-   *
-   * Measured from elements rather than parsed, so a token can be any length CSS
-   * takes: a `calc()`, or `rem`.
-   */
-  private measureSizes(): void {
-    const { heightsRef, gapRef } = this;
-    if (!heightsRef.value || !gapRef.value) return;
-    // The computed size, which a transform on an ancestor does not change.
-    const heights = getComputedStyle(heightsRef.value);
-    const rowHeight = parseFloat(heights.height);
-    const headerHeight = parseFloat(heights.width);
-    const instanceGap = parseFloat(getComputedStyle(gapRef.value).width);
-    // Zero without the design system's stylesheet, when no token has a value.
-    if (!(rowHeight > 0 && headerHeight > 0 && instanceGap >= 0)) return;
-    this.controller?.setTokenSizes({ rowHeight, headerHeight, instanceGap });
-  }
-
   private syncScrollBehaviour(): void {
     const scroller = this.scrollerRef.value;
     const controller = this.controller;
@@ -800,14 +698,10 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
         // Sent late for a grid that has been taken out of the page, where it is 0.
         if (!scroller.isConnected) return;
         this.scrolledTo = { left: scroller.scrollLeft, top: scroller.scrollTop };
-        // The stack engine windows rows from the scroll position, and the static
-        // header follows the horizontal one.
-        if ((controller.options.layout ?? 'flow') !== 'stack') return;
-        this.bodyScrollLeft = scroller.scrollLeft;
-        controller.pipeline.setViewport({
-          ...controller.pipeline.viewport,
-          scrollOffset: scroller.scrollTop,
-        });
+        // Less than nothing in a page that reads from right to left.
+        controller.pipeline.setScroll(Math.abs(scroller.scrollLeft), scroller.scrollTop);
+        // The static header follows sideways.
+        if (controller.options.layout === 'stack') this.bodyScrollLeft = scroller.scrollLeft;
       };
       scroller.addEventListener('scroll', this.scrollHandler, { passive: true });
     }
@@ -846,7 +740,18 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
     const instance = layout.instances.find((candidate) =>
       candidate.rows.some((row) => row.rowId === id),
     );
-    if (instance) scroller.scrollLeft = instance.offset;
+    if (!instance) return;
+    const scroll = () => this.scrollAcross(instance.offset);
+    scroll();
+    if (this.isUpdatePending) void this.updateComplete.then(scroll);
+  }
+
+  /** Scrolls to a place in the flow layout, in px from where reading starts. */
+  private scrollAcross(offset: number): void {
+    const scroller = this.scrollerRef.value;
+    if (!scroller) return;
+    const isRtl = getComputedStyle(scroller).direction === 'rtl';
+    scroller.scrollLeft = isRtl ? -offset : offset;
   }
 
   /** Scrolls a list as little as brings a row into view, clear of the pinned headings. */

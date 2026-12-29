@@ -19,6 +19,7 @@ const DEFAULT_OVERSCAN = 4;
  */
 export class StackLayoutEngine implements LayoutEngine {
   readonly id = 'stack';
+  readonly followsScroll = true;
 
   layout(rows: readonly DisplayRow[], viewport: ViewportMetrics): LayoutResult {
     const usable = Math.max(viewport.rowHeight, viewport.height - viewport.headerHeight);

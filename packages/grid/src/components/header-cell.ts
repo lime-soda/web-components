@@ -63,6 +63,9 @@ export class GridHeaderCell extends SignalWatcher(LitElement) {
     :host([data-focused]) {
       outline: ${tokens.focus.width} ${tokens.focus.style} ${tokens.focus.color};
       outline-offset: calc(-1 * ${tokens.focus.width});
+      /* Above the border of the block, which is drawn over its edge. */
+      position: relative;
+      z-index: 1;
     }
 
     /* No label to sit beside, so whatever a module contributed is centred. */

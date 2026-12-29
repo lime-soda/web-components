@@ -65,6 +65,13 @@ export class ModuleRegistry<TData = unknown> {
         spannedColumns(options.getColumns(), row, options.pipeline.store.getRowNode(row.rowId)).map(
           ({ column, span }) => ({ colId: column.colId, span }),
         ),
+      {
+        isDrawn: (index) => {
+          const { first, last } = options.pipeline.drawn.get();
+          return index >= first && index <= last;
+        },
+        inView: () => options.pipeline.inView.get(),
+      },
     );
   }
 

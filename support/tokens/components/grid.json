@@ -68,11 +68,6 @@
       }
     },
     "row": {
-      "height": {
-        "$type": "dimension",
-        "$value": "{size.space.6}",
-        "$description": "Height of a row, which also decides how many fit in an instance. The rowHeight option overrides it"
-      },
       "backgroundHover": {
         "$type": "color",
         "$value": "{color.background.muted}",
@@ -85,11 +80,6 @@
       }
     },
     "header": {
-      "height": {
-        "$type": "dimension",
-        "$value": "{size.space.6}",
-        "$description": "Height of the headings. The headerHeight option overrides it"
-      },
       "background": {
         "$type": "color",
         "$value": "{color.background.muted}",
@@ -150,11 +140,6 @@
         "$value": "{color.background.default}",
         "$description": "Background of an instance"
       },
-      "placeholderBackground": {
-        "$type": "color",
-        "$value": "{color.background.default}",
-        "$description": "Background of an instance that is offscreen"
-      },
       "border": {
         "$type": "border",
         "$value": {
@@ -168,11 +153,6 @@
         "$type": "dimension",
         "$value": "{radius.sm}",
         "$description": "Corner radius of an instance"
-      },
-      "gap": {
-        "$type": "dimension",
-        "$value": "{spacing.component.md}",
-        "$description": "Space between instances in the flow layout. The instanceGap option overrides it"
       }
     },
     "focus": {

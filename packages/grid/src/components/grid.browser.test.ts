@@ -36,10 +36,9 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 120));
 /**
  * Waits for a condition, polling by frame.
  *
- * Mounting depends on ResizeObserver measuring the container and then an
- * IntersectionObserver reporting which instances are near the viewport. Both are
- * delivered asynchronously and neither guarantees a frame count, so waiting a
- * fixed number of frames is a race that a loaded CI box loses.
+ * Mounting depends on ResizeObserver measuring the container, which guarantees no
+ * frame count, so waiting a fixed number of frames is a race that a loaded CI box
+ * loses.
  */
 async function waitFor(
   condition: () => boolean,
@@ -69,7 +68,7 @@ async function mount(
 
   await grid.updateComplete;
   // Settled means an instance has actually mounted, not merely that the layout
-  // produced slots — an empty grid would otherwise let tests pass vacuously.
+  // produced blocks — an empty grid would otherwise let tests pass vacuously.
   await waitFor(() => grid.shadowRoot?.querySelector('ls-grid-instance') !== null, {
     description: 'the first instance to mount',
   });
@@ -77,8 +76,8 @@ async function mount(
   return grid;
 }
 
-const slots = (grid: Grid<Quote>) =>
-  [...(grid.shadowRoot?.querySelectorAll('.instance-slot') ?? [])] as HTMLElement[];
+/** Every block the rows are laid out in, drawn or not. */
+const blocks = (grid: Grid<Quote>) => grid.api.getLayout().instances;
 
 const instances = (grid: Grid<Quote>) =>
   grid.shadowRoot?.querySelectorAll('ls-grid-instance') ?? [];
@@ -267,12 +266,12 @@ describe('<ls-grid>', () => {
 
     it('adds rows through the api and reflows', async () => {
       const grid = await mount({}, quotes(20));
-      expect(slots(grid)).toHaveLength(2);
+      expect(blocks(grid)).toHaveLength(2);
 
       grid.api.applyTransaction({ add: [{ id: 'new', instrument: 'NEW', price: 1 }] });
       await grid.updateComplete;
 
-      expect(slots(grid)).toHaveLength(3);
+      expect(blocks(grid)).toHaveLength(3);
     });
 
     it('carries on when it is moved to another place in the page', async () => {
@@ -295,9 +294,9 @@ describe('<ls-grid>', () => {
       });
 
       // Still measured: a taller box holds more rows in each instance.
-      const before = slots(grid).length;
+      const before = blocks(grid).length;
       elsewhere.style.height = '1200px';
-      await waitFor(() => slots(grid).length < before, { description: 'a new layout' });
+      await waitFor(() => blocks(grid).length < before, { description: 'a new layout' });
     });
 
     it.each(['flow', 'stack'] as const)(
@@ -398,6 +397,107 @@ describe('<ls-grid>', () => {
       await settle();
 
       expect(scroller.scrollTop).toBe(900);
+    });
+
+    it('draws only the blocks near the view, however far it is scrolled', async () => {
+      const grid = await mount({}, quotes(20_000));
+      const scroller = grid.shadowRoot!.querySelector('.scroller') as HTMLElement;
+      const view = scroller.getBoundingClientRect();
+      const width = scroller.scrollWidth;
+      expect(blocks(grid)).toHaveLength(2000);
+      expect(width).toBe(grid.api.getLayout().totalWidth);
+
+      for (const share of [0.3, 0.5, 1, 0]) {
+        scroller.scrollTo((width - view.width) * share, 0);
+        await settle();
+
+        const drawn = [...instances(grid)].map((block) => block.getBoundingClientRect());
+        expect(drawn.length).toBeLessThan(15);
+        // No gap at either side of the view: a block, or the space between two.
+        expect(Math.min(...drawn.map(({ left }) => left))).toBeLessThanOrEqual(view.left);
+        expect(Math.max(...drawn.map(({ right }) => right))).toBeGreaterThanOrEqual(view.right);
+        expect(scroller.scrollWidth).toBe(width);
+      }
+    });
+
+    it('scrolls to a row a long way off, whatever the border', async () => {
+      const grid = await mount({}, quotes(20_000));
+      grid.style.setProperty('--grid-instance-border', '5px solid red');
+      const view = grid.getBoundingClientRect();
+
+      for (const id of ['q19000', 'q5000']) {
+        grid.api.scrollToRow(id);
+        await settle();
+
+        const index = blocks(grid).findIndex(({ rows }) => rows.some((row) => row.rowId === id));
+        const block = [...instances(grid)].find((each) => each.instance.index === index)!;
+        expect(block.getBoundingClientRect().left).toBeCloseTo(view.left, 0);
+      }
+    });
+
+    it('fits its rows into a block exactly', async () => {
+      // 360px, less a 40px heading, is ten rows of 32px with nothing over.
+      const grid = await mount({}, quotes(10));
+      const scroller = grid.shadowRoot!.querySelector('.scroller')!;
+
+      expect(blocks(grid)).toHaveLength(1);
+      expect(scroller.scrollHeight).toBe(scroller.clientHeight);
+      const rows = [...instances(grid)[0]!.shadowRoot!.querySelectorAll('ls-grid-row')];
+      expect(rows[9]!.getBoundingClientRect().bottom).toBe(scroller.getBoundingClientRect().bottom);
+    });
+
+    it('ends a block at its last row', async () => {
+      const grid = await mount({}, quotes(13));
+      const heights = [...instances(grid)].map((block) => block.getBoundingClientRect().height);
+
+      expect(heights).toEqual([360, 40 + 3 * 32]);
+    });
+
+    it('reads from right to left', async () => {
+      const grid = await mount({}, quotes(2000));
+      grid.dir = 'rtl';
+      await settle();
+      const view = grid.getBoundingClientRect();
+
+      grid.api.scrollToRow('q1000');
+      await settle();
+
+      const block = [...instances(grid)].find((each) =>
+        each.instance.rows.some((row) => row.rowId === 'q1000'),
+      )!;
+      expect(block.getBoundingClientRect().right).toBeCloseTo(view.right, 0);
+    });
+
+    it('changes its sizes with the options, and has some of its own', async () => {
+      const grid = await mount({}, quotes(20));
+      const sizes = () => {
+        const { height } = firstRow(grid).getBoundingClientRect();
+        const [first, second] = blocks(grid);
+        return [height, second!.offset - first!.offset - first!.width];
+      };
+      expect(sizes()).toEqual([32, 16]);
+
+      grid.gridOptions = { ...grid.gridOptions!, rowHeight: 24, instanceGap: 4 };
+      await settle();
+      expect(sizes()).toEqual([24, 4]);
+
+      grid.gridOptions = { columns, rowHeight: undefined, instanceGap: undefined } as never;
+      await settle();
+      expect(sizes()).toEqual([24, 8]);
+    });
+
+    it('stays where it is in the stack layout when a setting changes', async () => {
+      const grid = await mount({ layout: 'stack' }, quotes(400));
+      const scroller = grid.shadowRoot!.querySelector('.scroller') as HTMLElement;
+      scroller.scrollTo(0, 6400);
+      await settle();
+
+      grid.gridOptions = { ...grid.gridOptions!, ariaLabel: 'Quotes' };
+      await settle();
+
+      expect(scroller.scrollTop).toBe(6400);
+      const { rows } = blocks(grid)[0]!;
+      expect(rows.some((row) => row.rowId === 'q200')).toBe(true);
     });
 
     it('scrolls the instance holding a row into view', async () => {

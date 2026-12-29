@@ -40,27 +40,6 @@ export class FocusController {
 
   private readonly inside: WritableSignal<boolean> = signal(false);
 
-  /**
-   * Which instances are actually built, as opposed to laid out.
-   *
-   * The flow layout virtualises instances, so most of what the layout describes
-   * is a placeholder with no cells in it. Focus has to agree with what was
-   * rendered — the tab stop is one cell, and naming a cell that does not exist
-   * leaves the grid with no tab stop at all.
-   *
-   * Empty means nobody is reporting: a layout that never releases an instance,
-   * or the moment before the observer first fires. Everything laid out is then
-   * taken to be built, which is true in both cases.
-   */
-  private readonly mounted: WritableSignal<ReadonlySet<string>> = signal<ReadonlySet<string>>(
-    new Set(),
-  );
-
-  /** The instance the reader is looking at, which is not every one that is built. */
-  private readonly inView: WritableSignal<string | undefined> = signal<string | undefined>(
-    undefined,
-  );
-
   /** Told after focus is moved, so that the host can scroll to where it went. */
   onMove: (() => void) | undefined;
   /** Told when a cell is about to take the browser's focus. */
@@ -80,7 +59,8 @@ export class FocusController {
   private seen = { row: 0, column: 0 };
 
   private readonly resolved = computed(() => this.resolve(this.position.get()));
-  private readonly stop = computed(() => this.tabStop());
+  // Compared, or every cell would draw again whenever it is worked out.
+  private readonly stop = computed(() => this.tabStop(), samePlace);
 
   constructor(
     private readonly getLayout: () => LayoutResult,
@@ -99,6 +79,16 @@ export class FocusController {
       row: DisplayRow,
     ) => readonly { colId: string; span: number }[] = () =>
       this.getColumns().map((column) => ({ colId: column.colId, span: 1 })),
+    /**
+     * Which instances are drawn, as opposed to laid out, and which is in view.
+     *
+     * The flow layout draws only those near the viewport, and a tab stop in one
+     * that is not drawn is none at all.
+     */
+    private readonly drawing: {
+      isDrawn: (instanceIndex: number) => boolean;
+      inView: () => number;
+    } = { isDrawn: () => true, inView: () => 0 },
   ) {}
 
   /**
@@ -210,16 +200,6 @@ export class FocusController {
     this.inside.set(inside);
   }
 
-  /** Reports which instances are built. See {@link mounted}. */
-  setMounted(instanceIds: ReadonlySet<string>): void {
-    this.mounted.set(new Set(instanceIds));
-  }
-
-  /** Reports which instance the reader is looking at. */
-  setInView(instanceId: string | undefined): void {
-    this.inView.set(instanceId);
-  }
-
   /**
    * Whether this cell is the grid's tab stop.
    *
@@ -267,15 +247,8 @@ export class FocusController {
     const position = this.focused.get();
     if (position !== null && this.isDrawn(position)) return position;
 
-    // A set naming none of the current instances is stale rather than empty —
-    // the layout changed under it, and nothing unobserves a released slot. The
-    // first instance is the right answer for any grid that keeps them all.
     const { instances, list } = this.getLayout();
-    const inView = this.inView.get();
-    const instance =
-      instances.find(({ id }) => id === inView && this.isMounted(id)) ??
-      instances.find(({ id }) => this.isMounted(id)) ??
-      instances[0];
+    const instance = instances[this.drawing.inView()] ?? instances[0];
     const colId = this.getColumns()[0]?.colId;
     if (instance === undefined || colId === undefined) return null;
     const row = list ? list.rows[list.inView] : nearestRealRow(instance.rows, 0);
@@ -288,13 +261,8 @@ export class FocusController {
   private isDrawn({ instanceId, rowKey, section }: CellPosition): boolean {
     const { instances, list } = this.getLayout();
     const instance = instances.find(({ id }) => id === instanceId);
-    if (!instance || (!list && !this.isMounted(instanceId))) return false;
+    if (!instance || (!list && !this.drawing.isDrawn(instance.index))) return false;
     return section === 'header' || indexOfRow(instance.rows, rowKey) !== -1;
-  }
-
-  private isMounted(instanceId: string): boolean {
-    const ids = this.mounted.get();
-    return ids.size === 0 || ids.has(instanceId);
   }
 
   isFocused(instanceId: string, rowKey: string, colId: string): boolean {
@@ -726,6 +694,15 @@ function indexOfRow(rows: readonly DisplayRow[], id: string): number {
   }
   return indices.get(id) ?? -1;
 }
+
+const samePlace = (a: CellPosition | null, b: CellPosition | null): boolean =>
+  a === b ||
+  (a !== null &&
+    b !== null &&
+    a.instanceId === b.instanceId &&
+    a.rowKey === b.rowKey &&
+    a.colId === b.colId &&
+    a.section === b.section);
 
 /** The position itself when nothing about it has changed, so that nothing redraws. */
 function same(

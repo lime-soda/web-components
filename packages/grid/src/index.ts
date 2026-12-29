@@ -97,9 +97,8 @@ export type {
   GetRowNode,
 } from './modules/types.js';
 
-// Pipeline and virtualisation.
+// Pipeline.
 export { GridPipeline } from './pipeline/grid-pipeline.js';
-export { InstanceVirtualizer } from './virtualize/instance-virtualizer.js';
 
 // API and events.
 export { GRID_EVENTS } from './api/events.js';

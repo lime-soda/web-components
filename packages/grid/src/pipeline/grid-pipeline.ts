@@ -1,4 +1,5 @@
 import { FlowLayoutEngine } from '../layout/flow-layout-engine.js';
+import { type BlockRange, blockInView, blocksNearView } from '../layout/blocks-near-view.js';
 import type { LayoutEngine, LayoutResult, ViewportMetrics } from '../layout/types.js';
 import { RowProjector } from '../projection/row-projector.js';
 import type { ProjectionStage } from '../projection/types.js';
@@ -33,10 +34,17 @@ export class GridPipeline<TData = unknown> {
   readonly store: RowStore<TData>;
   readonly projector: RowProjector<TData>;
   readonly layout: ReadableSignal<LayoutResult>;
+  /** Which of the layout's instances to draw. */
+  readonly drawn: ReadableSignal<BlockRange>;
+  /** Which of them the reader is looking at. */
+  readonly inView: ReadableSignal<number>;
 
   private readonly viewportSignal: WritableSignal<ViewportMetrics>;
   private readonly fitted: ReadableSignal<ViewportMetrics>;
   private readonly engineSignal: WritableSignal<LayoutEngine>;
+  // Apart, so that scrolling one way asks nothing of what follows the other.
+  private readonly scrolledAcross = signal(0);
+  private readonly scrolledDown = signal(0);
 
   constructor(options: GridPipelineOptions<TData>) {
     this.store = new RowStore<TData>({ getRowId: options.getRowId });
@@ -52,9 +60,27 @@ export class GridPipeline<TData = unknown> {
       return width ? { ...viewport, instanceWidth: width.get() } : viewport;
     });
 
-    this.layout = computed(() =>
-      this.engineSignal.get().layout(this.projector.rows.get(), this.fitted.get()),
+    this.layout = computed(() => {
+      const engine = this.engineSignal.get();
+      const viewport = this.fitted.get();
+      return engine.layout(
+        this.projector.rows.get(),
+        engine.followsScroll ? { ...viewport, scrollOffset: this.scrolledDown.get() } : viewport,
+      );
+    });
+
+    this.drawn = computed(
+      () => {
+        const { instances, list } = this.layout.get();
+        if (list) return { first: 0, last: instances.length - 1 };
+        return blocksNearView(instances, this.scrolledAcross.get(), this.fitted.get().width);
+      },
+      (a, b) => a.first === b.first && a.last === b.last,
     );
+    this.inView = computed(() => {
+      const { instances, list } = this.layout.get();
+      return list ? 0 : blockInView(instances, this.scrolledAcross.get(), this.fitted.get().width);
+    });
   }
 
   get viewport(): ViewportMetrics {
@@ -63,6 +89,12 @@ export class GridPipeline<TData = unknown> {
 
   setViewport(metrics: ViewportMetrics): void {
     this.viewportSignal.set(metrics);
+  }
+
+  /** Where the reader has scrolled to, in px from the start. */
+  setScroll(across: number, down: number): void {
+    this.scrolledAcross.set(across);
+    this.scrolledDown.set(down);
   }
 
   get engine(): LayoutEngine {

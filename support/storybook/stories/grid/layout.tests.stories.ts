@@ -10,8 +10,8 @@ import { COLUMN_WIDTHS, instruments, mountGrid, testStoryParameters } from './fi
  *
  * Rows run down an instance until it is full, then a new instance starts beside
  * it — which is the whole idea, and the reason a trader can fill a wide monitor
- * with one component. Only the instances near the viewport are built; the rest
- * are placeholders holding the scrollbar still.
+ * with one component. Only the instances near the viewport are built; the
+ * element around them is as wide as all of them, for the scrollbar.
  *
  * Separate from the navigation stories on purpose. That a boundary exists is
  * this file's claim; what the arrow keys do when focus reaches one is that
@@ -33,8 +33,8 @@ type Story = StoryObj;
 
 const shadow = (canvas: HTMLElement) => canvas.querySelector('ls-grid')!.shadowRoot!;
 
-/** Every place an instance could be drawn, mounted or not. */
-const slots = (canvas: HTMLElement) => [...shadow(canvas).querySelectorAll('.instance-slot')];
+/** Every instance the rows are laid out in, built or not. */
+const laidOut = (canvas: HTMLElement) => canvas.querySelector('ls-grid')!.api.getLayout().instances;
 
 /** The instances actually built. */
 const mounted = (canvas: HTMLElement) => [...shadow(canvas).querySelectorAll('ls-grid-instance')];
@@ -57,7 +57,7 @@ export const RowsFillAnInstanceThenStartAnother: Story = {
     // therefore need three instances.
     await gridReady(canvasElement);
 
-    await expect(slots(canvasElement)).toHaveLength(3);
+    await expect(laidOut(canvasElement)).toHaveLength(3);
   },
 };
 
@@ -79,12 +79,12 @@ export const EveryInstanceCarriesItsOwnHeader: Story = {
 export const ResizingTheContainerReflows: Story = {
   play: async ({ canvasElement }) => {
     await gridReady(canvasElement);
-    await expect(slots(canvasElement)).toHaveLength(3);
+    await expect(laidOut(canvasElement)).toHaveLength(3);
 
     // Taller frame, so more rows fit each instance and fewer are needed.
     (canvasElement.querySelector('#frame') as HTMLElement).style.height = '680px';
 
-    await waitFor(() => slots(canvasElement).length === 2, 'the reflow to two instances');
+    await waitFor(() => laidOut(canvasElement).length === 2, 'the reflow to two instances');
   },
 };
 
@@ -106,27 +106,27 @@ export const OnlyInstancesNearTheViewportAreBuilt: Story = {
   render: () => mountGrid({ data: instruments(400) }),
   play: async ({ canvasElement }) => {
     // 700px holds two 300px instances; the rest sit beyond the prefetch margin
-    // and stay as placeholders. Building all forty would defeat the layout.
+    // and are not built. Building all forty would defeat the layout.
     await gridReady(canvasElement);
 
-    await expect(slots(canvasElement).length).toBeGreaterThan(10);
-    await expect(mounted(canvasElement).length).toBeLessThan(slots(canvasElement).length);
+    await expect(laidOut(canvasElement).length).toBeGreaterThan(10);
+    await expect(mounted(canvasElement).length).toBeLessThan(laidOut(canvasElement).length);
   },
 };
 
-export const PlaceholdersHoldTheScrollbarStill: Story = {
+export const ScrollingKeepsTheScrollbarStill: Story = {
   render: () => mountGrid({ data: instruments(400) }),
   play: async ({ canvasElement }) => {
-    // An unbuilt instance still occupies its width. Without that the scrollbar
+    // The width is that of every instance, built or not. Without that the scrollbar
     // would grow and shrink as instances mounted, and the grid would shift
     // under the reader's hand.
     await gridReady(canvasElement);
     const before = scroller(canvasElement).scrollWidth;
-    const wereMounted = mounted(canvasElement).map((instance) => instance.parentElement);
+    const wereMounted = mounted(canvasElement);
 
     scroller(canvasElement).scrollLeft = 2000;
     await waitFor(
-      () => mounted(canvasElement).some((i) => !wereMounted.includes(i.parentElement)),
+      () => mounted(canvasElement).some((instance) => !wereMounted.includes(instance)),
       'a new instance to mount after scrolling',
     );
 
@@ -138,9 +138,8 @@ export const ScrollingBuildsAndReleasesInstances: Story = {
   render: () => mountGrid({ data: instruments(400) }),
   play: async ({ canvasElement }) => {
     await gridReady(canvasElement);
-    const first = (slots(canvasElement)[0] as HTMLElement).dataset['instanceId'];
-    const ids = () =>
-      mounted(canvasElement).map((i) => (i.parentElement as HTMLElement).dataset['instanceId']);
+    const first = laidOut(canvasElement)[0]!.id;
+    const ids = () => mounted(canvasElement).map(({ instance }) => instance.id);
 
     scroller(canvasElement).scrollLeft = 4000;
     await waitFor(

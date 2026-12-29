@@ -19,7 +19,7 @@ import {
 /** One group of four, which exercises a heading, an indent and a hierarchy. */
 const data = grouped(1, 4);
 
-/** The selection module's default, and the `+ 2` below is the instance border. */
+/** The selection module's default. */
 const CHECKBOX_COLUMN = 28;
 
 /**
@@ -53,7 +53,6 @@ const themes = html`<style>
   .forest {
     --grid-background: #f7fee7;
     --grid-instance-background: #f7fee7;
-    --grid-instance-placeholder-background: #f7fee7;
     --grid-instance-border: 1px solid #65a30d;
     --grid-header-background: #ecfccb;
     --grid-header-text: #365314;
@@ -71,7 +70,6 @@ const themes = html`<style>
   .midnight {
     --grid-background: #0b1020;
     --grid-instance-background: #0b1020;
-    --grid-instance-placeholder-background: #0b1020;
     --grid-instance-border: 1px solid #3b82f6;
     --grid-header-background: #131a33;
     --grid-header-text: #bfdbfe;
@@ -92,15 +90,9 @@ const themes = html`<style>
   .red-selection {
     --grid-row-background-selected: #fca5a5;
   }
-  .tall-rows {
-    --grid-row-height: 48px;
-    --grid-header-height: 56px;
-  }
 </style>`;
 
-const SIZES = { rowHeight: 32, headerHeight: 40 };
-
-const gridWith = (className: string, sizes: Partial<GridOptions<Instrument>> = SIZES) => {
+const gridWith = (className: string) => {
   const options: GridOptions<Instrument> = {
     columns,
     getRowId: (row) => row.id,
@@ -111,14 +103,15 @@ const gridWith = (className: string, sizes: Partial<GridOptions<Instrument>> = S
       new SelectionModule<Instrument>(),
     ],
     tree: { getParentId: (row) => row.parentId, defaultExpanded: true },
-    ...sizes,
+    rowHeight: 32,
+    headerHeight: 40,
   };
   // Sized to the content: a snapshot that is mostly empty canvas hides the
   // change it exists to show — and one narrower than its columns hides the
   // right-hand border it is meant to be judging. The frame was left at 420px
   // when the shared fixture widened, so every picture here was cut off mid
   // column with no right edge to check.
-  const width = CHECKBOX_COLUMN + COLUMN_WIDTHS.name + COLUMN_WIDTHS.price + COLUMN_WIDTHS.size + 2;
+  const width = CHECKBOX_COLUMN + COLUMN_WIDTHS.name + COLUMN_WIDTHS.price + COLUMN_WIDTHS.size;
   return html`
     ${themes}
     <div style=${`width:${width}px;height:236px`}>
@@ -216,12 +209,6 @@ export const SelectionHighlightIsThemed: Story = {
 export const PartialThemeKeepsTheDefaults: Story = {
   globals: { theme: 'light' },
   render: () => gridWith('deep-indent'),
-};
-
-/** Rows and headings take their height from the tokens, unless the options set one. */
-export const RowHeightIsThemed: Story = {
-  globals: { theme: 'light' },
-  render: () => gridWith('forest tall-rows', {}),
 };
 
 /** Swapping the theme repaints what is already on screen. */

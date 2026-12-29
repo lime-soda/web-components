@@ -91,14 +91,14 @@ it('takes what sorting put on a heading off again', async () => {
 
 it('closes up when the checkbox column is hidden', async () => {
   await mount({ modules: [new SelectionModule<Row>()] });
-  const width = () => find('.instance-slot')[0]!.getBoundingClientRect().width;
+  const width = () => find('ls-grid-instance')[0]!.getBoundingClientRect().width;
   const before = width();
 
   grid.api.setSelection({ checkboxColumn: false });
   await frames();
 
   expect(before - width()).toBe(28);
-  expect(find('.instance-slot')[0]!.scrollWidth).toBeLessThanOrEqual(Math.ceil(width()));
+  expect(find('ls-grid-instance')[0]!.scrollWidth).toBeLessThanOrEqual(Math.ceil(width()));
 });
 
 describe('rows left out by maxInstances', () => {

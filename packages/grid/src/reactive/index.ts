@@ -27,9 +27,11 @@ export function signal<T>(value: T): WritableSignal<T> {
  * a dependency has actually changed. This is what keeps the projection and layout
  * off the hot path for value-only updates — nothing invalidates them, so nothing
  * recomputes.
+ *
+ * With `equals`, a result that is the same as the last wakes nothing that read it.
  */
-export function computed<T>(fn: () => T): ReadableSignal<T> {
-  return new Signal.Computed(fn);
+export function computed<T>(fn: () => T, equals?: (a: T, b: T) => boolean): ReadableSignal<T> {
+  return new Signal.Computed(fn, equals && { equals });
 }
 
 /** A monotonic counter used to invalidate computeds on structural change. */

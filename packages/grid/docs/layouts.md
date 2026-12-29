@@ -53,6 +53,8 @@ ls-grid {
 
 In `flow`, a block is as wide as its columns' widths added up.
 
-Rows and headings are 24px high. Change them with the `--grid-row-height` and
-`--grid-header-height` tokens, or with `rowHeight` and `headerHeight` in the options for a
-height that is worked out. `--grid-instance-gap` is the space between blocks.
+Rows and headings are 24px high, and blocks are 8px apart. Change them in the options, in px:
+
+```ts
+grid.gridOptions = { columns, rowHeight: 32, headerHeight: 40, instanceGap: 16 };
+```

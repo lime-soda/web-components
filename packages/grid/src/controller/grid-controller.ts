@@ -28,11 +28,11 @@ export interface CoreGridOptions<TData = unknown> extends ColumnResolutionOption
   modules?: readonly GridModule<TData>[];
   /** `flow` fills the height and then starts another block beside it. `stack` scrolls down. */
   layout?: LayoutMode;
-  /** Height of a row, in px. Unset, it comes from the `--grid-row-height` token. */
+  /** Height of a row, in px. 24 unless set. */
   rowHeight?: number;
-  /** Height of the headings, in px. Unset, `--grid-header-height`. */
+  /** Height of the headings, in px. 24 unless set. */
   headerHeight?: number;
-  /** Space between instances, in px. Unset, `--grid-instance-gap`. */
+  /** Space between the blocks of the `flow` layout, in px. 8 unless set. */
   instanceGap?: number;
   /** The most blocks the `flow` layout makes. Rows past the last are not shown, and are counted beside it. */
   maxInstances?: number;
@@ -60,15 +60,8 @@ const CORE_OPTIONS: Readonly<Record<keyof CoreGridOptions, true>> = {
   labels: true,
 };
 
-/** The sizes the layout is worked out from. */
-export interface GridSizes {
-  readonly rowHeight: number;
-  readonly headerHeight: number;
-  readonly instanceGap: number;
-}
-
-/** What the tokens come to by default, until the element has measured them. */
-const DEFAULT_SIZES: GridSizes = { rowHeight: 24, headerHeight: 24, instanceGap: 8 };
+/** What the sizes are unless the options set them, in px. */
+const DEFAULT_SIZES = { rowHeight: 24, headerHeight: 24, instanceGap: 8 };
 
 /**
  * Everything a grid instance owns, independent of the DOM.
@@ -87,7 +80,6 @@ export class GridController<TData = unknown> {
   private readonly containerSignal: WritableSignal<{ width: number; height: number }>;
   readonly keyboard: KeyboardNavigation<TData>;
   private keyboardOptions: KeyboardOptions<TData>;
-  private tokenSizes = DEFAULT_SIZES;
   private readonly dispatcher: (type: string, detail: unknown) => void;
 
   constructor(options: GridOptions<TData>, dispatch: (type: string, detail: unknown) => void) {
@@ -189,20 +181,6 @@ export class GridController<TData = unknown> {
     this.syncViewport();
   }
 
-  /** What the size tokens come to, for the sizes the options leave unset. */
-  setTokenSizes(sizes: GridSizes): void {
-    const current = this.tokenSizes;
-    if (
-      current.rowHeight === sizes.rowHeight &&
-      current.headerHeight === sizes.headerHeight &&
-      current.instanceGap === sizes.instanceGap
-    ) {
-      return;
-    }
-    this.tokenSizes = sizes;
-    this.syncViewport();
-  }
-
   get layout(): ReadableSignal<LayoutResult> {
     return this.pipeline.layout;
   }
@@ -220,18 +198,16 @@ export class GridController<TData = unknown> {
   private syncViewport(): void {
     const options = this.optionsSignal.get();
     const container = this.containerSignal.get();
-    const rowHeight = options.rowHeight ?? this.tokenSizes.rowHeight;
-    const headerHeight = options.headerHeight ?? this.tokenSizes.headerHeight;
 
     const metrics: ViewportMetrics = {
       width: container.width,
       // Before the first measurement, fall back to a viewport-ish height so the
       // grid produces a sensible first paint rather than one row per instance.
       height: container.height > 0 ? container.height : 600,
-      rowHeight,
-      headerHeight,
+      rowHeight: options.rowHeight ?? DEFAULT_SIZES.rowHeight,
+      headerHeight: options.headerHeight ?? DEFAULT_SIZES.headerHeight,
       instanceWidth: 0,
-      instanceGap: options.instanceGap ?? this.tokenSizes.instanceGap,
+      instanceGap: options.instanceGap ?? DEFAULT_SIZES.instanceGap,
       ...(options.maxInstances === undefined ? {} : { maxInstances: options.maxInstances }),
     };
 

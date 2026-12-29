@@ -94,6 +94,9 @@ export class GridCell extends SignalWatcher(LitElement) {
       outline: ${tokens.focus.width} ${tokens.focus.style} ${tokens.focus.color};
       outline-offset: calc(-1 * ${tokens.focus.width});
       isolation: isolate;
+      /* Above the border of the block, which is drawn over its edge. */
+      position: relative;
+      z-index: 1;
     }
 
     /* Beneath the ring, which a renderer with a background would paint over. */

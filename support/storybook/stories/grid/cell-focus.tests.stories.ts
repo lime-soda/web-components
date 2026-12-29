@@ -166,11 +166,14 @@ const scrolled = () => mountGrid({ data: instruments(400) });
 const scrollerOf = (canvas: HTMLElement) =>
   canvas.querySelector('ls-grid')!.shadowRoot!.querySelector('.scroller') as HTMLElement;
 
+const firstInstance = (canvas: HTMLElement) =>
+  canvas.querySelector('ls-grid')!.api.getLayout().instances[0]!.id;
+
 const untilReleased = async (canvas: HTMLElement, gone: string) => {
   for (let attempt = 0; attempt < 60; attempt += 1) {
     const here = [
       ...canvas.querySelector('ls-grid')!.shadowRoot!.querySelectorAll('ls-grid-instance'),
-    ].map((instance) => (instance.parentElement as HTMLElement).dataset['instanceId']);
+    ].map(({ instance }) => instance.id);
     if (here.length > 0 && !here.includes(gone)) return;
     await new Promise((resolve) => setTimeout(resolve, 50));
   }
@@ -181,10 +184,7 @@ export const TabReachesTheGridAfterScrollingPastItsFirstInstance: Story = {
   render: scrolled,
   play: async ({ canvasElement }) => {
     await gridReady(canvasElement);
-    const slots = canvasElement
-      .querySelector('ls-grid')!
-      .shadowRoot!.querySelectorAll('.instance-slot');
-    const first = (slots[0] as HTMLElement).dataset['instanceId']!;
+    const first = firstInstance(canvasElement);
 
     scrollerOf(canvasElement).scrollLeft = 4000;
     await untilReleased(canvasElement, first);
@@ -211,16 +211,11 @@ export const ScrollingBackRestoresTheCellFocusWasLeftIn: Story = {
     const left = tabInto(canvasElement);
     const name = cellsOf(dataRows(canvasElement)[0]!)[0]!;
     await expect(left).toBe(name);
+    // Safari scrolls to what was focused a moment later, which would undo this.
+    await new Promise((resolve) => setTimeout(resolve, 50));
 
     scrollerOf(canvasElement).scrollLeft = 4000;
-    await untilReleased(
-      canvasElement,
-      (
-        canvasElement
-          .querySelector('ls-grid')!
-          .shadowRoot!.querySelectorAll('.instance-slot')[0] as HTMLElement
-      ).dataset['instanceId']!,
-    );
+    await untilReleased(canvasElement, firstInstance(canvasElement));
     scrollerOf(canvasElement).scrollLeft = 0;
     await gridReady(canvasElement);
 
