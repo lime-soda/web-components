@@ -1,5 +1,5 @@
 import type { DisplayRow } from '../layout/types.js';
-import type { RowStore } from '../store/row-store.js';
+import type { GridStore } from '../store/types.js';
 
 /**
  * Phases run in a fixed order, so a module never has to reason about what other
@@ -13,7 +13,7 @@ export type StagePhase = 'filter' | 'sort' | 'expand' | 'decorate';
 export const PHASE_ORDER: readonly StagePhase[] = ['filter', 'sort', 'expand', 'decorate'];
 
 export interface StageContext<TData = unknown> {
-  readonly store: RowStore<TData>;
+  readonly store: GridStore<TData>;
 }
 
 export interface ProjectionStage<TData = unknown> {

@@ -195,10 +195,11 @@ Only `id` is needed.
 
 <!-- api type ModuleContext -->
 
-| Name       | Type                  | Description                                                                       |
-| ---------- | --------------------- | --------------------------------------------------------------------------------- |
-| `pipeline` | `GridPipeline<TData>` | The rows and how they are laid out. The rows' data is in `pipeline.store`.        |
-| `focus`    | `FocusController`     | Focus position and traversal. Core owns the mechanics; modules bind keys to them. |
+| Name    | Type                                    | Description                                                                       |
+| ------- | --------------------------------------- | --------------------------------------------------------------------------------- |
+| `store` | `GridStore<TData>`                      | The rows the grid was given, and their data.                                      |
+| `rows`  | `ReadableSignal<readonly DisplayRow[]>` | The rows the grid shows, in order: filtered, sorted and grouped by the modules.   |
+| `focus` | `GridFocus`                             | Focus position and traversal. Core owns the mechanics; modules bind keys to them. |
 
 | Method                                                               | Description                                                                                                                                        |
 | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -210,6 +211,48 @@ Only `id` is needed.
 | `getModules(): readonly GridModule<TData>[]`                         | Every registered module, for finding the ones that provide a capability rather than the one with a known id.                                       |
 | `dispatch(type: string, detail: unknown): void`                      | Sends an event from the grid.                                                                                                                      |
 | `addTeardown(fn: () => void): void`                                  | Something to do when the module is destroyed.                                                                                                      |
+
+<!-- /api -->
+
+`context.store` has every row, whatever is filtered out:
+
+<!-- api type GridStore -->
+
+| Name   | Type                                        | Description                                                                                                                                 |
+| ------ | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rows` | `ReadableSignal<readonly RowNode<TData>[]>` | Every row, in the order given. The same list until rows are added, removed or all replaced, so after an update `getRow` has the newer data. |
+
+| Method                                                                    | Description                                                                                             |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `getRow(id: string): TData \| undefined`                                  | A row's data.                                                                                           |
+| `getRowNode(id: string): RowNode<TData> \| undefined`                     | A row's id and data.                                                                                    |
+| `has(id: string): boolean`                                                | Whether there is such a row.                                                                            |
+| `applyTransaction(transaction: RowTransaction<TData>): TransactionResult` | Adds, updates and removes rows, as `api.applyTransaction` does.                                         |
+| `subscribe(listener: (result: TransactionResult) => void): () => void`    | Calls back after rows change, once for all the changes made together. Returns a function that stops it. |
+
+<!-- /api -->
+
+`context.rows` has those shown, in order, each with the `rowId` to look up in the store. Read
+it with `context.rows.get()`.
+
+`context.focus` is where focus is, and moves it:
+
+<!-- api type GridFocus -->
+
+| Name      | Type                                   | Description                                          |
+| --------- | -------------------------------------- | ---------------------------------------------------- |
+| `focused` | `ReadableSignal<CellPosition \| null>` | The cell or heading with focus, or that had it last. |
+
+| Method                                                   | Description                                                            |
+| -------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `rowAt(position: CellPosition): DisplayRow \| undefined` | The row at a position.                                                 |
+| `focus(position: CellPosition \| null): void`            | Moves to a cell or a heading.                                          |
+| `moveRow(delta: number): boolean`                        | Moves up or down by rows, on into the next block.                      |
+| `moveColumn(delta: number): boolean`                     | Moves left or right by columns, on into the next block.                |
+| `moveCell(delta: 1 \| -1): boolean`                      | Moves to the next or the last cell, on into the next row, as Tab does. |
+| `movePage(rows: number): boolean`                        | Moves by a page of this many rows.                                     |
+| `moveInstance(delta: number): boolean`                   | Moves by whole blocks.                                                 |
+| `moveToEdge(edge: FocusEdge): boolean`                   | Moves to an end of the row or of the block.                            |
 
 <!-- /api -->
 

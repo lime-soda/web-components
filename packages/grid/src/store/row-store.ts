@@ -5,7 +5,7 @@ import {
   signal,
   Version,
 } from '../reactive/index.js';
-import type { RowNode, RowTransaction, TransactionResult } from './types.js';
+import type { GridStore, RowNode, RowTransaction, TransactionResult } from './types.js';
 
 export interface RowStoreOptions<TData> {
   getRowId: (data: TData) => string;
@@ -24,7 +24,7 @@ const EMPTY_FIELDS: ReadonlySet<string> = new Set();
  * only the first causes the projection and layout computeds downstream to re-run.
  * A tick writes a row signal, the bound cells re-render, and nothing else moves.
  */
-export class RowStore<TData = unknown> {
+export class RowStore<TData = unknown> implements GridStore<TData> {
   private readonly nodes = new Map<string, RowNode<TData>>();
   private readonly signals = new Map<string, WritableSignal<RowNode<TData> | undefined>>();
   private readonly listeners = new Set<Listener<TData>>();

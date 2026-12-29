@@ -7,8 +7,6 @@ export type {
   SelectionModuleOptions,
   SelectionState,
 } from './selection-module.js';
-export { GridSelectionCheckbox } from './selection-checkbox.js';
-export { FlatMembership } from './membership.js';
 export type {
   SelectionHost,
   SelectionMembership,

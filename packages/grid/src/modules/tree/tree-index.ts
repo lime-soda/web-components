@@ -1,4 +1,4 @@
-import type { RowStore } from '../../store/row-store.js';
+import type { GridStore, RowNode } from '../../store/types.js';
 
 export interface TreeIndexOptions<TData> {
   /** Self-referential form: the id of a row's parent, or null/undefined at root. */
@@ -20,10 +20,10 @@ export class TreeIndex<TData = unknown> {
   /** The parent each row names, whether or not there is such a row. */
   private readonly declared = new Map<string, string | null>();
   private readonly getParent: (data: TData) => string | null;
-  private builtVersion = -1;
+  private builtFrom: readonly RowNode<TData>[] | undefined;
 
   constructor(
-    private readonly store: RowStore<TData>,
+    private readonly store: GridStore<TData>,
     options: TreeIndexOptions<TData>,
   ) {
     this.getParent = normaliseParentAccessor(options);
@@ -36,12 +36,12 @@ export class TreeIndex<TData = unknown> {
    * Called at projection time rather than from a store subscription, because a
    * grid registers its modules before any data arrives: the module is initialised
    * in the controller's constructor, and `rowData` is set afterwards. Deriving
-   * freshness from the store's own version removes that ordering hazard entirely.
+   * freshness from the store's own list removes that ordering hazard entirely.
    *
    * @returns whether a rebuild actually happened.
    */
   ensureFresh(): boolean {
-    if (this.store.structuralVersion.get() === this.builtVersion) return false;
+    if (this.store.rows.get() === this.builtFrom) return false;
     this.rebuild();
     return true;
   }
@@ -54,7 +54,7 @@ export class TreeIndex<TData = unknown> {
 
   /** Rebuilds from the store. Cheap relative to a render, and only on structural change. */
   rebuild(): void {
-    this.builtVersion = this.store.structuralVersion.get();
+    this.builtFrom = this.store.rows.get();
     this.parents.clear();
     this.children.clear();
     this.declared.clear();

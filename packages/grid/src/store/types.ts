@@ -1,3 +1,5 @@
+import type { ReadableSignal } from '../reactive/index.js';
+
 /**
  * A row as the store holds it: an id and the consumer's data object.
  *
@@ -43,4 +45,23 @@ export interface TransactionResult {
    * active sort key.
    */
   readonly fieldsChanged: ReadonlySet<string>;
+}
+
+/** The rows a grid was given, as a module sees them. */
+export interface GridStore<TData = unknown> {
+  /**
+   * Every row, in the order given. The same list until rows are added, removed or
+   * all replaced, so after an update `getRow` has the newer data.
+   */
+  readonly rows: ReadableSignal<readonly RowNode<TData>[]>;
+  /** A row's data. */
+  getRow(id: string): TData | undefined;
+  /** A row's id and data. */
+  getRowNode(id: string): RowNode<TData> | undefined;
+  /** Whether there is such a row. */
+  has(id: string): boolean;
+  /** Adds, updates and removes rows, as `api.applyTransaction` does. */
+  applyTransaction(transaction: RowTransaction<TData>): TransactionResult;
+  /** Calls back after rows change, once for all the changes made together. Returns a function that stops it. */
+  subscribe(listener: (result: TransactionResult) => void): () => void;
 }

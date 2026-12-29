@@ -1,6 +1,7 @@
 import { html } from 'lit';
 import { afterEach, expect, it } from 'vite-plus/test';
 import '@lime-soda/grid/layouts';
+import { CellRendererElement, defineElement } from '@lime-soda/grid';
 import type {
   CellContext,
   CellDecoration,
@@ -147,6 +148,54 @@ class OwnSelectionModule implements GridModule<Quote> {
   }
 }
 
+/** A key that goes to the next row priced under 100, and a list of the rows that changed. */
+class NextStaleModule implements GridModule<Quote> {
+  readonly id = 'next-stale';
+  readonly changes: string[] = [];
+  private context?: ModuleContext<Quote>;
+
+  init(context: ModuleContext<Quote>): void {
+    this.context = context;
+    context.addTeardown(context.store.subscribe(({ updated }) => this.changes.push(...updated)));
+  }
+
+  onKeyDown(event: KeyboardEvent): boolean {
+    const { context } = this;
+    const at = context?.focus.focused.get();
+    if (event.key !== 'n' || !context || !at) return false;
+    const rows = context.rows.get();
+    const from = rows.findIndex((row) => row.id === at.rowKey);
+    const to = rows.findIndex(
+      (row, index) => index > from && (context.store.getRow(row.rowId)?.price ?? 0) < 100,
+    );
+    return to !== -1 && context.focus.moveRow(to - from);
+  }
+}
+
+/** Counts presses, which the renderer below shows. */
+class CounterModule implements GridModule<Quote> {
+  readonly id = 'counter';
+  count = 0;
+  private context?: ModuleContext<Quote>;
+
+  init(context: ModuleContext<Quote>): void {
+    this.context = context;
+    defineElement('test-counter-cell', CounterCell);
+  }
+
+  add(): void {
+    this.count += 1;
+    this.context?.requestRender();
+  }
+}
+
+class CounterCell extends CellRendererElement<Quote, number> {
+  override render() {
+    const count = this.getModule<CounterModule>('counter')?.count;
+    return html`${this.row?.rowId} ${this.api?.getRowCount()} ${count}`;
+  }
+}
+
 let grid: Grid<Quote> | undefined;
 
 afterEach(() => {
@@ -254,4 +303,41 @@ it('feeds a built-in module, which does not know it by name', async () => {
   const mounted = await mount([new ClipboardModule<Quote>(), new OwnSelectionModule()]);
 
   expect(mounted.api.getDataAsCsv({ includeHeaders: false })).toBe('DBR,99');
+});
+
+it('reads the rows, follows their changes and moves focus', async () => {
+  const module = new NextStaleModule();
+  const mounted = await mount([module], {}, [
+    { id: 'a', name: 'UKT', price: 100 },
+    { id: 'b', name: 'BTP', price: 101 },
+    { id: 'c', name: 'DBR', price: 99 },
+  ]);
+  await settle();
+  const names = findAll('ls-grid-cell').filter((cell) => cell.matches(':nth-child(1)'));
+  names[0]!.focus();
+
+  names[0]!.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'n', bubbles: true, composed: true }),
+  );
+  await settle();
+  expect(names[2]!.matches(':focus')).toBe(true);
+
+  mounted.api.applyTransaction({ update: [{ id: 'b', name: 'BTP', price: 98 }] });
+  await settle();
+  expect(module.changes).toEqual(['b']);
+});
+
+it('draws a cell from a module, and again when the module changes', async () => {
+  const module = new CounterModule();
+  await mount([module], {
+    columns: [{ field: 'price', cellRenderer: 'test-counter-cell' }],
+  });
+  await settle();
+  const text = () =>
+    findAll('test-counter-cell').map((cell) => cell.shadowRoot!.textContent.trim());
+  expect(text()).toEqual(['a 2 0', 'b 2 0']);
+
+  module.add();
+  await settle();
+  expect(text()).toEqual(['a 2 1', 'b 2 1']);
 });

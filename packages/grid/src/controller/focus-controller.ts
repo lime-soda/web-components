@@ -16,6 +16,28 @@ export interface CellPosition {
 
 export type FocusEdge = 'rowStart' | 'rowEnd' | 'instanceStart' | 'instanceEnd';
 
+/** Focus, as a module reads and moves it. Each move says whether there was anywhere to go. */
+export interface GridFocus {
+  /** The cell or heading with focus, or that had it last. */
+  readonly focused: ReadableSignal<CellPosition | null>;
+  /** The row at a position. */
+  rowAt(position: CellPosition): DisplayRow | undefined;
+  /** Moves to a cell or a heading. */
+  focus(position: CellPosition | null): void;
+  /** Moves up or down by rows, on into the next block. */
+  moveRow(delta: number): boolean;
+  /** Moves left or right by columns, on into the next block. */
+  moveColumn(delta: number): boolean;
+  /** Moves to the next or the last cell, on into the next row, as Tab does. */
+  moveCell(delta: 1 | -1): boolean;
+  /** Moves by a page of this many rows. */
+  movePage(rows: number): boolean;
+  /** Moves by whole blocks. */
+  moveInstance(delta: number): boolean;
+  /** Moves to an end of the row or of the block. */
+  moveToEdge(edge: FocusEdge): boolean;
+}
+
 /**
  * Where focus is, and how it moves.
  *
@@ -33,7 +55,7 @@ export type FocusEdge = 'rowStart' | 'rowEnd' | 'instanceStart' | 'instanceEnd';
  * and stepping through one on the way to the next instance's rows would put a
  * stop in the path of the common movement for the sake of the rare one.
  */
-export class FocusController {
+export class FocusController implements GridFocus {
   private readonly position: WritableSignal<CellPosition | null> = signal<CellPosition | null>(
     null,
   );

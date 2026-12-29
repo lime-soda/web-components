@@ -1,5 +1,11 @@
 {
   "extends": "@lime-soda/tsconfig",
   "compilerOptions": { "types": ["vitest/globals", "node"] },
-  "include": ["global.d.ts", "vitest.config.ts", "vitest.setup.ts", "src/**/*.ts"]
+  "include": [
+    "global.d.ts",
+    "vitest.config.ts",
+    "vitest.bench.config.ts",
+    "vitest.setup.ts",
+    "src/**/*.ts"
+  ]
 }

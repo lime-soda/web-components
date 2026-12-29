@@ -30,12 +30,8 @@ export class GridSelectionCheckbox extends CellRendererElement {
 
   override render(): unknown {
     const rowId = this.row?.rowId;
-    const selection = this.grid?.registry.get<SelectionModule>('selection');
+    const selection = this.getModule<SelectionModule>('selection');
     if (rowId === undefined || !selection) return nothing;
-
-    // Subscribes to module state, so ticking one box repaints the others when
-    // the mode is single.
-    this.grid?.registry.version.get();
 
     return selectionCheckboxTemplate(
       selection.getRowState(rowId),

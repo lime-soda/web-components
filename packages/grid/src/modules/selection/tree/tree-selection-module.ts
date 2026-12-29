@@ -145,11 +145,11 @@ export class TreeSelectionModule<TData = unknown>
 
     // A row given another parent by an update is under that heading from now on.
     context.addTeardown(
-      context.pipeline.store.subscribe(({ updated }) => {
+      context.store.subscribe(({ updated }) => {
         const parents = this.cachedHierarchy?.parents;
         if (!parents) return;
         const moved = updated.some((id) => {
-          const data = context.pipeline.store.getRow(id);
+          const data = context.store.getRow(id);
           if (data === undefined) return false;
           return (this.options.getParentId?.(data, id) ?? undefined) !== parents.get(id);
         });
@@ -260,7 +260,7 @@ export class TreeSelectionModule<TData = unknown>
    * untouched.
    */
   private hierarchy(): StoreHierarchy {
-    const rows = this.context?.pipeline.store.rows.get() ?? [];
+    const rows = this.context?.store.rows.get() ?? [];
     if (this.cachedStoreRows === rows && this.cachedHierarchy) return this.cachedHierarchy;
 
     const parents = new Map<string, string>();
@@ -268,7 +268,7 @@ export class TreeSelectionModule<TData = unknown>
 
     for (const row of rows) {
       // By id, as the list is not made again for an update and can hold an older row.
-      const data = this.context?.pipeline.store.getRow(row.id) ?? row.data;
+      const data = this.context?.store.getRow(row.id) ?? row.data;
       const parentId = this.options.getParentId?.(data, row.id);
       if (parentId === null || parentId === undefined) continue;
       parents.set(row.id, parentId);

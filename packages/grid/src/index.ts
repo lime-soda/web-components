@@ -19,68 +19,48 @@ import type {
 } from './columns/types.js';
 import type { CoreGridOptions } from './controller/grid-controller.js';
 
-export { defineElements, defineElement, ELEMENTS } from './define-elements.js';
+// Registers an element of a module's own, unless its name is taken.
+export { defineElement } from './define-elements.js';
 
 export { Grid } from './components/grid.js';
-export { GridInstance } from './components/instance.js';
-export { GridRow } from './components/row.js';
-export { GridCell } from './components/cell.js';
-export { GridHeaderCell } from './components/header-cell.js';
 export { CellRendererElement } from './components/cell-renderer-element.js';
 
-// Contexts — how a custom cell renderer reaches its row and column.
-export {
-  gridContext,
-  instanceContext,
-  rowContext,
-  columnContext,
-  RowContextValue,
-} from './context/index.js';
-
-// Controller and options.
-export { GridController } from './controller/grid-controller.js';
+// Options.
 export type { LayoutMode } from './controller/grid-controller.js';
 export type { GridLabels } from './labels.js';
 export type { KeyboardOptions, SkipRowParams } from './controller/keyboard-navigation.js';
 
 // Focus, which a module reads and moves through `context.focus`.
-export { FocusController } from './controller/focus-controller.js';
-export type { CellPosition, FocusEdge, FocusSection } from './controller/focus-controller.js';
+export type {
+  CellPosition,
+  FocusEdge,
+  FocusSection,
+  GridFocus,
+} from './controller/focus-controller.js';
 
 // Columns.
-export { resolveColumns, getCellValue, formatCellValue } from './columns/resolve-columns.js';
+export { getCellValue, formatCellValue } from './columns/resolve-columns.js';
 export type {
   ColumnAlign,
   ColumnValueType,
   ColumnDefs,
   ResolvedColumn,
-  ColumnResolutionOptions,
   CellRendererFn,
   CellValueContext,
   CellFormatContext,
 } from './columns/types.js';
 
 // Data.
-export { RowStore } from './store/row-store.js';
-export type { RowNode, RowTransaction, TransactionResult } from './store/types.js';
+export type { GridStore, RowNode, RowTransaction, TransactionResult } from './store/types.js';
 
 // Layout, as `api.getLayout()` describes it. The engines are not here: a grid has the
 // two there are, from the entry points above, and takes no others.
-export type {
-  DisplayRow,
-  LayoutEngine,
-  LayoutInstance,
-  LayoutResult,
-  ViewportMetrics,
-} from './layout/types.js';
+export type { DisplayRow, LayoutInstance, LayoutResult } from './layout/types.js';
 
 // Projection — the seam modules plug into.
-export { RowProjector } from './projection/row-projector.js';
-export { PHASE_ORDER } from './projection/types.js';
 export type { ProjectionStage, StageContext, StagePhase } from './projection/types.js';
 
 // Modules.
-export { ModuleRegistry } from './modules/module-registry.js';
 export type {
   GridModule,
   ModuleContext,
@@ -94,11 +74,7 @@ export type {
   GetRowNode,
 } from './modules/types.js';
 
-// Pipeline.
-export { GridPipeline } from './pipeline/grid-pipeline.js';
-
-// API and events.
-export { GRID_EVENTS } from './api/events.js';
+// Events.
 export type { GridReadyDetail, DataChangedDetail } from './api/events.js';
 
 // Reactivity — exported so modules and renderers can hold their own signals.

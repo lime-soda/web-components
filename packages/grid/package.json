@@ -163,6 +163,8 @@
     "test": "vp test run",
     "test:node": "vp test run --project node",
     "test:browser": "vp test run --project browser",
+    "bench": "vp test run --config vitest.bench.config.ts",
+    "bench:node": "vp test run --config vitest.bench.config.ts",
     "build:manifest": "build-manifest",
     "prepublishOnly": "pnpm build && pnpm build:manifest",
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",

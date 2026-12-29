@@ -124,7 +124,9 @@ import { html } from 'lit';
 
 For something with its own styles or state, name a custom element that extends
 `CellRendererElement`. It reads its cell from `this.value`, `this.data`, `this.column` and
-`this.params`, and draws again when its row changes.
+`this.params`, and draws again when its row changes. `this.row.meta` is what modules say of the
+row, such as its `depth` in a tree, and `this.getModule(id)` is a module, which draws the element
+again when it changes.
 
 ```ts
 import { css, html } from 'lit';

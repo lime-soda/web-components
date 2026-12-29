@@ -1,10 +1,10 @@
 import type { CSSResultGroup, TemplateResult } from 'lit';
 import type { ColumnDefs, ResolvedColumn } from '../columns/types.js';
 import type { DisplayRow } from '../layout/types.js';
-import type { GridPipeline } from '../pipeline/grid-pipeline.js';
-import type { FocusController } from '../controller/focus-controller.js';
+import type { ReadableSignal } from '../reactive/index.js';
+import type { GridFocus } from '../controller/focus-controller.js';
 import type { ProjectionStage } from '../projection/types.js';
-import type { RowNode } from '../store/types.js';
+import type { GridStore, RowNode } from '../store/types.js';
 
 /**
  * How assistive technology should read the grid.
@@ -20,8 +20,10 @@ export type GetRowNode<TData = unknown> = (id: string) => RowNode<TData> | undef
 
 /** What a module is handed at init. Its whole view of the grid. */
 export interface ModuleContext<TData = unknown> {
-  /** The rows and how they are laid out. The rows' data is in `pipeline.store`. */
-  readonly pipeline: GridPipeline<TData>;
+  /** The rows the grid was given, and their data. */
+  readonly store: GridStore<TData>;
+  /** The rows the grid shows, in order: filtered, sorted and grouped by the modules. */
+  readonly rows: ReadableSignal<readonly DisplayRow[]>;
   /** Registers a projection stage. Removed automatically when the module is destroyed. */
   addStage(stage: ProjectionStage<TData>): void;
   /** Re-runs the projection, and repaints. Call after the module's own config changes. */
@@ -32,7 +34,7 @@ export interface ModuleContext<TData = unknown> {
    */
   requestRender(): void;
   /** Focus position and traversal. Core owns the mechanics; modules bind keys to them. */
-  readonly focus: FocusController;
+  readonly focus: GridFocus;
   /** Resolved columns, including any contributed by modules. */
   getColumns(): readonly ResolvedColumn<TData>[];
   /** Another module, by its id. */

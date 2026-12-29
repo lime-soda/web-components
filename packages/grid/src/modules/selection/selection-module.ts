@@ -137,7 +137,7 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
     }
 
     context.addTeardown(
-      context.pipeline.store.subscribe((result) => {
+      context.store.subscribe((result) => {
         if (result.structural) this.forgetRemoved(result.removed);
       }),
     );
@@ -148,7 +148,7 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
     let dropped = false;
     for (const rowId of rowIds) {
       // It may have been added again since.
-      if (this.context?.pipeline.store.has(rowId)) continue;
+      if (this.context?.store.has(rowId)) continue;
       if (this.anchor === rowId) this.anchor = null;
       dropped = this.selected.delete(rowId) || dropped;
     }
@@ -641,7 +641,7 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
 
   /** The projection, which membership implementations are defined against. */
   projectedRows(): readonly DisplayRow[] {
-    return this.context?.pipeline.projector.rows.get() ?? [];
+    return this.context?.rows.get() ?? [];
   }
 
   /** Order-independent snapshot, for deciding whether anything actually moved. */

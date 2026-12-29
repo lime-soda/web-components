@@ -1,4 +1,4 @@
-export { SortModule, compareValues } from './sort-module.js';
+export { SortModule } from './sort-module.js';
 export type {
   SortDirection,
   SortModelEntry,

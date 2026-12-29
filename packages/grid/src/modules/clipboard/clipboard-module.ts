@@ -121,7 +121,7 @@ export class ClipboardModule<TData = unknown> implements GridModule<TData> {
 
     const column = this.columnsFor({}).find(({ colId }) => colId === position.colId);
     const rowId = context.focus.rowAt(position)?.rowId;
-    const node = rowId === undefined ? undefined : context.pipeline.store.getRowNode(rowId);
+    const node = rowId === undefined ? undefined : context.store.getRowNode(rowId);
     return column && node && escape(formatCellValue(column, node), '\t');
   }
 
@@ -139,7 +139,7 @@ export class ClipboardModule<TData = unknown> implements GridModule<TData> {
       lines.push(columns.map((column) => column.headerName ?? column.colId));
     }
     for (const rowId of rows) {
-      const node = context.pipeline.store.getRowNode(rowId);
+      const node = context.store.getRowNode(rowId);
       if (!node) continue;
       lines.push(columns.map((column) => formatCellValue(column, node)));
     }
@@ -229,7 +229,7 @@ export class ClipboardModule<TData = unknown> implements GridModule<TData> {
    * was given in.
    */
   private orderedRowIds({ filtered }: { filtered: boolean }): readonly string[] {
-    const store = this.context?.pipeline.store;
+    const store = this.context?.store;
     if (!store) return [];
 
     const getNode = (id: string) => store.getRowNode(id);

@@ -33,7 +33,8 @@ export function defineElement(tagName: string, constructor: CustomElementConstru
  * substituted through an import map without a grid appearing in the registry as
  * a consequence.
  *
- * Call this once, or import `ls-grid/layouts`, which does it for you.
+ * The layout entries call it. It is not exported, as a grid without a layout
+ * cannot draw.
  *
  * Idempotent, so calling it repeatedly is harmless.
  */

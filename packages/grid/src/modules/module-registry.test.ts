@@ -52,7 +52,10 @@ describe('ModuleRegistry', () => {
       registry.start();
 
       expect(init).toHaveBeenCalledOnce();
-      expect(init.mock.calls[0]![0].pipeline).toBe(p);
+      const context = init.mock.calls[0]![0];
+      expect(context.store).toBe(p.store);
+      expect(context.rows).toBe(p.projector.rows);
+      expect(context).not.toHaveProperty('pipeline');
     });
 
     it('inits a module registered after start, so modules can be added at runtime', () => {

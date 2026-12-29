@@ -57,7 +57,7 @@ export class TreeModule<TData = unknown> implements GridModule<TData, string[]> 
     this.options = options ?? {};
     if (!this.context) return;
     // Who a row's parent is may have changed, and the index was built on that.
-    this.index = new TreeIndex(this.context.pipeline.store, this.options);
+    this.index = new TreeIndex(this.context.store, this.options);
     this.seedExpansion();
     this.context.invalidate();
   }
@@ -65,7 +65,7 @@ export class TreeModule<TData = unknown> implements GridModule<TData, string[]> 
   init(context: ModuleContext<TData>): void {
     this.context = context;
     defineIcon();
-    const store = context.pipeline.store;
+    const store = context.store;
     this.index = new TreeIndex(store, this.options);
     this.seedExpansion();
     context.addStage(this.createStage());
@@ -400,7 +400,7 @@ export class TreeModule<TData = unknown> implements GridModule<TData, string[]> 
     const defaultExpanded = this.options.defaultExpanded;
     if (defaultExpanded === undefined || defaultExpanded === false) return;
 
-    const store = this.context?.pipeline.store;
+    const store = this.context?.store;
     if (!store) return;
 
     for (const node of store.rows.get()) {

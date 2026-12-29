@@ -4,6 +4,8 @@ import { property } from 'lit/decorators.js';
 import { getCellValue } from '../columns/resolve-columns.js';
 import type { ResolvedColumn } from '../columns/types.js';
 import { type RowContextValue, columnContext, gridContext, rowContext } from '../context/index.js';
+import type { DisplayRow } from '../layout/types.js';
+import type { GridModule } from '../modules/types.js';
 import type { GridController } from '../controller/grid-controller.js';
 import { SignalWatcher } from '../reactive/index.js';
 import type { RowNode } from '../store/types.js';
@@ -36,28 +38,36 @@ export abstract class CellRendererElement<TData = unknown, TValue = unknown> ext
   accessor params: Record<string, unknown> = {};
 
   @consume({ context: gridContext, subscribe: true })
-  accessor grid: GridController<TData> | undefined;
+  private accessor gridInContext: GridController<TData> | undefined;
 
   @consume({ context: rowContext, subscribe: true })
-  accessor row: RowContextValue<TData> | undefined;
+  private accessor rowInContext: RowContextValue<TData> | undefined;
 
   // Consumed at the context's own (loose) type, then narrowed by `column` below:
   // a generic subclass cannot vary the context type, but its callers should still
   // see their own TData/TValue.
   @consume({ context: columnContext, subscribe: true })
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- matches columnContext
-  accessor contextColumn: ResolvedColumn<any, any> | undefined;
+  private accessor columnInContext: ResolvedColumn<any, any> | undefined;
 
+  /** The column the cell is in. */
   protected get column(): ResolvedColumn<TData, TValue> | undefined {
-    return this.contextColumn as ResolvedColumn<TData, TValue> | undefined;
+    return this.columnInContext as ResolvedColumn<TData, TValue> | undefined;
   }
 
+  /** The row as the grid shows it. What modules say of it is in `row.meta`. */
+  protected get row(): DisplayRow | undefined {
+    return this.rowInContext?.displayRow;
+  }
+
+  /** The row's id and data. */
   protected get node(): RowNode<TData> | undefined {
-    return this.row?.node;
+    return this.rowInContext?.node;
   }
 
+  /** The row's data. */
   protected get data(): TData | undefined {
-    return this.row?.data;
+    return this.rowInContext?.data;
   }
 
   /** The resolved value for this cell, after `valueGetter` but before formatting. */
@@ -68,7 +78,19 @@ export abstract class CellRendererElement<TData = unknown, TValue = unknown> ext
     return getCellValue(column, node);
   }
 
+  /** The grid's api. */
   protected get api() {
-    return this.grid?.api;
+    return this.gridInContext?.api;
+  }
+
+  /**
+   * An installed module, by its id.
+   *
+   * Unlike `api.getModule`, a renderer that asks for one as it draws is drawn again
+   * when a module's state changes.
+   */
+  protected getModule<T extends GridModule<TData>>(id: string): T | undefined {
+    this.gridInContext?.registry.version.get();
+    return this.gridInContext?.registry.get<T>(id);
   }
 }

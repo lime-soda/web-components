@@ -182,7 +182,7 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
 
   startEditing(rowId: string, colId: string, initialInput?: string): boolean {
     const column = this.columnById(colId);
-    const node = this.ctx?.pipeline.store.getRowNode(rowId);
+    const node = this.ctx?.store.getRowNode(rowId);
     if (!column || !node || !this.isEditable(column, node)) return false;
     // Double-clicking inside the editor asks for this too. Starting again would
     // commit what is there, and leave Escape nothing to go back to.
@@ -257,7 +257,7 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
       };
     }
 
-    const node = this.ctx?.pipeline.store.getRowNode(ctx.row.rowId);
+    const node = this.ctx?.store.getRowNode(ctx.row.rowId);
     if (!node || !this.isEditable(ctx.column, node)) return null;
 
     return {
@@ -367,7 +367,7 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
 
   /** Puts a value in the row. False when it was refused. */
   private write(editing: EditingCell, value: unknown): boolean {
-    const store = this.ctx?.pipeline.store;
+    const store = this.ctx?.store;
     const node = store?.getRowNode(editing.rowId);
     const column = this.columnById(editing.colId);
     // Gone while it was being edited, so there is nothing to put right.
@@ -516,7 +516,7 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
 
   private canStillEdit({ rowId, colId }: EditingCell): boolean {
     const column = this.columnById(colId);
-    const node = this.ctx?.pipeline.store.getRowNode(rowId);
+    const node = this.ctx?.store.getRowNode(rowId);
     return column !== undefined && node !== undefined && this.isEditable(column, node);
   }
 
@@ -531,7 +531,7 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
 
   /** A focus position names a display row; the store knows store rows. */
   private rowIdOf(rowKey: string): string | undefined {
-    return this.ctx?.pipeline.projector.rows.get().find((row) => row.id === rowKey)?.rowId;
+    return this.ctx?.rows.get().find((row) => row.id === rowKey)?.rowId;
   }
 }
 

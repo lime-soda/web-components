@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test';
 import { createLayoutEngine } from './layout/engine-registry.js';
 import './flow.js';
+import * as main from './index.js';
 
 /**
  * What each entry point provides.
@@ -10,6 +11,22 @@ import './flow.js';
  * alone, so the stack layout should be absent — and say so rather than failing
  * obscurely.
  */
+
+describe('the main entry point', () => {
+  it('exports what an application needs, and none of what the grid is made of', () => {
+    // Each one is a promise not to break it. Add to this on purpose.
+    expect(Object.keys(main).sort()).toEqual([
+      'CellRendererElement',
+      'Grid',
+      'SignalWatcher',
+      'computed',
+      'defineElement',
+      'formatCellValue',
+      'getCellValue',
+      'signal',
+    ]);
+  });
+});
 
 describe('the flow entry point', () => {
   it('registers the elements', () => {

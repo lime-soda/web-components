@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { GridPipeline, type ViewportMetrics } from '@lime-soda/grid';
-import { TreeModule } from '@lime-soda/grid/tree';
-import { SortModule } from '@lime-soda/grid/sort';
-import { FilterModule } from '@lime-soda/grid/filter';
-import { ModuleRegistry, resolveColumns } from '@lime-soda/grid';
-import { measure, report } from './report.js';
+import { resolveColumns } from '../columns/resolve-columns.js';
+import { FlowLayoutEngine } from '../layout/flow-layout-engine.js';
+import type { ViewportMetrics } from '../layout/types.js';
+import { FilterModule } from '../modules/filter/index.js';
+import { ModuleRegistry } from '../modules/module-registry.js';
+import { SortModule } from '../modules/sort/index.js';
+import { TreeModule } from '../modules/tree/index.js';
+import { measure, report } from '../testing/measure.js';
+import { GridPipeline } from './grid-pipeline.js';
 
 /**
  * Budgets from the design, asserted so a regression fails CI.
@@ -79,8 +82,7 @@ const buildGrid = () => {
 describe('pipeline benchmarks', () => {
   it('lays out 10,000 rows within budget', () => {
     const rows = generate().map((row) => ({ id: row.id, rowId: row.id }));
-    // The flow engine, which a pipeline has unless given another.
-    const { engine } = new GridPipeline<Bond>({ getRowId: (row) => row.id });
+    const engine = new FlowLayoutEngine();
 
     const result = measure(`flow layout, ${ROWS.toLocaleString()} rows`, 20, () => {
       engine.layout(rows, viewport);

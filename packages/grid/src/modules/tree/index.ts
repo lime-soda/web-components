@@ -2,8 +2,6 @@ import type { GridApi } from '../../api/types.js';
 
 export { TreeModule } from './tree-module.js';
 export type { TreeModuleOptions } from './tree-module.js';
-export { TreeIndex } from './tree-index.js';
-export type { TreeIndexOptions } from './tree-index.js';
 
 import type { TreeModuleOptions } from './tree-module.js';
 

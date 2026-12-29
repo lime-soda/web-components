@@ -83,7 +83,8 @@ This is a pnpm workspace monorepo with packages organized into:
   tests over every variant, with `color-contrast` disabled there because the
   harness has no theme
 - `tools/bench` holds budgets rather than timings — published bundle sizes and
-  grid render performance — so an order-of-magnitude regression fails CI
+  grid render performance — so an order-of-magnitude regression fails CI. Those
+  for the grid's internals are in `packages/grid`, as `*.bench.ts`
 
 ### Build System
 

@@ -1,4 +1,4 @@
-export { EditModule, EDIT_EVENTS } from './edit-module.js';
+export { EditModule } from './edit-module.js';
 export type {
   CellEditDetail,
   CellEditRefusedDetail,
@@ -10,7 +10,6 @@ export type {
   ValueSetterParams,
 } from './edit-module.js';
 export { CellEditorElement } from './cell-editor-element.js';
-export { BooleanEditor, DateEditor, NumberEditor, TextEditor } from './editors.js';
 
 import { EDIT_EVENTS } from './edit-module.js';
 import type {

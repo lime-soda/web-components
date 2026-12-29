@@ -276,7 +276,8 @@ export class ModuleRegistry<TData = unknown> {
     this.teardowns.set(module.id, teardowns);
 
     const context: ModuleContext<TData> = {
-      pipeline: this.options.pipeline,
+      store: this.options.pipeline.store,
+      rows: this.options.pipeline.projector.rows,
       focus: this.focus,
       addStage: (stage) => void teardowns.push(this.options.pipeline.addStage(stage)),
       invalidate: () => {
