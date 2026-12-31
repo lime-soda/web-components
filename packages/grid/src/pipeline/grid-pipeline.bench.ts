@@ -17,7 +17,7 @@ import { GridPipeline } from './grid-pipeline.js';
  * runner. The reported medians are the number to watch over time.
  */
 
-interface Bond {
+interface Drink {
   id: string;
   parentId: string | null;
   instrument: string;
@@ -27,8 +27,8 @@ interface Bond {
 const ROWS = 10_000;
 const GROUPS = 50;
 
-const generate = (): Bond[] => {
-  const rows: Bond[] = [];
+const generate = (): Drink[] => {
+  const rows: Drink[] = [];
   const perGroup = Math.ceil(ROWS / GROUPS);
   for (let g = 0; g < GROUPS; g += 1) {
     rows.push({ id: `g${g}`, parentId: null, instrument: `Group ${g}`, price: 0 });
@@ -59,20 +59,20 @@ const columns = [
 ];
 
 const buildGrid = () => {
-  const pipeline = new GridPipeline<Bond>({ getRowId: (d) => d.id, viewport });
-  const tree = new TreeModule<Bond>();
-  const sort = new SortModule<Bond>();
-  const filter = new FilterModule<Bond>();
-  const registry = new ModuleRegistry<Bond>({
+  const pipeline = new GridPipeline<Drink>({ getRowId: (d) => d.id, viewport });
+  const tree = new TreeModule<Drink>();
+  const sort = new SortModule<Drink>();
+  const filter = new FilterModule<Drink>();
+  const registry = new ModuleRegistry<Drink>({
     pipeline,
-    getColumns: () => resolveColumns<Bond>(columns as never),
+    getColumns: () => resolveColumns<Drink>(columns as never),
     dispatch: () => {},
   });
   registry.register(tree);
   registry.register(sort);
   registry.register(filter);
   registry.configure({
-    tree: { getParentId: (bond: Bond) => bond.parentId, defaultExpanded: true },
+    tree: { getParentId: (drink: Drink) => drink.parentId, defaultExpanded: true },
   });
   registry.start();
   pipeline.store.setRowData(generate());

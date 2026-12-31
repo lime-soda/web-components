@@ -3,7 +3,7 @@ import { expect } from 'storybook/test';
 import '@lime-soda/grid';
 import '@lime-soda/grid/layouts';
 import { cellsOf, dataRows, getAllByRole, gridReady } from './shadow-queries.js';
-import { COLUMN_WIDTHS, instruments, mountGrid, testStoryParameters } from './fixtures.js';
+import { COLUMN_WIDTHS, items, mountGrid, testStoryParameters } from './fixtures.js';
 
 /**
  * What the grid tells assistive technology about its own shape.
@@ -18,7 +18,7 @@ import { COLUMN_WIDTHS, instruments, mountGrid, testStoryParameters } from './fi
  * navigation.
  */
 
-const data = instruments(6);
+const data = items(6);
 
 const meta: Meta = {
   title: 'Grid/Tests/ARIA',
@@ -91,7 +91,7 @@ export const ColumnsAreNumberedOnCellsAndHeadingsAlike: Story = {
 // --- across instances -------------------------------------------------------
 
 /** Forty rows at 300px fill several instances, which is the case that matters. */
-const many = mountGrid({ data: instruments(40), height: 300, width: COLUMN_WIDTHS.name * 3 });
+const many = mountGrid({ data: items(40), height: 300, width: COLUMN_WIDTHS.name * 3 });
 
 export const RowNumbersRunOnFromOneInstanceToTheNext: Story = {
   render: () => many,

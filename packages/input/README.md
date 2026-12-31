@@ -28,7 +28,7 @@ name that is already registered is left as it is.
 
 ```html
 <label for="instrument">Instrument</label>
-<ls-input id="instrument" name="instrument" placeholder="UKT 4% 2030"></ls-input>
+<ls-input id="instrument" name="instrument" placeholder="Lime No. 4"></ls-input>
 ```
 
 ```ts

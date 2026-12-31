@@ -12,7 +12,7 @@ interface Quote {
 
 const node = (data: Partial<Quote> = {}): RowNode<Quote> => ({
   id: data.id ?? 'a',
-  data: { id: 'a', instrument: 'UKT 4% 2030', price: 101.25, ...data } as Quote,
+  data: { id: 'a', instrument: 'Lime No. 4', price: 101.25, ...data } as Quote,
 });
 
 const resolve = (defs: ColumnDef<Quote>[], options = {}) => resolveColumns<Quote>(defs, options);
@@ -163,6 +163,6 @@ describe('formatCellValue', () => {
       },
     ])[0]!;
 
-    expect(formatCellValue(column, node())).toBe('UKT 4% 2030: 101.25');
+    expect(formatCellValue(column, node())).toBe('Lime No. 4: 101.25');
   });
 });

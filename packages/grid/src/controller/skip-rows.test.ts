@@ -27,9 +27,9 @@ interface Row {
 
 /** Two groups of four instruments each, as a tree module would project them. */
 const tree: Row[] = [
-  { id: 'g0', parentId: null, name: 'Gilts' },
+  { id: 'g0', parentId: null, name: 'Limes' },
   ...Array.from({ length: 4 }, (_, i) => ({ id: `g0-i${i}`, parentId: 'g0', name: `A${i}` })),
-  { id: 'g1', parentId: null, name: 'Bunds' },
+  { id: 'g1', parentId: null, name: 'Colas' },
   ...Array.from({ length: 4 }, (_, i) => ({ id: `g1-i${i}`, parentId: 'g1', name: `B${i}` })),
 ];
 
@@ -126,7 +126,7 @@ describe('skipRow', () => {
 
     expect(seen[0]).toMatchObject({ rowId: 'g0' });
     expect(seen[0]?.meta).toHaveProperty('depth');
-    expect(seen[0]?.node?.data.name).toBe('Gilts');
+    expect(seen[0]?.node?.data.name).toBe('Limes');
   });
 
   it('leaves movement along a row alone, since it cannot change row', () => {

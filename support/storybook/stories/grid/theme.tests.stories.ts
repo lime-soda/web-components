@@ -8,13 +8,7 @@ import { TreeModule } from '@lime-soda/grid/tree';
 import { SortModule } from '@lime-soda/grid/sort';
 import { SelectionModule } from '@lime-soda/grid/selection';
 import { getAllByRole, gridReady } from './shadow-queries.js';
-import {
-  COLUMN_WIDTHS,
-  type Instrument,
-  columns,
-  grouped,
-  visualStoryParameters,
-} from './fixtures.js';
+import { COLUMN_WIDTHS, type Item, columns, grouped, visualStoryParameters } from './fixtures.js';
 
 /** One group of four, which exercises a heading, an indent and a hierarchy. */
 const data = grouped(1, 4);
@@ -93,15 +87,11 @@ const themes = html`<style>
 </style>`;
 
 const gridWith = (className: string) => {
-  const options: GridOptions<Instrument> = {
+  const options: GridOptions<Item> = {
     columns,
     getRowId: (row) => row.id,
     layout: 'stack',
-    modules: [
-      new TreeModule<Instrument>(),
-      new SortModule<Instrument>(),
-      new SelectionModule<Instrument>(),
-    ],
+    modules: [new TreeModule<Item>(), new SortModule<Item>(), new SelectionModule<Item>()],
     tree: { getParentId: (row) => row.parentId, defaultExpanded: true },
     rowHeight: 32,
     headerHeight: 40,
@@ -188,12 +178,12 @@ export const TreeIndentIsThemed: Story = {
   render: () => gridWith('forest deep-indent'),
 };
 
-/** The highlight a trader sees on the rows they picked. */
+/** The highlight someone sees on the rows they picked. */
 export const SelectionHighlightIsThemed: Story = {
   globals: { theme: 'light' },
   render: () => gridWith('forest red-selection'),
   play: async ({ canvasElement }) => {
-    // Selected the way a user selects: ticking an instrument's checkbox.
+    // Selected the way a user selects: ticking an item's checkbox.
     await gridReady(canvasElement);
     await userEvent.click(getAllByRole(canvasElement, 'checkbox', { name: 'Select' })[1]!);
   },
@@ -217,7 +207,7 @@ export const ThemeCanBeReplacedLive: Story = {
   render: () => gridWith('forest'),
   play: async ({ canvasElement }) => {
     await gridReady(canvasElement);
-    const grid = canvasElement.querySelector('ls-grid') as Grid<Instrument>;
+    const grid = canvasElement.querySelector('ls-grid') as Grid<Item>;
     grid.className = 'midnight';
     await grid.updateComplete;
   },

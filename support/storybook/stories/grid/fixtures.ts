@@ -5,7 +5,7 @@ import type { ColumnDef, GridOptions } from '@lime-soda/grid';
 /**
  * One shape of row, and one way to mount a grid, for every test story.
  *
- * The files here had grown five near-identical row types — Quote, Row, Bond,
+ * The files here had grown five near-identical row types — each story its own,
  * each with its own generator and its own column widths — which made two
  * stories testing the same thing hard to compare and a change to the fixture a
  * change in five places. Worse, the numbers a story depends on (how many rows
@@ -15,9 +15,9 @@ import type { ColumnDef, GridOptions } from '@lime-soda/grid';
  * says so at the point of use rather than inventing a parallel world.
  */
 
-export interface Instrument {
+export interface Item {
   id: string;
-  /** Null for a group heading; a group's id for an instrument beneath it. */
+  /** Null for a group heading; a group's id for an item beneath it. */
   parentId: string | null;
   name: string;
   price: number;
@@ -25,23 +25,23 @@ export interface Instrument {
 }
 
 /** A flat list, which is what most stories want. */
-export const instruments = (count: number): Instrument[] =>
+export const items = (count: number): Item[] =>
   Array.from({ length: count }, (_, i) => ({
     id: `i${i}`,
     parentId: null,
-    name: `INS ${i}`,
+    name: `Item ${i}`,
     price: 100 + i,
     size: 1000 + i * 10,
   }));
 
-/** Groups with instruments beneath them, for anything involving a hierarchy. */
-export const grouped = (groups: number, perGroup: number): Instrument[] =>
+/** Groups with items beneath them, for anything involving a hierarchy. */
+export const grouped = (groups: number, perGroup: number): Item[] =>
   Array.from({ length: groups }, (_, g) => [
     { id: `g${g}`, parentId: null, name: `Group ${g}`, price: 0, size: 0 },
     ...Array.from({ length: perGroup }, (_, i) => ({
       id: `g${g}-${i}`,
       parentId: `g${g}`,
-      name: `INS ${g}.${i}`,
+      name: `Item ${g}.${i}`,
       price: 100 + i,
       size: 1000 + i * 10,
     })),
@@ -55,8 +55,8 @@ export const grouped = (groups: number, perGroup: number): Instrument[] =>
  */
 export const COLUMN_WIDTHS = { name: 240, price: 120, size: 120 } as const;
 
-export const columns: ColumnDef<Instrument>[] = [
-  { field: 'name', headerName: 'Instrument', width: COLUMN_WIDTHS.name },
+export const columns: ColumnDef<Item>[] = [
+  { field: 'name', headerName: 'Item', width: COLUMN_WIDTHS.name },
   { field: 'price', headerName: 'Price', width: COLUMN_WIDTHS.price },
   { field: 'size', headerName: 'Size', width: COLUMN_WIDTHS.size },
 ];
@@ -75,8 +75,8 @@ export const rowsPerInstance = (height: number): number =>
   Math.floor((height - HEADER_HEIGHT) / ROW_HEIGHT);
 
 export interface MountOptions {
-  data: Instrument[];
-  options?: Partial<GridOptions<Instrument>>;
+  data: Item[];
+  options?: Partial<GridOptions<Item>>;
   width?: number;
   height?: number;
   /** Rendered after the grid, for stories about focus leaving it. */
@@ -97,7 +97,7 @@ export const mountGrid = ({
   height = 360,
   after,
 }: MountOptions): TemplateResult => {
-  const merged: GridOptions<Instrument> = {
+  const merged: GridOptions<Item> = {
     columns,
     getRowId: (row) => row.id,
     layout: 'flow',

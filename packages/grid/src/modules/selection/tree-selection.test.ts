@@ -7,27 +7,27 @@ import { SelectionModule, type SelectionModuleOptions } from './selection-module
 import { TreeSelectionModule } from './tree/tree-selection-module.js';
 import { withOptions } from '../../testing/with-options.js';
 
-interface Bond {
+interface Drink {
   id: string;
   parentId: string | null;
   instrument: string;
 }
 
-const bond = (id: string, parentId: string | null = null): Bond => ({
+const drink = (id: string, parentId: string | null = null): Drink => ({
   id,
   parentId,
   instrument: id.toUpperCase(),
 });
 
 /** Two groups of three instruments each, expanded. */
-const data: Bond[] = [
-  bond('g1'),
-  bond('g1-a', 'g1'),
-  bond('g1-b', 'g1'),
-  bond('g1-c', 'g1'),
-  bond('g2'),
-  bond('g2-a', 'g2'),
-  bond('g2-b', 'g2'),
+const data: Drink[] = [
+  drink('g1'),
+  drink('g1-a', 'g1'),
+  drink('g1-b', 'g1'),
+  drink('g1-c', 'g1'),
+  drink('g2'),
+  drink('g2-a', 'g2'),
+  drink('g2-b', 'g2'),
 ];
 
 const setup = (
@@ -35,22 +35,22 @@ const setup = (
   rows = data,
 ) => {
   const { groupSelectsChildren, ...selectionOptions } = options;
-  const pipeline = new GridPipeline<Bond>({ getRowId: (d) => d.id });
+  const pipeline = new GridPipeline<Drink>({ getRowId: (d) => d.id });
   pipeline.store.setRowData(rows);
-  const selection = withOptions(new SelectionModule<Bond>(), selectionOptions);
-  const treeSelection = withOptions(new TreeSelectionModule<Bond>(), {
+  const selection = withOptions(new SelectionModule<Drink>(), selectionOptions);
+  const treeSelection = withOptions(new TreeSelectionModule<Drink>(), {
     getParentId: (row) => row.parentId,
     ...(groupSelectsChildren === undefined
       ? {}
       : { scope: groupSelectsChildren ? ('filteredChildren' as const) : ('self' as const) }),
   });
-  const tree = withOptions(new TreeModule<Bond>(), {
+  const tree = withOptions(new TreeModule<Drink>(), {
     getParentId: (d) => d.parentId,
     defaultExpanded: true,
   });
-  const registry = new ModuleRegistry<Bond>({
+  const registry = new ModuleRegistry<Drink>({
     pipeline,
-    getColumns: () => resolveColumns<Bond>([{ field: 'instrument' }]),
+    getColumns: () => resolveColumns<Drink>([{ field: 'instrument' }]),
     dispatch: () => {},
   });
   registry.register(tree);
@@ -61,7 +61,7 @@ const setup = (
   return { pipeline, selection, tree };
 };
 
-const selected = (s: SelectionModule<Bond>) => [...s.getSelectedRows()].sort();
+const selected = (s: SelectionModule<Drink>) => [...s.getSelectedRows()].sort();
 
 describe('tree selection', () => {
   describe('selecting a group', () => {
@@ -196,16 +196,16 @@ describe('tree selection', () => {
     it('selects the children of a group never opened, which the data knows about', () => {
       // Collapsed from the outset, so nothing has ever drawn its children. The
       // hierarchy comes from the data, so that makes no difference.
-      const pipeline = new GridPipeline<Bond>({ getRowId: (d) => d.id });
+      const pipeline = new GridPipeline<Drink>({ getRowId: (d) => d.id });
       pipeline.store.setRowData(data);
-      const selection = new SelectionModule<Bond>();
-      const treeSelection = withOptions(new TreeSelectionModule<Bond>(), {
-        getParentId: (bond) => bond.parentId,
+      const selection = new SelectionModule<Drink>();
+      const treeSelection = withOptions(new TreeSelectionModule<Drink>(), {
+        getParentId: (drink) => drink.parentId,
       });
-      const tree = withOptions(new TreeModule<Bond>(), { getParentId: (d) => d.parentId });
-      const registry = new ModuleRegistry<Bond>({
+      const tree = withOptions(new TreeModule<Drink>(), { getParentId: (d) => d.parentId });
+      const registry = new ModuleRegistry<Drink>({
         pipeline,
-        getColumns: () => resolveColumns<Bond>([{ field: 'instrument' }]),
+        getColumns: () => resolveColumns<Drink>([{ field: 'instrument' }]),
         dispatch: () => {},
       });
       registry.register(tree);
@@ -223,16 +223,16 @@ describe('tree selection', () => {
     });
 
     it('resolves that group to its children once they are first revealed', () => {
-      const pipeline = new GridPipeline<Bond>({ getRowId: (d) => d.id });
+      const pipeline = new GridPipeline<Drink>({ getRowId: (d) => d.id });
       pipeline.store.setRowData(data);
-      const selection = new SelectionModule<Bond>();
-      const treeSelection = withOptions(new TreeSelectionModule<Bond>(), {
-        getParentId: (bond) => bond.parentId,
+      const selection = new SelectionModule<Drink>();
+      const treeSelection = withOptions(new TreeSelectionModule<Drink>(), {
+        getParentId: (drink) => drink.parentId,
       });
-      const tree = withOptions(new TreeModule<Bond>(), { getParentId: (d) => d.parentId });
-      const registry = new ModuleRegistry<Bond>({
+      const tree = withOptions(new TreeModule<Drink>(), { getParentId: (d) => d.parentId });
+      const registry = new ModuleRegistry<Drink>({
         pipeline,
-        getColumns: () => resolveColumns<Bond>([{ field: 'instrument' }]),
+        getColumns: () => resolveColumns<Drink>([{ field: 'instrument' }]),
         dispatch: () => {},
       });
       registry.register(tree);
@@ -331,11 +331,11 @@ describe('tree selection', () => {
 
   describe('nesting', () => {
     it('selects every descendant, not just direct children', () => {
-      const nested: Bond[] = [
-        bond('root'),
-        bond('mid', 'root'),
-        bond('leaf1', 'mid'),
-        bond('leaf2', 'mid'),
+      const nested: Drink[] = [
+        drink('root'),
+        drink('mid', 'root'),
+        drink('leaf1', 'mid'),
+        drink('leaf2', 'mid'),
       ];
       const { selection } = setup({}, nested);
 
@@ -345,11 +345,11 @@ describe('tree selection', () => {
     });
 
     it('makes an intermediate group reflect its own subtree', () => {
-      const nested: Bond[] = [
-        bond('root'),
-        bond('mid', 'root'),
-        bond('leaf1', 'mid'),
-        bond('leaf2', 'mid'),
+      const nested: Drink[] = [
+        drink('root'),
+        drink('mid', 'root'),
+        drink('leaf1', 'mid'),
+        drink('leaf2', 'mid'),
       ];
       const { selection } = setup({}, nested);
 
@@ -361,7 +361,7 @@ describe('tree selection', () => {
   });
 
   describe('the header while collapsed', () => {
-    const headerState = (selection: SelectionModule<Bond>) => {
+    const headerState = (selection: SelectionModule<Drink>) => {
       const slot = selection.headerSlot({
         column: { colId: 'ls-grid-selection', headerName: '', width: 28, index: 0 },
       } as never);
@@ -515,13 +515,13 @@ describe('tree selection', () => {
 
   describe('without a tree module', () => {
     it('behaves exactly as a flat grid, every row its own leaf', () => {
-      const pipeline = new GridPipeline<Bond>({ getRowId: (d) => d.id });
-      pipeline.store.setRowData([bond('a'), bond('b')]);
-      const selection = new SelectionModule<Bond>();
-      const treeSelection = withOptions(new TreeSelectionModule<Bond>(), {
-        getParentId: (bond) => bond.parentId,
+      const pipeline = new GridPipeline<Drink>({ getRowId: (d) => d.id });
+      pipeline.store.setRowData([drink('a'), drink('b')]);
+      const selection = new SelectionModule<Drink>();
+      const treeSelection = withOptions(new TreeSelectionModule<Drink>(), {
+        getParentId: (drink) => drink.parentId,
       });
-      const registry = new ModuleRegistry<Bond>({
+      const registry = new ModuleRegistry<Drink>({
         pipeline,
         getColumns: () => [],
         dispatch: () => {},

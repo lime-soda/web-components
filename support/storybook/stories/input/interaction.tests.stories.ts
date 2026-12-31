@@ -15,8 +15,8 @@ const meta: Meta = {
   title: 'Input/Tests/Interaction',
   parameters: testStoryParameters,
   render: () => html`
-    <label for="instrument">Instrument</label>
-    <ls-input id="instrument"></ls-input>
+    <label for="flavour">Flavour</label>
+    <ls-input id="flavour"></ls-input>
   `,
 };
 
@@ -31,9 +31,9 @@ export const TypingSaysWhatItHolds: Story = {
     const changed = fn<(event: CustomEvent<string>) => void>();
     input.addEventListener('ls-input', changed);
 
-    await typeInto(field(canvasElement), 'UKT');
+    await typeInto(field(canvasElement), 'Pop');
 
-    await expect(input.value).toBe('UKT');
-    await expect(changed.mock.calls.map(([event]) => event.detail)).toEqual(['U', 'UK', 'UKT']);
+    await expect(input.value).toBe('Pop');
+    await expect(changed.mock.calls.map(([event]) => event.detail)).toEqual(['P', 'Po', 'Pop']);
   },
 };

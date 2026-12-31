@@ -4,7 +4,7 @@ import '@lime-soda/grid';
 import '@lime-soda/grid/layouts';
 import { TreeModule } from '@lime-soda/grid/tree';
 import { dataRows, getAllByRole, gridReady, queryAllByRole } from './shadow-queries.js';
-import { type Instrument, grouped, mountGrid, testStoryParameters } from './fixtures.js';
+import { type Item, grouped, mountGrid, testStoryParameters } from './fixtures.js';
 
 /**
  * What a hierarchy says about itself.
@@ -20,8 +20,8 @@ import { type Instrument, grouped, mountGrid, testStoryParameters } from './fixt
  */
 
 const withTree = () => ({
-  modules: [new TreeModule<Instrument>()],
-  tree: { getParentId: (row: Instrument) => row.parentId, defaultExpanded: true },
+  modules: [new TreeModule<Item>()],
+  tree: { getParentId: (row: Item) => row.parentId, defaultExpanded: true },
 });
 
 const meta: Meta = {

@@ -422,9 +422,9 @@ describe('compareValues', () => {
 
   it('orders text as a reader would: whatever its case, and numbers by size', () => {
     const { pipeline, sort } = setup([
-      quote('a', 'gilt 10', 1),
-      quote('b', 'Gilt 9', 1),
-      quote('c', 'bund', 1),
+      quote('a', 'lime 10', 1),
+      quote('b', 'Lime 9', 1),
+      quote('c', 'cola', 1),
     ]);
 
     sort.setSortModel([{ colId: 'instrument', direction: 'asc' }]);

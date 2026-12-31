@@ -23,7 +23,7 @@ import {
   queryAllByRole,
   tabInto,
 } from './shadow-queries.js';
-import { type Instrument, grouped, mountGrid, testStoryParameters } from './fixtures.js';
+import { type Item, grouped, mountGrid, testStoryParameters } from './fixtures.js';
 
 /**
  * Every module installed at once.
@@ -40,19 +40,19 @@ import { type Instrument, grouped, mountGrid, testStoryParameters } from './fixt
 
 const data = grouped(2, 4);
 
-const getParentId = (row: Instrument) => row.parentId;
+const getParentId = (row: Item) => row.parentId;
 
 const everything = () => [
-  new TreeModule<Instrument>(),
-  new SortModule<Instrument>(),
-  new FilterModule<Instrument>(),
-  new SelectionModule<Instrument>(),
-  new TreeSelectionModule<Instrument>(),
-  new CellFlashModule<Instrument>(),
+  new TreeModule<Item>(),
+  new SortModule<Item>(),
+  new FilterModule<Item>(),
+  new SelectionModule<Item>(),
+  new TreeSelectionModule<Item>(),
+  new CellFlashModule<Item>(),
   // Editing and the clipboard were missing from "every module at once", which
   // is the one fixture whose job is to find collisions. Both bind keys.
-  new EditModule<Instrument>(),
-  new ClipboardModule<Instrument>(),
+  new EditModule<Item>(),
+  new ClipboardModule<Item>(),
 ];
 
 const meta: Meta = {
@@ -76,9 +76,9 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj;
 
-const gridIn = (canvas: HTMLElement) => canvas.querySelector('ls-grid') as Grid<Instrument>;
+const gridIn = (canvas: HTMLElement) => canvas.querySelector('ls-grid') as Grid<Item>;
 
-/** The instrument column, row by row, without the controls beside the values. */
+/** The item column, row by row, without the controls beside the values. */
 const rowNames = (canvas: HTMLElement) => dataRows(canvas).map((row) => cellText(cellsOf(row)[1]!));
 
 // --- who owns which column --------------------------------------------------
@@ -142,7 +142,7 @@ export const SortingOrdersSiblingsWithoutFlatteningTheTree: Story = {
 
     const names = rowNames(canvasElement);
     await expect(names[0]).toBe('Group 0');
-    await expect(names.slice(1, 5)).toEqual(['INS 0.3', 'INS 0.2', 'INS 0.1', 'INS 0.0']);
+    await expect(names.slice(1, 5)).toEqual(['Item 0.3', 'Item 0.2', 'Item 0.1', 'Item 0.0']);
   },
 };
 
@@ -151,10 +151,10 @@ export const FilteringKeepsTheGroupAMatchLivesIn: Story = {
     // A child without its heading is an orphan on screen: the reader cannot see
     // what it belongs to.
     await gridReady(canvasElement);
-    gridIn(canvasElement).api.setFilter((row) => row.name === 'INS 1.2');
+    gridIn(canvasElement).api.setFilter((row) => row.name === 'Item 1.2');
     await gridReady(canvasElement);
 
-    await expect(rowNames(canvasElement)).toEqual(['Group 1', 'INS 1.2']);
+    await expect(rowNames(canvasElement)).toEqual(['Group 1', 'Item 1.2']);
   },
 };
 
@@ -163,7 +163,7 @@ export const TickingAGroupTakesOnlyWhatTheFilterLeft: Story = {
     // Selecting a group selects what the reader can see under it, not the rows
     // a filter has taken away.
     await gridReady(canvasElement);
-    gridIn(canvasElement).api.setFilter((row) => row.name === 'INS 0.1');
+    gridIn(canvasElement).api.setFilter((row) => row.name === 'Item 0.1');
     await gridReady(canvasElement);
 
     await userEvent.click(getAllByRole(canvasElement, 'checkbox')[1]!);
@@ -171,7 +171,10 @@ export const TickingAGroupTakesOnlyWhatTheFilterLeft: Story = {
     const selected = dataRows(canvasElement).filter(
       (row) => row.getAttribute('aria-selected') === 'true',
     );
-    await expect(selected.map((row) => cellText(cellsOf(row)[1]!))).toEqual(['Group 0', 'INS 0.1']);
+    await expect(selected.map((row) => cellText(cellsOf(row)[1]!))).toEqual([
+      'Group 0',
+      'Item 0.1',
+    ]);
   },
 };
 

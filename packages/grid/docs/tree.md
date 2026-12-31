@@ -19,8 +19,8 @@ grid.gridOptions = {
   tree: { getParentId: (row) => row.groupId, defaultExpanded: true },
 };
 grid.rowData = [
-  { id: 'gilts', instrument: 'UK Gilts' },
-  { id: 'UKT30', instrument: 'UKT 4% 2030', price: 101.25, groupId: 'gilts' },
+  { id: 'limes', instrument: 'Lime Sodas' },
+  { id: 'LIME4', instrument: 'Lime No. 4', price: 101.25, groupId: 'limes' },
 ];
 ```
 

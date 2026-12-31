@@ -82,23 +82,23 @@ describe('behaviour', () => {
     });
 
     input.focusInput();
-    await userEvent.keyboard('UKT');
+    await userEvent.keyboard('Pop');
 
-    expect(heard).toBe('UKT');
-    expect(input.value).toBe('UKT');
+    expect(heard).toBe('Pop');
+    expect(input.value).toBe('Pop');
   });
 
   it('takes the caret and selects what is there', async () => {
     // Selected rather than placed at the end: a host asking for focus is one
     // where typing should replace, such as an editor opened on a value.
-    const input = mount('<ls-input aria-label="Instrument" value="UKT 4%"></ls-input>');
+    const input = mount('<ls-input aria-label="Instrument" value="Pop 4"></ls-input>');
     await input.updateComplete;
 
     input.focusInput();
 
     expect(input.shadowRoot!.activeElement).toBe(inner(input));
     expect(inner(input).selectionStart).toBe(0);
-    expect(inner(input).selectionEnd).toBe('UKT 4%'.length);
+    expect(inner(input).selectionEnd).toBe('Pop 4'.length);
   });
 
   it('forwards inputmode rather than shadowing the DOM property', async () => {
@@ -145,17 +145,17 @@ describe('a number', () => {
 
 describe('typeOver', () => {
   it('replaces what is there and leaves the caret after it', async () => {
-    const input = mount('<ls-input aria-label="Instrument" value="UKT"></ls-input>');
+    const input = mount('<ls-input aria-label="Instrument" value="Pop"></ls-input>');
     await input.updateComplete;
     const heard: string[] = [];
     input.addEventListener('ls-input', (event) => {
       heard.push((event as CustomEvent<string>).detail);
     });
 
-    input.typeOver('D');
-    await userEvent.keyboard('BR');
+    input.typeOver('T');
+    await userEvent.keyboard('ea');
 
-    expect(heard).toEqual(['D', 'DB', 'DBR']);
+    expect(heard).toEqual(['T', 'Te', 'Tea']);
   });
 });
 

@@ -24,14 +24,14 @@ import { CellFlashModule } from './modules/cell-flash/index.js';
  * without throwing.
  */
 
-interface Bond {
+interface Drink {
   id: string;
   parentId: string | null;
   instrument: string;
   price: number;
 }
 
-const columns: ColumnDef<Bond>[] = [
+const columns: ColumnDef<Drink>[] = [
   { field: 'instrument', width: 200 },
   { field: 'price', width: 100, valueFormatter: ({ value }) => (value as number).toFixed(2) },
 ];
@@ -56,7 +56,7 @@ async function waitFor(
 }
 
 /** Three categories of four instruments. */
-const data: Bond[] = ['a', 'b', 'c'].flatMap((group, g) => [
+const data: Drink[] = ['a', 'b', 'c'].flatMap((group, g) => [
   { id: `g${g}`, parentId: null, instrument: `Group ${group.toUpperCase()}`, price: 0 },
   ...Array.from({ length: 4 }, (_, i) => ({
     id: `g${g}-i${i}`,
@@ -68,23 +68,23 @@ const data: Bond[] = ['a', 'b', 'c'].flatMap((group, g) => [
 
 let host: HTMLDivElement | undefined;
 
-const getParentId = (bond: Bond) => bond.parentId;
+const getParentId = (drink: Drink) => drink.parentId;
 
 const allModules = () => [
-  new TreeModule<Bond>(),
-  new SortModule<Bond>(),
-  new FilterModule<Bond>(),
-  new SelectionModule<Bond>(),
-  new TreeSelectionModule<Bond>(),
-  new CellFlashModule<Bond>(),
+  new TreeModule<Drink>(),
+  new SortModule<Drink>(),
+  new FilterModule<Drink>(),
+  new SelectionModule<Drink>(),
+  new TreeSelectionModule<Drink>(),
+  new CellFlashModule<Drink>(),
 ];
 
-async function mount(overrides: Partial<GridOptions<Bond>> = {}): Promise<Grid<Bond>> {
+async function mount(overrides: Partial<GridOptions<Drink>> = {}): Promise<Grid<Drink>> {
   host = document.createElement('div');
   host.style.cssText = 'width:900px;height:400px';
   document.body.append(host);
 
-  const grid = document.createElement('ls-grid') as Grid<Bond>;
+  const grid = document.createElement('ls-grid') as Grid<Drink>;
   grid.gridOptions = {
     columns,
     rowHeight: 32,

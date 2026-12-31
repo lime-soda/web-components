@@ -13,13 +13,7 @@ import {
   gridReady,
   queryAllByRole,
 } from './shadow-queries.js';
-import {
-  type Instrument,
-  grouped,
-  instruments,
-  mountGrid,
-  testStoryParameters,
-} from './fixtures.js';
+import { type Item, grouped, items, mountGrid, testStoryParameters } from './fixtures.js';
 
 /**
  * The conventional vertical layout, where the split is the whole design.
@@ -31,10 +25,10 @@ import {
  * the wrong place, a sticky group band that blinks at a boundary.
  */
 
-const flat = instruments(200);
+const flat = items(200);
 const tree = grouped(6, 20);
 
-const stack = (data: Instrument[], options: Partial<GridOptions<Instrument>> = {}) =>
+const stack = (data: Item[], options: Partial<GridOptions<Item>> = {}) =>
   mountGrid({
     data,
     height: 320,
@@ -118,7 +112,7 @@ export const TheHeaderStaysInLineSideways: Story = {
 // --- the body ---------------------------------------------------------------
 
 export const TheBodyWindowsItsRows: Story = {
-  render: () => stack(instruments(5000)),
+  render: () => stack(items(5000)),
   play: async ({ canvasElement }) => {
     // Five thousand rows, a few dozen drawn. Rendering them all is what the
     // window exists to avoid.
@@ -142,7 +136,7 @@ export const ScrollingAdvancesTheWindowAndComesBack: Story = {
 };
 
 export const TheScrollbarDescribesTheWholeDataSet: Story = {
-  render: () => stack(instruments(1000)),
+  render: () => stack(items(1000)),
   play: async ({ canvasElement }) => {
     // Otherwise the bar's size lies about how much there is, and dragging it
     // travels a different distance than it appears to.
@@ -154,8 +148,8 @@ export const TheScrollbarDescribesTheWholeDataSet: Story = {
 
 // --- the sticky group band --------------------------------------------------
 
-const withTree = (extra: GridModule<Instrument>[] = []): Partial<GridOptions<Instrument>> => ({
-  modules: [new TreeModule<Instrument>(), ...extra],
+const withTree = (extra: GridModule<Item>[] = []): Partial<GridOptions<Item>> => ({
+  modules: [new TreeModule<Item>(), ...extra],
   tree: { getParentId: (row) => row.parentId, defaultExpanded: true },
 });
 
@@ -219,7 +213,7 @@ export const NothingIsPinnedWithoutATree: Story = {
 };
 
 export const TheHeaderStaysPinnedWithModulesInstalled: Story = {
-  render: () => stack(tree, withTree([new SortModule<Instrument>()])),
+  render: () => stack(tree, withTree([new SortModule<Item>()])),
   play: async ({ canvasElement }) => {
     // Modules add markup to the header. None of it may push the header into the
     // scroller or the whole split comes apart.

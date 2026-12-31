@@ -20,7 +20,7 @@ search.addEventListener('ls-input', () => {
 grid.gridOptions = {
   columns,
   modules: [new FilterModule<Quote>()],
-  filter: (row) => row.desk === 'gilts',
+  filter: (row) => row.desk === 'limes',
 };
 ```
 

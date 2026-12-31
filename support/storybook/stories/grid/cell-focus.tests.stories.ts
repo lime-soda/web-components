@@ -13,7 +13,7 @@ import {
   pressKey,
   tabInto,
 } from './shadow-queries.js';
-import { type Instrument, instruments, mountGrid, testStoryParameters } from './fixtures.js';
+import { type Item, items, mountGrid, testStoryParameters } from './fixtures.js';
 
 /**
  * Where focus is, and where it goes back to.
@@ -30,7 +30,7 @@ import { type Instrument, instruments, mountGrid, testStoryParameters } from './
  * belongs.
  */
 
-const data = instruments(5);
+const data = items(5);
 
 const meta: Meta = {
   title: 'Grid/Tests/Cell focus',
@@ -42,7 +42,7 @@ const meta: Meta = {
       data,
       options: {
         layout: 'stack',
-        modules: [new SelectionModule<Instrument>()],
+        modules: [new SelectionModule<Item>()],
       },
       width: 500,
       height: 236,
@@ -161,7 +161,7 @@ export const OneTabStopFollowsFocus: Story = {
  * scrollable region with no focusable content, and a keyboard user who has
  * scrolled cannot reach what they are looking at.
  */
-const scrolled = () => mountGrid({ data: instruments(400) });
+const scrolled = () => mountGrid({ data: items(400) });
 
 const scrollerOf = (canvas: HTMLElement) =>
   canvas.querySelector('ls-grid')!.shadowRoot!.querySelector('.scroller') as HTMLElement;

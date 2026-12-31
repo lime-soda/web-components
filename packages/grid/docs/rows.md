@@ -8,7 +8,7 @@ Every row needs an id that is its own and does not change. The grid uses the row
 string or a number. If yours is called something else, say where it is:
 
 ```ts
-grid.gridOptions = { columns, getRowId: (row) => row.isin };
+grid.gridOptions = { columns, getRowId: (row) => row.code };
 ```
 
 In the api and in events an id is always a string.
@@ -43,7 +43,7 @@ For a live feed, send only what changed:
 grid.api.applyTransaction({
   add: [newQuote],
   update: [{ ...quote, price: 101.5 }],
-  remove: ['UKT30'],
+  remove: ['LIME4'],
 });
 ```
 
@@ -61,9 +61,9 @@ is what makes a fast feed cheap.
 ## Reading them
 
 ```ts
-grid.api.getRow('UKT30'); // the row, or undefined
+grid.api.getRow('LIME4'); // the row, or undefined
 grid.api.getRowCount(); // all of them, shown or not
-grid.api.scrollToRow('UKT30');
+grid.api.scrollToRow('LIME4');
 ```
 
 The grid may hold newer rows than the array you gave it, after a transaction or an

@@ -16,17 +16,17 @@ import { withOptions } from '../../testing/with-options.js';
  * one whose contents are hidden behind it, stands for its children.
  */
 
-interface Bond {
+interface Drink {
   id: string;
   parentId: string | null;
   name: string;
 }
 
 /** Two groups of four. */
-const data: Bond[] = [
-  { id: 'g0', parentId: null, name: 'Gilts' },
+const data: Drink[] = [
+  { id: 'g0', parentId: null, name: 'Limes' },
   ...Array.from({ length: 4 }, (_, i) => ({ id: `g0-i${i}`, parentId: 'g0', name: `A${i}` })),
-  { id: 'g1', parentId: null, name: 'Bunds' },
+  { id: 'g1', parentId: null, name: 'Colas' },
   ...Array.from({ length: 4 }, (_, i) => ({ id: `g1-i${i}`, parentId: 'g1', name: `B${i}` })),
 ];
 
@@ -37,23 +37,23 @@ const shiftClick = (
 ) => selection.handleCheckbox(rowId, true, true);
 
 const setup = (expanded = true) => {
-  const pipeline = new GridPipeline<Bond>({ getRowId: (d) => d.id });
+  const pipeline = new GridPipeline<Drink>({ getRowId: (d) => d.id });
   pipeline.store.setRowData(data);
 
-  const selection = new SelectionModule<Bond>();
-  const tree = withOptions(new TreeModule<Bond>(), {
-    getParentId: (bond) => bond.parentId,
+  const selection = new SelectionModule<Drink>();
+  const tree = withOptions(new TreeModule<Drink>(), {
+    getParentId: (drink) => drink.parentId,
     defaultExpanded: expanded,
   });
-  const registry = new ModuleRegistry<Bond>({
+  const registry = new ModuleRegistry<Drink>({
     pipeline,
-    getColumns: () => resolveColumns<Bond>([{ field: 'name' }]),
+    getColumns: () => resolveColumns<Drink>([{ field: 'name' }]),
     dispatch: vi.fn(),
   });
   registry.register(tree);
   registry.register(selection);
   registry.register(
-    withOptions(new TreeSelectionModule<Bond>(), { getParentId: (bond) => bond.parentId }),
+    withOptions(new TreeSelectionModule<Drink>(), { getParentId: (drink) => drink.parentId }),
   );
   registry.start();
   pipeline.projector.rows.get();
@@ -150,12 +150,12 @@ describe('a span meeting a group', () => {
   });
 
   it('is unaffected with no hierarchy, where every row is its own', () => {
-    const pipeline = new GridPipeline<Bond>({ getRowId: (d) => d.id });
+    const pipeline = new GridPipeline<Drink>({ getRowId: (d) => d.id });
     pipeline.store.setRowData(data);
-    const selection = new SelectionModule<Bond>();
-    const registry = new ModuleRegistry<Bond>({
+    const selection = new SelectionModule<Drink>();
+    const registry = new ModuleRegistry<Drink>({
       pipeline,
-      getColumns: () => resolveColumns<Bond>([{ field: 'name' }]),
+      getColumns: () => resolveColumns<Drink>([{ field: 'name' }]),
       dispatch: vi.fn(),
     });
     registry.register(selection);

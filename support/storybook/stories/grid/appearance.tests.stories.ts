@@ -7,10 +7,10 @@ import { TreeSelectionModule } from '@lime-soda/grid/selection/tree';
 import { SortModule } from '@lime-soda/grid/sort';
 import { TreeModule } from '@lime-soda/grid/tree';
 import {
-  type Instrument,
+  type Item,
   columns,
   grouped,
-  instruments,
+  items,
   mountGrid,
   visualStoryParameters,
 } from './fixtures.js';
@@ -38,7 +38,7 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj;
 
-const getParentId = (row: Instrument) => row.parentId;
+const getParentId = (row: Item) => row.parentId;
 
 /** Two blocks and part of a third, with a group's heading repeated in the second. */
 const flow = () =>
@@ -48,10 +48,10 @@ const flow = () =>
     height: 236,
     options: {
       modules: [
-        new TreeModule<Instrument>(),
-        new SortModule<Instrument>(),
-        new SelectionModule<Instrument>(),
-        new TreeSelectionModule<Instrument>(),
+        new TreeModule<Item>(),
+        new SortModule<Item>(),
+        new SelectionModule<Item>(),
+        new TreeSelectionModule<Item>(),
       ],
       tree: { getParentId, defaultExpanded: true },
       treeSelection: { getParentId },
@@ -81,13 +81,13 @@ export const TheFlowLayoutDark: Story = {
 
 const editable = () =>
   mountGrid({
-    data: instruments(4),
+    data: items(4),
     width: 500,
     height: 170,
     options: {
       layout: 'stack',
       columns,
-      modules: [new EditModule<Instrument>()],
+      modules: [new EditModule<Item>()],
       edit: { editable: true },
     },
   });
@@ -120,13 +120,13 @@ export const ARefusedEdit: Story = {
   globals: { theme: 'light' },
   render: () =>
     mountGrid({
-      data: instruments(4),
+      data: items(4),
       width: 500,
       height: 170,
       options: {
         layout: 'stack',
         columns: columns.map((column) => ({ ...column, valueSetter: () => undefined })),
-        modules: [new EditModule<Instrument>()],
+        modules: [new EditModule<Item>()],
         edit: { editable: true },
       },
     }),
@@ -150,7 +150,7 @@ export const RowsLeftOutByMaxInstances: Story = {
   globals: { theme: 'light' },
   render: () =>
     mountGrid({
-      data: instruments(40),
+      data: items(40),
       options: { maxInstances: 1 },
       width: 700,
       height: 236,

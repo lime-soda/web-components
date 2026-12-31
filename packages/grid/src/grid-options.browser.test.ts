@@ -56,20 +56,20 @@ const find = (selector: string) => all(grid.shadowRoot!, selector);
 
 describe('the name of the grid', () => {
   it('is one put on the element, unless the options have one', async () => {
-    await mount({}, rows(1), 'Gilts');
-    expect(grid.getAttribute('aria-label')).toBe('Gilts');
+    await mount({}, rows(1), 'Limes');
+    expect(grid.getAttribute('aria-label')).toBe('Limes');
 
-    await set({ ariaLabel: 'Bunds' });
-    expect(grid.getAttribute('aria-label')).toBe('Bunds');
+    await set({ ariaLabel: 'Colas' });
+    expect(grid.getAttribute('aria-label')).toBe('Colas');
   });
 
   it('is its own when it has none, and can be replaced later', async () => {
     await mount({}, rows(1));
     expect(grid.getAttribute('aria-label')).toBe('Data grid');
 
-    grid.setAttribute('aria-label', 'Gilts');
+    grid.setAttribute('aria-label', 'Limes');
     await set({ rowHeight: 30 });
-    expect(grid.getAttribute('aria-label')).toBe('Gilts');
+    expect(grid.getAttribute('aria-label')).toBe('Limes');
   });
 });
 

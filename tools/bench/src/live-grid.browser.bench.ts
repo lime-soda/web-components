@@ -14,7 +14,7 @@ import { CellFlashModule } from '@lime-soda/grid/cell-flash';
  * node, and neither is measurable in jsdom.
  */
 
-interface Bond {
+interface Drink {
   id: string;
   parentId: string | null;
   instrument: string;
@@ -29,15 +29,15 @@ const GROUPS = 25;
 const TICK_SECONDS = 4;
 const UPDATES_PER_FRAME = 20;
 
-const columns: ColumnDef<Bond>[] = [
+const columns: ColumnDef<Drink>[] = [
   { field: 'instrument', width: 260 },
   { field: 'bid', width: 100, valueFormatter: ({ value }) => (value as number).toFixed(2) },
   { field: 'price', width: 100, valueFormatter: ({ value }) => (value as number).toFixed(3) },
   { field: 'ask', width: 100, valueFormatter: ({ value }) => (value as number).toFixed(2) },
 ];
 
-const generate = (): Bond[] => {
-  const rows: Bond[] = [];
+const generate = (): Drink[] => {
+  const rows: Drink[] = [];
   const perGroup = Math.ceil(ROWS / GROUPS);
   for (let g = 0; g < GROUPS; g += 1) {
     rows.push({ id: `g${g}`, parentId: null, instrument: `Group ${g}`, bid: 0, price: 0, ask: 0 });
@@ -57,25 +57,25 @@ const generate = (): Bond[] => {
 
 let host: HTMLDivElement | undefined;
 
-async function mount(): Promise<{ grid: Grid<Bond>; data: Bond[] }> {
+async function mount(): Promise<{ grid: Grid<Drink>; data: Drink[] }> {
   host = document.createElement('div');
   host.style.cssText = 'width:1600px;height:800px';
   document.body.append(host);
 
   const data = generate();
-  const grid = document.createElement('ls-grid') as Grid<Bond>;
-  const options: GridOptions<Bond> = {
+  const grid = document.createElement('ls-grid') as Grid<Drink>;
+  const options: GridOptions<Drink> = {
     columns,
     rowHeight: 28,
     headerHeight: 28,
     modules: [
-      new TreeModule<Bond>(),
-      new SortModule<Bond>(),
-      new FilterModule<Bond>(),
-      new SelectionModule<Bond>(),
-      new CellFlashModule<Bond>(),
+      new TreeModule<Drink>(),
+      new SortModule<Drink>(),
+      new FilterModule<Drink>(),
+      new SelectionModule<Drink>(),
+      new CellFlashModule<Drink>(),
     ],
-    tree: { getParentId: (bond) => bond.parentId, defaultExpanded: true },
+    tree: { getParentId: (drink) => drink.parentId, defaultExpanded: true },
   };
   grid.gridOptions = options;
   grid.rowData = data;

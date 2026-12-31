@@ -30,7 +30,7 @@ describe('a column with no value type', () => {
 
     expect(column.valueType).toBe('text');
     expect(column.align).toBe('start');
-    expect(formatCellValue(column, node({ name: 'UKT 4% 2030' }))).toBe('UKT 4% 2030');
+    expect(formatCellValue(column, node({ name: 'Lime No. 4' }))).toBe('Lime No. 4');
   });
 });
 

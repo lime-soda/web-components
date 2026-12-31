@@ -15,81 +15,80 @@ import { EditModule } from '@lime-soda/grid/edit';
 import { ClipboardModule } from '@lime-soda/grid/clipboard';
 import '@lime-soda/button/define';
 import type { Button } from '@lime-soda/button';
-import { type Bond, generateBonds, tick } from './bond-data.js';
-import './depth-bar.js';
+import { type Drink, generateDrinks, tick } from './drink-data.js';
+import './volume-bar.js';
 import './demo.css';
 import { demoStoryParameters } from '../story-parameters.js';
 
 /**
- * A category row carries no quote of its own, so its numeric cells are empty.
+ * A kind of drink is not traded itself, so its numeric cells are empty.
  *
  * Returned as undefined rather than formatted to an empty string: a missing
  * value is already blank, and saying so here leaves the column's value type to
  * decide how the numbers that do exist should read.
  */
-const quoted = (field: 'bidSize' | 'price' | 'askSize') => (params: { data: Bond }) =>
+const traded = (field: 'last' | 'volume') => (params: { data: Drink }) =>
   params.data.parentId === null ? undefined : params.data[field];
 
 /**
- * A category row is a heading, not a quote, so there is nothing on it to edit.
+ * A kind of drink is a heading, so there is nothing on it to edit.
  *
  * The predicate form exists for exactly this: editability is a property of the
  * row as much as the column, and the module has no idea which rows are
  * headings — that is the tree's convention and therefore the story's to apply.
  */
-const quotable = ({ data }: { data: Bond }) => data.parentId !== null;
+const isDrink = ({ data }: { data: Drink }) => data.parentId !== null;
 
-const columns: ColumnDef<Bond>[] = [
-  { field: 'instrument', headerName: 'Instrument', width: 260 },
+const columns: ColumnDef<Drink>[] = [
+  { field: 'name', headerName: 'Drink', width: 260 },
   {
-    field: 'bidDepth',
-    headerName: 'Bid Depth',
+    // The type aligns it; the formatter overrides how it reads, because two
+    // decimal places is a thing this column cares about and a locale default
+    // cannot know.
+    field: 'last',
+    headerName: 'Last',
+    width: 80,
+    valueType: 'number',
+    valueGetter: traded('last'),
+    valueFormatter: ({ value }) => (value === undefined ? '' : (value as number).toFixed(2)),
+    editable: isDrink,
+  },
+  {
+    // Worked out from the row, so it follows an edit to the price.
+    colId: 'change',
+    headerName: 'Change',
     width: 90,
-    cellRenderer: 'depth-bar',
-    enableCellFlash: false,
+    valueType: 'number',
+    valueGetter: ({ data }) =>
+      data.parentId === null ? undefined : (data.last / data.open - 1) * 100,
+    valueFormatter: ({ value }) =>
+      value === undefined
+        ? ''
+        : `${(value as number) > 0 ? '+' : ''}${(value as number).toFixed(2)}%`,
   },
   {
     // Right-aligned with its separators, both from the value type.
-    field: 'bidSize',
-    headerName: 'Bid Size',
-    width: 100,
-    valueType: 'number',
-    valueGetter: quoted('bidSize'),
-    editable: quotable,
-  },
-  {
-    // The type aligns it; the formatter overrides how it reads, because three
-    // decimal places is a thing this column cares about and a locale default
-    // cannot know.
-    field: 'price',
-    headerName: 'Price',
-    width: 100,
-    valueType: 'number',
-    valueGetter: quoted('price'),
-    valueFormatter: ({ value }) => (value === undefined ? '' : (value as number).toFixed(3)),
-    editable: quotable,
-  },
-  {
-    field: 'askSize',
-    headerName: 'Ask Size',
-    width: 100,
-    valueType: 'number',
-    valueGetter: quoted('askSize'),
-    editable: quotable,
-  },
-  {
-    field: 'askDepth',
-    headerName: 'Ask Depth',
+    field: 'volume',
+    headerName: 'Volume',
     width: 90,
-    cellRenderer: 'depth-bar',
+    valueType: 'number',
+    valueGetter: traded('volume'),
+    editable: isDrink,
+  },
+  {
+    colId: 'activity',
+    field: 'volume',
+    headerName: 'Activity',
+    width: 120,
+    cellRenderer: 'volume-bar',
     enableCellFlash: false,
   },
 ];
 
 interface Args {
   layout: 'flow' | 'stack';
-  groups: number;
-  instruments: number;
+  kinds: number;
+  drinks: number;
   rowHeight: number;
   expandByDefault: boolean;
   ticksPerFrame: number;
@@ -109,13 +108,13 @@ interface Args {
  * the control for expansion has to reach the one in use. `defaultExpanded` only
  * says how a row starts, so changing it later expands nothing by itself.
  */
-const bondMarketTree = new TreeModule<Bond>();
+const drinkTree = new TreeModule<Drink>();
 let lastExpandByDefault: boolean | undefined;
 
-const getParentId = (bond: Bond) => bond.parentId;
-const isTopLevel = (bond: Bond) => bond.parentId === null;
+const getParentId = (drink: Drink) => drink.parentId;
+const isTopLevel = (drink: Drink) => drink.parentId === null;
 /** The predicate is the application's: the module does not know what a parent is. */
-const isParentRow = ({ meta }: SkipRowParams<Bond>) => meta['hasChildren'] === true;
+const isParentRow = ({ meta }: SkipRowParams<Drink>) => meta['hasChildren'] === true;
 
 /**
  * The one story with controls.
@@ -126,8 +125,8 @@ const isParentRow = ({ meta }: SkipRowParams<Bond>) => meta['hasChildren'] === t
  * layout — so the vertical arrangement is a switch here rather than a second
  * story that drifts from the first.
  *
- * The data is a bond market because the grid is built for trading desks and a
- * demo should look like the thing it is for. The story is named for the grid.
+ * The data is a soda exchange, trading drinks that do not exist: the grid is built
+ * for trading, and a demo should look like the thing it is for. The story is named for the grid.
  */
 const meta: Meta<Args> = {
   title: 'Grid/Demo',
@@ -144,14 +143,14 @@ const meta: Meta<Args> = {
       description: 'Rows flowing into columns across the width, or one long list.',
       table: { category: 'Layout' },
     },
-    groups: {
+    kinds: {
       control: { type: 'range', min: 1, max: 50, step: 1 },
-      description: 'How many categories there are.',
+      description: 'How many kinds of drink there are.',
       table: { category: 'Data' },
     },
-    instruments: {
+    drinks: {
       control: { type: 'range', min: 10, max: 10_000, step: 10 },
-      description: 'How many instruments there are across all the categories.',
+      description: 'How many drinks there are across all the kinds.',
       table: { category: 'Data' },
     },
     rowHeight: {
@@ -166,19 +165,19 @@ const meta: Meta<Args> = {
     },
     expandByDefault: {
       control: 'boolean',
-      description: 'Expand every category, or collapse them all.',
+      description: 'Expand every kind of drink, or collapse them all.',
       table: { category: 'Tree' },
     },
     skipParentRows: {
       control: 'boolean',
       description:
-        "Arrow past category headings instead of landing on them. The predicate is the story's, not the module's — it reads meta.hasChildren, a convention the tree module owns.",
+        "Arrow past the headings instead of landing on them. The predicate is the story's, not the module's — it reads meta.hasChildren, a convention the tree module owns.",
       table: { category: 'Keyboard' },
     },
     resortOnValueChange: {
       control: 'boolean',
       description:
-        'Re-sort as prices tick. Sort by price and turn this on to see why it is off by default: rows stream past the pointer and the one you are reaching for has moved by the time you click.',
+        'Re-sort as prices tick. Sort by the last price and turn this on to see why it is off by default: rows stream past the pointer and the one you are reaching for has moved by the time you click.',
       table: { category: 'Sort' },
     },
     selectionMode: {
@@ -197,13 +196,13 @@ const meta: Meta<Args> = {
       control: 'inline-radio',
       options: ['self', 'children', 'filteredChildren'],
       description:
-        'What ticking a category means: itself alone, every instrument beneath it, or only those the filter left visible. Type in the filter first — the last two are identical without one.',
+        'What ticking a kind of drink means: itself alone, every drink beneath it, or only those the filter left visible. Type in the filter first — the last two are identical without one.',
       table: { category: 'Selection' },
     },
     editable: {
       control: 'boolean',
       description:
-        'Whether the quote columns — bid size, price, ask size — accept an edit. Enter, F2 or a double click opens one; Enter commits and steps down, Tab commits and steps across, Escape discards, and clicking away commits. Category headings never open: they carry no quote, and the column says so with a predicate rather than the module guessing.',
+        'Whether the last price and the volume accept an edit. Enter, F2 or a double click opens one; Enter commits and steps down, Tab commits and steps across, Escape discards, and clicking away commits. Headings never open: they are not traded, and the column says so with a predicate rather than the module guessing.',
       table: { category: 'Editing' },
     },
     editOnTyping: {
@@ -229,14 +228,14 @@ const meta: Meta<Args> = {
 export default meta;
 
 /**
- * The layout the package exists for: instruments grouped by category, flowing
+ * The layout the package exists for: drinks grouped by kind, flowing
  * left to right across the full width of the monitor. Scroll sideways — a group
  * that does not fit reappears as a heading atop the next instance.
  */
 export const Demo: StoryObj<Args> = {
   args: {
-    groups: 25,
-    instruments: 5000,
+    kinds: 18,
+    drinks: 5000,
     rowHeight: 28,
     expandByDefault: true,
     ticksPerFrame: 50,
@@ -251,39 +250,39 @@ export const Demo: StoryObj<Args> = {
     editOnDoubleClick: true,
   },
   render: (args) => {
-    const gridRef = createRef<Grid<Bond>>();
+    const gridRef = createRef<Grid<Drink>>();
     // The instance counter polls on a frame loop. Held here so the loop can be
     // cancelled when the story is torn down: left running, it kept reading
     // `.api` off a detached grid, which throws once the options are gone.
     let counterFrame = 0;
 
     if (lastExpandByDefault !== undefined && lastExpandByDefault !== args.expandByDefault) {
-      if (args.expandByDefault) bondMarketTree.expandAll();
-      else bondMarketTree.collapseAll();
+      if (args.expandByDefault) drinkTree.expandAll();
+      else drinkTree.collapseAll();
     }
     lastExpandByDefault = args.expandByDefault;
 
-    const data = generateBonds(args.groups, args.instruments);
+    const data = generateDrinks(args.kinds, args.drinks);
     let frame: number | null = null;
 
-    const options: GridOptions<Bond> = {
+    const options: GridOptions<Drink> = {
       columns,
       layout: args.layout,
       rowHeight: args.rowHeight,
       headerHeight: args.rowHeight,
-      ariaLabel: `Bond market: ${args.instruments} instruments across ${args.groups} groups`,
+      ariaLabel: `Soda exchange: ${args.drinks} drinks of ${args.kinds} kinds`,
       modules: [
-        bondMarketTree,
-        new SortModule<Bond>(),
-        new FilterModule<Bond>(),
-        new ClipboardModule<Bond>(),
-        new CellFlashModule<Bond>(),
-        new EditModule<Bond>(),
+        drinkTree,
+        new SortModule<Drink>(),
+        new FilterModule<Drink>(),
+        new ClipboardModule<Drink>(),
+        new CellFlashModule<Drink>(),
+        new EditModule<Drink>(),
         // Row selection is flat on its own. The tree selection module is what makes
-        // ticking a category select the instruments beneath it, respecting the
+        // ticking a kind select the drinks beneath it, respecting the
         // current filter and showing indeterminate while only some are.
-        new SelectionModule<Bond>(),
-        new TreeSelectionModule<Bond>(),
+        new SelectionModule<Drink>(),
+        new TreeSelectionModule<Drink>(),
       ],
       tree: { getParentId, defaultExpanded: args.expandByDefault ? isTopLevel : false },
       treeSelection: { getParentId, scope: args.treeSelectionScope },
@@ -294,8 +293,8 @@ export const Demo: StoryObj<Args> = {
         checkboxColumn: args.checkboxColumn,
         clickToSelect: args.clickToSelect,
       },
-      // Off in the args to begin with: this story ticks fifty rows a frame, and a
-      // book writing itself while someone types is a poor first impression.
+      // Off in the args to begin with: this story ticks fifty rows a frame, and
+      // a grid writing to itself while someone types is a poor first impression.
       edit: {
         editable: args.editable,
         editOnTyping: args.editOnTyping,
@@ -340,12 +339,12 @@ export const Demo: StoryObj<Args> = {
           </ls-button>
           <input
             type="search"
-            placeholder="Filter instruments…"
-            aria-label="Filter instruments"
+            placeholder="Filter drinks…"
+            aria-label="Filter drinks"
             @input=${(event: Event) => {
               const text = (event.target as HTMLInputElement).value.toLowerCase();
               gridRef.value?.api.setFilter(
-                text === '' ? null : (bond) => bond.instrument.toLowerCase().includes(text),
+                text === '' ? null : (drink) => drink.name.toLowerCase().includes(text),
               );
             }}
           />
@@ -363,8 +362,8 @@ export const Demo: StoryObj<Args> = {
             Clear selection
           </ls-button>
           <span class="demo__stat">
-            <strong>${args.instruments.toLocaleString()}</strong> instruments in
-            <strong>${args.groups}</strong> groups
+            <strong>${args.drinks.toLocaleString()}</strong> drinks of
+            <strong>${args.kinds}</strong> kinds
           </span>
           <span class="demo__stat">
             instances: <strong>${''}</strong>

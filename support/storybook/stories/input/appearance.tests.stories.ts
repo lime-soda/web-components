@@ -23,10 +23,10 @@ type Story = StoryObj;
 const states = () => html`
   <div style="display: grid; gap: 1rem; grid-template-columns: repeat(2, max-content);">
     <ls-input aria-label="Empty" placeholder="Filter"></ls-input>
-    <ls-input aria-label="Holding a value" .value=${'UKT 4% 2030'}></ls-input>
-    <ls-input aria-label="Active" .value=${'UKT'} active></ls-input>
-    <ls-input aria-label="Disabled" .value=${'UKT'} disabled></ls-input>
-    <ls-input aria-label="Search" type="search" .value=${'UKT'}></ls-input>
+    <ls-input aria-label="Holding a value" .value=${'Lime No. 4'}></ls-input>
+    <ls-input aria-label="Active" .value=${'Pop'} active></ls-input>
+    <ls-input aria-label="Disabled" .value=${'Pop'} disabled></ls-input>
+    <ls-input aria-label="Search" type="search" .value=${'Pop'}></ls-input>
     <ls-input aria-label="Number" type="number" .value=${'101.25'}></ls-input>
     <ls-input aria-label="Date" type="date" .value=${'2030-01-02'}></ls-input>
     <ls-input aria-label="Date, empty" type="date"></ls-input>
@@ -46,8 +46,7 @@ export const EveryStateDark: Story = {
 
 export const TheFocusRing: Story = {
   globals: { theme: 'light' },
-  render: () =>
-    html`<div style="padding: 1.5rem"><ls-input aria-label="Instrument"></ls-input></div>`,
+  render: () => html`<div style="padding: 1.5rem"><ls-input aria-label="Flavour"></ls-input></div>`,
   play: ({ canvasElement }) => focusByKeyboard(canvasElement.querySelector('ls-input')!),
 };
 
@@ -57,7 +56,7 @@ export const Themed: Story = {
   render: () => html`
     <ls-input
       aria-label="As a cell editor"
-      .value=${'INS 0'}
+      .value=${'Lime 0'}
       style="
         --input-border-width: 0;
         --input-focus-width: 0;

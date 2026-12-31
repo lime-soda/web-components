@@ -16,22 +16,22 @@ import { withOptions } from '../../testing/with-options.js';
  * story tests, which drive them the way a person does.
  */
 
-interface Bond {
+interface Drink {
   id: string;
   instrument: string;
   price: number;
   desk: { trader: string };
 }
 
-const data: Bond[] = [
-  { id: 'a', instrument: 'UKT 4% 2030', price: 101.25, desk: { trader: 'RM' } },
-  { id: 'b', instrument: 'UKT 1% 2041', price: 98.5, desk: { trader: 'JP' } },
+const data: Drink[] = [
+  { id: 'a', instrument: 'Lime No. 4', price: 101.25, desk: { trader: 'RM' } },
+  { id: 'b', instrument: 'Lime No. 1', price: 98.5, desk: { trader: 'JP' } },
   // A third, because filling down needs somewhere to fill to and two rows
   // cannot tell a fill from a copy of one row into one other.
-  { id: 'c', instrument: 'DBR 2% 2032', price: 100.125, desk: { trader: 'KL' } },
+  { id: 'c', instrument: 'Cola No. 2', price: 100.125, desk: { trader: 'KL' } },
 ];
 
-const columns: ColumnDefs<Bond> = [
+const columns: ColumnDefs<Drink> = [
   { field: 'instrument', headerName: 'Instrument', editable: true },
   { field: 'price', headerName: 'Price', valueType: 'number', editable: true },
   { field: 'desk.trader', headerName: 'Trader', editable: true },
@@ -41,17 +41,17 @@ const columns: ColumnDefs<Bond> = [
 
 const setup = (
   options: EditModuleOptions = {},
-  defs: ColumnDefs<Bond> = columns,
-  extra: GridModule<Bond>[] = [],
+  defs: ColumnDefs<Drink> = columns,
+  extra: GridModule<Drink>[] = [],
 ) => {
-  const pipeline = new GridPipeline<Bond>({ getRowId: (d) => d.id });
+  const pipeline = new GridPipeline<Drink>({ getRowId: (d) => d.id });
   pipeline.store.setRowData(data);
 
   const events: { type: string; detail: unknown }[] = [];
-  const edit = withOptions(new EditModule<Bond>(), options);
-  const registry = new ModuleRegistry<Bond>({
+  const edit = withOptions(new EditModule<Drink>(), options);
+  const registry = new ModuleRegistry<Drink>({
     pipeline,
-    getColumns: () => resolveColumns<Bond>(defs),
+    getColumns: () => resolveColumns<Drink>(defs),
     dispatch: (type, detail) => events.push({ type, detail }),
   });
   for (const module of extra) registry.register(module);
@@ -64,7 +64,7 @@ const setup = (
 };
 
 /** Opens an edit, reports a value the way an editor would, and closes it. */
-const type = (edit: EditModule<Bond>, rowId: string, colId: string, value: unknown) => {
+const type = (edit: EditModule<Drink>, rowId: string, colId: string, value: unknown) => {
   edit.startEditing(rowId, colId);
   reportFromEditor(edit, value);
 };
@@ -76,7 +76,7 @@ const type = (edit: EditModule<Bond>, rowId: string, colId: string, value: unkno
  * a test reaches the same channel a real editor uses rather than inventing a
  * second one.
  */
-const reportFromEditor = (edit: EditModule<Bond>, value: unknown) => {
+const reportFromEditor = (edit: EditModule<Drink>, value: unknown) => {
   const editing = edit.getEditingCell()!;
   const template = edit.cellContent({
     row: { id: editing.rowId, rowId: editing.rowId },
@@ -145,11 +145,11 @@ describe('EditModule', () => {
   describe('committing', () => {
     it('writes what the editor reported', () => {
       const { edit, rowOf } = setup();
-      type(edit, 'a', 'instrument', 'UKT 5% 2035');
+      type(edit, 'a', 'instrument', 'Lime No. 5');
 
       edit.stopEditing(true);
 
-      expect(rowOf('a').instrument).toBe('UKT 5% 2035');
+      expect(rowOf('a').instrument).toBe('Lime No. 5');
     });
 
     it('writes through a dot path without disturbing its siblings', () => {
@@ -159,7 +159,7 @@ describe('EditModule', () => {
       edit.stopEditing(true);
 
       expect(rowOf('a').desk.trader).toBe('AB');
-      expect(rowOf('a').instrument).toBe('UKT 4% 2030');
+      expect(rowOf('a').instrument).toBe('Lime No. 4');
     });
 
     it('keeps a list a list when a path goes through one', () => {
@@ -180,19 +180,19 @@ describe('EditModule', () => {
       // has changed and does not look like it.
       const { edit, pipeline } = setup();
       const before = pipeline.store.getRowNode('a')!.data;
-      type(edit, 'a', 'instrument', 'UKT 5% 2035');
+      type(edit, 'a', 'instrument', 'Lime No. 5');
 
       edit.stopEditing(true);
 
       expect(pipeline.store.getRowNode('a')!.data).not.toBe(before);
-      expect(before.instrument).toBe('UKT 4% 2030');
+      expect(before.instrument).toBe('Lime No. 4');
     });
 
     it('leaves the row alone when the value is unchanged', () => {
       // Writing anyway would emit a change event, which a listener acts on.
       const { edit, pipeline, events } = setup();
       const before = pipeline.store.getRowNode('a')!.data;
-      type(edit, 'a', 'instrument', 'UKT 4% 2030');
+      type(edit, 'a', 'instrument', 'Lime No. 4');
 
       edit.stopEditing(true);
 
@@ -212,7 +212,7 @@ describe('EditModule', () => {
 
     it('announces the change with both values', () => {
       const { edit, events } = setup();
-      type(edit, 'a', 'instrument', 'UKT 5% 2035');
+      type(edit, 'a', 'instrument', 'Lime No. 5');
 
       edit.stopEditing(true);
 
@@ -220,8 +220,8 @@ describe('EditModule', () => {
       expect(changed?.detail).toMatchObject({
         rowId: 'a',
         colId: 'instrument',
-        oldValue: 'UKT 4% 2030',
-        newValue: 'UKT 5% 2035',
+        oldValue: 'Lime No. 4',
+        newValue: 'Lime No. 5',
       });
     });
   });
@@ -229,11 +229,11 @@ describe('EditModule', () => {
   describe('cancelling', () => {
     it('discards what was typed', () => {
       const { edit, rowOf } = setup();
-      type(edit, 'a', 'instrument', 'UKT 5% 2035');
+      type(edit, 'a', 'instrument', 'Lime No. 5');
 
       edit.stopEditing(false);
 
-      expect(rowOf('a').instrument).toBe('UKT 4% 2030');
+      expect(rowOf('a').instrument).toBe('Lime No. 4');
       expect(edit.getEditingCell()).toBeNull();
     });
 
@@ -281,7 +281,7 @@ describe('EditModule', () => {
         },
       ]);
       const before = pipeline.store.getRowNode('a')!.data;
-      type(edit, 'a', 'instrument', 'UKT 5% 2035');
+      type(edit, 'a', 'instrument', 'Lime No. 5');
 
       edit.stopEditing(true);
 
@@ -304,7 +304,7 @@ describe('EditModule', () => {
   });
 
   describe('a value that is refused', () => {
-    const refusing: ColumnDefs<Bond> = [
+    const refusing: ColumnDefs<Drink> = [
       {
         field: 'price',
         headerName: 'Price',
@@ -314,7 +314,7 @@ describe('EditModule', () => {
       },
       { field: 'instrument', headerName: 'Instrument', editable: true },
     ];
-    const press = (edit: EditModule<Bond>, key: string) =>
+    const press = (edit: EditModule<Drink>, key: string) =>
       edit.onKeyDown({ key } as unknown as KeyboardEvent);
     const refusals = (events: { type: string; detail: unknown }[]) =>
       events.filter((event) => event.type === 'ls-grid-cell-edit-refused').map((e) => e.detail);
@@ -365,8 +365,9 @@ describe('EditModule', () => {
 
   it('leaves an editor open that was opened on hearing of a save', () => {
     for (const close of [
-      (edit: EditModule<Bond>) => edit.stopEditing(true),
-      (edit: EditModule<Bond>) => void edit.onKeyDown({ key: 'Enter' } as unknown as KeyboardEvent),
+      (edit: EditModule<Drink>) => edit.stopEditing(true),
+      (edit: EditModule<Drink>) =>
+        void edit.onKeyDown({ key: 'Enter' } as unknown as KeyboardEvent),
     ]) {
       const { edit, events } = setup();
       const push = events.push.bind(events);
@@ -374,7 +375,7 @@ describe('EditModule', () => {
         if (event.type === 'ls-grid-cell-value-changed') edit.startEditing('b', 'instrument');
         return push(event);
       };
-      type(edit, 'a', 'instrument', 'UKT 5% 2035');
+      type(edit, 'a', 'instrument', 'Lime No. 5');
 
       close(edit);
 
@@ -387,11 +388,11 @@ describe('EditModule', () => {
       // Two editors is not a state to reconcile: which value won would depend
       // on the order the clicks arrived in.
       const { edit, rowOf } = setup();
-      type(edit, 'a', 'instrument', 'UKT 5% 2035');
+      type(edit, 'a', 'instrument', 'Lime No. 5');
 
       edit.startEditing('b', 'instrument');
 
-      expect(rowOf('a').instrument).toBe('UKT 5% 2035');
+      expect(rowOf('a').instrument).toBe('Lime No. 5');
       expect(edit.getEditingCell()).toEqual({ rowId: 'b', colId: 'instrument' });
     });
 

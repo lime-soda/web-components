@@ -16,14 +16,14 @@ import { withOptions } from '../../../testing/with-options.js';
  * here filters first.
  */
 
-interface Bond {
+interface Drink {
   id: string;
   parentId: string | null;
   name: string;
 }
 
-const data: Bond[] = [
-  { id: 'g', parentId: null, name: 'Gilts' },
+const data: Drink[] = [
+  { id: 'g', parentId: null, name: 'Limes' },
   { id: 'keep-1', parentId: 'g', name: 'keep one' },
   { id: 'keep-2', parentId: 'g', name: 'keep two' },
   { id: 'drop-1', parentId: 'g', name: 'drop one' },
@@ -31,23 +31,23 @@ const data: Bond[] = [
 ];
 
 const setup = (scope: TreeSelectionScope) => {
-  const pipeline = new GridPipeline<Bond>({ getRowId: (d) => d.id });
+  const pipeline = new GridPipeline<Drink>({ getRowId: (d) => d.id });
   pipeline.store.setRowData(data);
 
-  const selection = new SelectionModule<Bond>();
-  const group = withOptions(new TreeSelectionModule<Bond>(), {
+  const selection = new SelectionModule<Drink>();
+  const group = withOptions(new TreeSelectionModule<Drink>(), {
     scope,
-    getParentId: (bond) => bond.parentId,
+    getParentId: (drink) => drink.parentId,
   });
-  const filter = new FilterModule<Bond>();
+  const filter = new FilterModule<Drink>();
   const dispatch = vi.fn();
-  const registry = new ModuleRegistry<Bond>({
+  const registry = new ModuleRegistry<Drink>({
     pipeline,
-    getColumns: () => resolveColumns<Bond>([{ field: 'name' }]),
+    getColumns: () => resolveColumns<Drink>([{ field: 'name' }]),
     dispatch,
   });
   registry.register(
-    withOptions(new TreeModule<Bond>(), { getParentId: (d) => d.parentId, defaultExpanded: true }),
+    withOptions(new TreeModule<Drink>(), { getParentId: (d) => d.parentId, defaultExpanded: true }),
   );
   registry.register(selection);
   registry.register(group);
@@ -59,7 +59,7 @@ const setup = (scope: TreeSelectionScope) => {
 };
 
 /** Hides the two 'drop' rows, leaving the group and its two 'keep' children. */
-const hideSome = (filter: FilterModule<Bond>, pipeline: GridPipeline<Bond>) => {
+const hideSome = (filter: FilterModule<Drink>, pipeline: GridPipeline<Drink>) => {
   filter.setFilter((row) => row.name.includes('keep'));
   pipeline.projector.rows.get();
 };
@@ -85,24 +85,24 @@ describe('tree selection scope', () => {
   });
 
   it('defaults to `filteredChildren`, the scope that cannot select the unseen', () => {
-    const pipeline = new GridPipeline<Bond>({ getRowId: (d) => d.id });
+    const pipeline = new GridPipeline<Drink>({ getRowId: (d) => d.id });
     pipeline.store.setRowData(data);
-    const selection = new SelectionModule<Bond>();
-    const filter = new FilterModule<Bond>();
-    const registry = new ModuleRegistry<Bond>({
+    const selection = new SelectionModule<Drink>();
+    const filter = new FilterModule<Drink>();
+    const registry = new ModuleRegistry<Drink>({
       pipeline,
-      getColumns: () => resolveColumns<Bond>([{ field: 'name' }]),
+      getColumns: () => resolveColumns<Drink>([{ field: 'name' }]),
       dispatch: vi.fn(),
     });
     registry.register(
-      withOptions(new TreeModule<Bond>(), {
+      withOptions(new TreeModule<Drink>(), {
         getParentId: (d) => d.parentId,
         defaultExpanded: true,
       }),
     );
     registry.register(selection);
     registry.register(
-      withOptions(new TreeSelectionModule<Bond>(), { getParentId: (b) => b.parentId }),
+      withOptions(new TreeSelectionModule<Drink>(), { getParentId: (b) => b.parentId }),
     );
     registry.register(filter);
     registry.start();
@@ -147,20 +147,20 @@ describe('tree selection scope', () => {
     });
 
     it('survives a cycle in the supplied parents', () => {
-      const pipeline = new GridPipeline<Bond>({ getRowId: (d) => d.id });
+      const pipeline = new GridPipeline<Drink>({ getRowId: (d) => d.id });
       pipeline.store.setRowData([
         { id: 'a', parentId: 'b', name: 'A' },
         { id: 'b', parentId: 'a', name: 'B' },
       ]);
-      const selection = new SelectionModule<Bond>();
-      const registry = new ModuleRegistry<Bond>({
+      const selection = new SelectionModule<Drink>();
+      const registry = new ModuleRegistry<Drink>({
         pipeline,
-        getColumns: () => resolveColumns<Bond>([{ field: 'name' }]),
+        getColumns: () => resolveColumns<Drink>([{ field: 'name' }]),
         dispatch: vi.fn(),
       });
       registry.register(selection);
       registry.register(
-        withOptions(new TreeSelectionModule<Bond>(), {
+        withOptions(new TreeSelectionModule<Drink>(), {
           scope: 'children',
           getParentId: (b) => b.parentId,
         }),
@@ -178,7 +178,7 @@ describe('tree selection scope', () => {
     selection.setRowSelected('g', true);
     expect([...selection.getSelectedRows()].sort()).toEqual(['keep-1', 'keep-2']);
 
-    group.configure({ getParentId: (bond) => bond.parentId, scope: 'children' });
+    group.configure({ getParentId: (drink) => drink.parentId, scope: 'children' });
     selection.clearSelection();
     selection.setRowSelected('g', true);
 
@@ -199,25 +199,25 @@ describe('tree selection scope', () => {
      */
 
     const build = () => {
-      const pipeline = new GridPipeline<Bond>({ getRowId: (d) => d.id });
+      const pipeline = new GridPipeline<Drink>({ getRowId: (d) => d.id });
       pipeline.store.setRowData(data);
-      const selection = new SelectionModule<Bond>();
-      const filter = new FilterModule<Bond>();
-      const registry = new ModuleRegistry<Bond>({
+      const selection = new SelectionModule<Drink>();
+      const filter = new FilterModule<Drink>();
+      const registry = new ModuleRegistry<Drink>({
         pipeline,
-        getColumns: () => resolveColumns<Bond>([{ field: 'name' }]),
+        getColumns: () => resolveColumns<Drink>([{ field: 'name' }]),
         dispatch: vi.fn(),
       });
       // Never expanded: nothing has ever seen what is inside.
       registry.register(
-        withOptions(new TreeModule<Bond>(), {
+        withOptions(new TreeModule<Drink>(), {
           getParentId: (d) => d.parentId,
           defaultExpanded: false,
         }),
       );
       registry.register(selection);
       registry.register(
-        withOptions(new TreeSelectionModule<Bond>(), { getParentId: (bond) => bond.parentId }),
+        withOptions(new TreeSelectionModule<Drink>(), { getParentId: (drink) => drink.parentId }),
       );
       registry.register(filter);
       registry.start();
@@ -273,13 +273,13 @@ describe('tree selection scope', () => {
     const deep: Node[] = [
       { id: 'europe', parentId: null, name: 'Europe' },
       { id: 'uk', parentId: 'europe', name: 'UK' },
-      { id: 'uk-1', parentId: 'uk', name: 'UKT 2030' },
-      { id: 'uk-2', parentId: 'uk', name: 'UKT 2041' },
+      { id: 'uk-1', parentId: 'uk', name: 'Lime No. 30' },
+      { id: 'uk-2', parentId: 'uk', name: 'Lime No. 41' },
       { id: 'de', parentId: 'europe', name: 'Germany' },
-      { id: 'de-1', parentId: 'de', name: 'DBR 2032' },
+      { id: 'de-1', parentId: 'de', name: 'Cola No. 32' },
       { id: 'asia', parentId: null, name: 'Asia' },
       { id: 'jp', parentId: 'asia', name: 'Japan' },
-      { id: 'jp-1', parentId: 'jp', name: 'JGB 2035' },
+      { id: 'jp-1', parentId: 'jp', name: 'Tonic No. 35' },
     ];
 
     const build = (scope: TreeSelectionScope = 'filteredChildren') => {
@@ -358,7 +358,7 @@ describe('tree selection scope', () => {
 
   it('counts a row under the heading an update moved it to', () => {
     const { selection, pipeline } = setup('children');
-    pipeline.store.applyTransaction({ add: [{ id: 'h', parentId: null, name: 'Bunds' }] });
+    pipeline.store.applyTransaction({ add: [{ id: 'h', parentId: null, name: 'Colas' }] });
     expect(selection.standsFor('g')).toContain('keep-1');
 
     pipeline.store.applyTransaction({

@@ -45,7 +45,7 @@ Name it with a `<label>`, or with `aria-label` or `aria-labelledby` where no tex
 shown. Clicking the `<label>` ticks it.
 
 ```html
-<ls-checkbox aria-label="Select UKT 4% 2030"></ls-checkbox>
+<ls-checkbox aria-label="Select Lime No. 4"></ls-checkbox>
 ```
 
 A `<label>` added after the checkbox has rendered is picked up when the checkbox next

@@ -3,13 +3,13 @@ import { expect } from 'storybook/test';
 import '@lime-soda/grid';
 import '@lime-soda/grid/layouts';
 import { getAllByRole, gridReady, queryAllByRole } from './shadow-queries.js';
-import { COLUMN_WIDTHS, instruments, mountGrid, testStoryParameters } from './fixtures.js';
+import { COLUMN_WIDTHS, items, mountGrid, testStoryParameters } from './fixtures.js';
 
 /**
  * How the flow layout arranges rows, and how little of it is real at a time.
  *
  * Rows run down an instance until it is full, then a new instance starts beside
- * it — which is the whole idea, and the reason a trader can fill a wide monitor
+ * it — which is the whole idea, and the reason someone can fill a wide monitor
  * with one component. Only the instances near the viewport are built; the
  * element around them is as wide as all of them, for the scrollbar.
  *
@@ -25,7 +25,7 @@ import { COLUMN_WIDTHS, instruments, mountGrid, testStoryParameters } from './fi
 const meta: Meta = {
   title: 'Grid/Tests/Layout',
   parameters: testStoryParameters,
-  render: () => mountGrid({ data: instruments(25) }),
+  render: () => mountGrid({ data: items(25) }),
 };
 
 export default meta;
@@ -63,7 +63,7 @@ export const RowsFillAnInstanceThenStartAnother: Story = {
 
 export const EveryInstanceCarriesItsOwnHeader: Story = {
   play: async ({ canvasElement }) => {
-    // What makes the layout readable: a trader looking at the fourth instance
+    // What makes the layout readable: someone looking at the fourth instance
     // across still sees what each column means.
     await gridReady(canvasElement);
     const built = mounted(canvasElement);
@@ -103,7 +103,7 @@ export const ColumnsAreLaidOutAtTheirDeclaredWidths: Story = {
 // --- virtualisation ---------------------------------------------------------
 
 export const OnlyInstancesNearTheViewportAreBuilt: Story = {
-  render: () => mountGrid({ data: instruments(400) }),
+  render: () => mountGrid({ data: items(400) }),
   play: async ({ canvasElement }) => {
     // 700px holds two 300px instances; the rest sit beyond the prefetch margin
     // and are not built. Building all forty would defeat the layout.
@@ -115,7 +115,7 @@ export const OnlyInstancesNearTheViewportAreBuilt: Story = {
 };
 
 export const ScrollingKeepsTheScrollbarStill: Story = {
-  render: () => mountGrid({ data: instruments(400) }),
+  render: () => mountGrid({ data: items(400) }),
   play: async ({ canvasElement }) => {
     // The width is that of every instance, built or not. Without that the scrollbar
     // would grow and shrink as instances mounted, and the grid would shift
@@ -135,7 +135,7 @@ export const ScrollingKeepsTheScrollbarStill: Story = {
 };
 
 export const ScrollingBuildsAndReleasesInstances: Story = {
-  render: () => mountGrid({ data: instruments(400) }),
+  render: () => mountGrid({ data: items(400) }),
   play: async ({ canvasElement }) => {
     await gridReady(canvasElement);
     const first = laidOut(canvasElement)[0]!.id;

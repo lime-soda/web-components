@@ -63,7 +63,7 @@ async function mount(
     modules: [...before, new EditModule<Trade>()],
     ...options,
   };
-  created.rowData = [{ id: 'a', name: 'UKT', price: 100, traded: undefined, ...row }];
+  created.rowData = [{ id: 'a', name: 'Lime', price: 100, traded: undefined, ...row }];
   document.body.append(created);
   await settle();
   find<HTMLElement>('ls-grid-cell')!.focus();
@@ -141,9 +141,9 @@ describe('an open editor', () => {
     });
     await press('{F2}');
 
-    await press('UKT 2030{Enter}');
+    await press('Lime No. 30{Enter}');
 
-    expect(row().name).toBe('UKT 2030');
+    expect(row().name).toBe('Lime No. 30');
   });
 });
 

@@ -15,13 +15,7 @@ import {
   tabInto,
   typeInto,
 } from './shadow-queries.js';
-import {
-  COLUMN_WIDTHS,
-  type Instrument,
-  instruments,
-  mountGrid,
-  testStoryParameters,
-} from './fixtures.js';
+import { COLUMN_WIDTHS, type Item, items, mountGrid, testStoryParameters } from './fixtures.js';
 
 /**
  * Changing a value in place.
@@ -39,13 +33,13 @@ import {
 
 const editable = (edit: EditModuleOptions = {}) =>
   mountGrid({
-    data: instruments(5),
+    data: items(5),
     width: 500,
     height: 236,
     options: {
       layout: 'stack',
       columns: [
-        { field: 'name', headerName: 'Instrument', width: COLUMN_WIDTHS.name, editable: true },
+        { field: 'name', headerName: 'Item', width: COLUMN_WIDTHS.name, editable: true },
         {
           field: 'price',
           headerName: 'Price',
@@ -55,7 +49,7 @@ const editable = (edit: EditModuleOptions = {}) =>
         },
         { field: 'size', headerName: 'Size', width: COLUMN_WIDTHS.size },
       ],
-      modules: [new EditModule<Instrument>()],
+      modules: [new EditModule<Item>()],
       edit,
     },
   });
@@ -100,7 +94,7 @@ export const EnterOpensAnEditor: Story = {
     await pressKey('Enter');
 
     await expect(editor(canvasElement)).toBeTruthy();
-    await expect(editor(canvasElement).value).toBe('INS 0');
+    await expect(editor(canvasElement).value).toBe('Item 0');
   },
 };
 
@@ -112,7 +106,7 @@ export const F2OpensAnEditor: Story = {
 
     await pressKey('F2');
 
-    await expect(editor(canvasElement).value).toBe('INS 0');
+    await expect(editor(canvasElement).value).toBe('Item 0');
   },
 };
 
@@ -135,7 +129,7 @@ export const DoubleClickingOpensAnEditor: Story = {
 
     await userEvent.dblClick(cellAt(canvasElement, 1, 0));
 
-    await expect(editor(canvasElement).value).toBe('INS 1');
+    await expect(editor(canvasElement).value).toBe('Item 1');
   },
 };
 
@@ -172,10 +166,10 @@ export const EnterCommitsAndStepsDown: Story = {
     await focusCell(canvasElement, 0);
     await pressKey('Enter');
 
-    await replace(canvasElement, 'UKT 2030');
+    await replace(canvasElement, 'Lime No. 30');
     await pressKey('Enter');
 
-    await expect(cellText(cellAt(canvasElement, 0, 0))).toBe('UKT 2030');
+    await expect(cellText(cellAt(canvasElement, 0, 0))).toBe('Lime No. 30');
     await expect(activeElement()).toBe(cellAt(canvasElement, 1, 0));
   },
 };
@@ -189,7 +183,7 @@ export const EscapeDiscardsWhatWasTyped: Story = {
     await replace(canvasElement, 'nonsense');
     await pressKey('Escape');
 
-    await expect(cellText(cellAt(canvasElement, 0, 0))).toBe('INS 0');
+    await expect(cellText(cellAt(canvasElement, 0, 0))).toBe('Item 0');
     await expect(noEditor(canvasElement)).toBe(true);
   },
 };
@@ -213,10 +207,10 @@ export const TabCommitsAndStepsAcross: Story = {
     await focusCell(canvasElement, 0);
     await pressKey('Enter');
 
-    await replace(canvasElement, 'UKT 2041');
+    await replace(canvasElement, 'Lime No. 41');
     await pressKey('Tab');
 
-    await expect(cellText(cellAt(canvasElement, 0, 0))).toBe('UKT 2041');
+    await expect(cellText(cellAt(canvasElement, 0, 0))).toBe('Lime No. 41');
     await expect(activeElement()).toBe(cellAt(canvasElement, 0, 1));
   },
 };
@@ -228,10 +222,10 @@ export const ClickingAwayCommits: Story = {
     await gridReady(canvasElement);
     await userEvent.dblClick(cellAt(canvasElement, 0, 0));
 
-    await replace(canvasElement, 'UKT 2035');
+    await replace(canvasElement, 'Lime No. 35');
     await userEvent.click(cellAt(canvasElement, 3, 2));
 
-    await expect(cellText(cellAt(canvasElement, 0, 0))).toBe('UKT 2035');
+    await expect(cellText(cellAt(canvasElement, 0, 0))).toBe('Lime No. 35');
     await expect(noEditor(canvasElement)).toBe(true);
   },
 };
@@ -242,11 +236,11 @@ export const OpeningAnotherEditorCommitsTheFirst: Story = {
     // the order the clicks arrived in.
     await gridReady(canvasElement);
     await userEvent.dblClick(cellAt(canvasElement, 0, 0));
-    await replace(canvasElement, 'UKT 2050');
+    await replace(canvasElement, 'Lime No. 50');
 
     await userEvent.dblClick(cellAt(canvasElement, 2, 0));
 
-    await expect(cellText(cellAt(canvasElement, 0, 0))).toBe('UKT 2050');
+    await expect(cellText(cellAt(canvasElement, 0, 0))).toBe('Lime No. 50');
     await expect(queryAllByRole(canvasElement, 'textbox')).toHaveLength(1);
   },
 };
@@ -286,13 +280,13 @@ export const ANumberColumnStoresANumberAndFormatsIt: Story = {
 export const ATrueOrFalseCellOpensACheckbox: Story = {
   render: () =>
     mountGrid({
-      data: instruments(5),
+      data: items(5),
       width: 380,
       height: 236,
       options: {
         layout: 'stack',
         columns: [
-          { field: 'name', headerName: 'Instrument', width: COLUMN_WIDTHS.name },
+          { field: 'name', headerName: 'Item', width: COLUMN_WIDTHS.name },
           {
             colId: 'large',
             headerName: 'Large',
@@ -303,7 +297,7 @@ export const ATrueOrFalseCellOpensACheckbox: Story = {
             editable: true,
           },
         ],
-        modules: [new EditModule<Instrument>()],
+        modules: [new EditModule<Item>()],
       },
     }),
   play: async ({ canvasElement }) => {

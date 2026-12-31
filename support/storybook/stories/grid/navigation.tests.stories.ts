@@ -14,9 +14,9 @@ import {
   tabInto,
 } from './shadow-queries.js';
 import {
-  type Instrument,
+  type Item,
   grouped,
-  instruments,
+  items,
   mountGrid,
   rowsPerInstance,
   testStoryParameters,
@@ -41,7 +41,7 @@ import { TreeModule } from '@lime-soda/grid/tree';
  * layout breaks at all belongs to the layout stories; what these need is a
  * boundary to exist so the arrow keys have something to cross.
  */
-const data = instruments(40);
+const data = items(40);
 
 const grid = (layout: 'flow' | 'stack') =>
   // The trailing button is load-bearing: it is what Tab reaches when the grid
@@ -113,7 +113,7 @@ export const TabEntersTheGrid: Story = {
     const landed = await tabIn(canvasElement);
 
     await expect(landed).not.toBeNull();
-    await expect(landed!.name).toBe('INS 0');
+    await expect(landed!.name).toBe('Item 0');
   },
 };
 
@@ -216,7 +216,7 @@ export const ArrowingDownCarriesIntoTheNextInstance: Story = {
     // Ten rows fit, so eleven presses must have left the first instance.
     for (let i = 0; i < 11; i += 1) await pressKey('ArrowDown');
 
-    await expect(positionOf(canvasElement)!.name).toBe('INS 11');
+    await expect(positionOf(canvasElement)!.name).toBe('Item 11');
     await expect(instanceHolding(canvasElement, activeElement())).toBe(1);
   },
 };
@@ -248,7 +248,7 @@ export const ArrowingStepsOverARepeatedHeading: Story = {
     mountGrid({
       data: grouped(1, 40),
       options: {
-        modules: [new TreeModule<Instrument>()],
+        modules: [new TreeModule<Item>()],
         tree: { getParentId: (row) => row.parentId, defaultExpanded: true },
       },
       after: html`<button id="after">After the grid</button>`,

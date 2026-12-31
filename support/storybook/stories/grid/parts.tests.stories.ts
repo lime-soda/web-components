@@ -9,7 +9,7 @@ import { SortModule } from '@lime-soda/grid/sort';
 import { SelectionModule } from '@lime-soda/grid/selection';
 import { expect } from 'storybook/test';
 import { deepElements, getByRole, gridReady } from './shadow-queries.js';
-import { type Instrument, columns, grouped, visualStoryParameters } from './fixtures.js';
+import { type Item, columns, grouped, visualStoryParameters } from './fixtures.js';
 
 /** One group of four, which exercises a heading, an indent and a hierarchy. */
 const data = grouped(1, 4);
@@ -33,17 +33,13 @@ const data = grouped(1, 4);
  * narrower question than the one being asked.
  */
 
-const options: GridOptions<Instrument> = {
+const options: GridOptions<Item> = {
   columns,
   getRowId: (row) => row.id,
   layout: 'stack',
   rowHeight: 32,
   headerHeight: 40,
-  modules: [
-    new TreeModule<Instrument>(),
-    new SortModule<Instrument>(),
-    new SelectionModule<Instrument>(),
-  ],
+  modules: [new TreeModule<Item>(), new SortModule<Item>(), new SelectionModule<Item>()],
   tree: { getParentId: (row) => row.parentId, defaultExpanded: true },
 };
 

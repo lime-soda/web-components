@@ -4,7 +4,7 @@ import '@lime-soda/grid';
 import '@lime-soda/grid/layouts';
 import { SelectionModule } from '@lime-soda/grid/selection';
 import { cellsOf, dataRows, getAllByRole, gridReady, pressKey } from './shadow-queries.js';
-import { type Instrument, instruments, mountGrid, testStoryParameters } from './fixtures.js';
+import { type Item, items, mountGrid, testStoryParameters } from './fixtures.js';
 
 /**
  * Picking rows, with the mouse and from the keyboard.
@@ -21,14 +21,14 @@ import { type Instrument, instruments, mountGrid, testStoryParameters } from './
  * still fails.
  */
 
-const data = instruments(5);
+const data = items(5);
 
 const withSelection = (mode: 'single' | 'multi' = 'multi', checkboxColumn = true) =>
   mountGrid({
     data,
     options: {
       layout: 'stack',
-      modules: [new SelectionModule<Instrument>()],
+      modules: [new SelectionModule<Item>()],
       selection: { mode, checkboxColumn },
     },
     width: 500,
@@ -135,7 +135,7 @@ export const SpaceTogglesTheRowOffAgain: Story = {
 export const SpaceDoesNotScrollThePage: Story = {
   play: async ({ canvasElement }) => {
     // Space is the page-down of the web. Claiming it is what stops the whole
-    // page jumping every time a trader picks a row.
+    // page jumping every time someone picks a row.
     await gridReady(canvasElement);
     await userEvent.click(cellAt(canvasElement, 1, 0));
 

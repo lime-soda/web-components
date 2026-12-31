@@ -15,13 +15,7 @@ import {
   gridReady,
   queryAllByRole,
 } from './shadow-queries.js';
-import {
-  type Instrument,
-  columns,
-  instruments,
-  mountGrid,
-  testStoryParameters,
-} from './fixtures.js';
+import { type Item, columns, items, mountGrid, testStoryParameters } from './fixtures.js';
 
 /**
  * What a cell ends up showing, and what a grid shows with nothing installed.
@@ -32,7 +26,7 @@ import {
  * the one place it matters: the text in the cell.
  */
 
-const data = instruments(6);
+const data = items(6);
 
 const meta: Meta = {
   title: 'Grid/Tests/Rendering',
@@ -88,11 +82,11 @@ export const ATickRepaintsOnlyTheCell: Story = {
     // running again. Only the first half is visible here; the second is a
     // budget, and lives in the benchmarks.
     await gridReady(canvasElement);
-    const grid = canvasElement.querySelector('ls-grid') as Grid<Instrument>;
+    const grid = canvasElement.querySelector('ls-grid') as Grid<Item>;
     await expect(cellText(firstRowCells(canvasElement)[1]!)).toBe('100.00');
 
     grid.api.applyTransaction({
-      update: [{ id: 'i0', parentId: null, name: 'INS 0', price: 999, size: 1000 }],
+      update: [{ id: 'i0', parentId: null, name: 'Item 0', price: 999, size: 1000 }],
     });
     await gridReady(canvasElement);
 
@@ -125,7 +119,7 @@ export const NothingInstalledOffersNoAffordances: Story = {
 
 /** A renderer that reads its value from context rather than from props. */
 @customElement('test-price-tag')
-export class TestPriceTag extends CellRendererElement<Instrument, number> {
+export class TestPriceTag extends CellRendererElement<Item, number> {
   override render(): unknown {
     return this.value === undefined ? nothing : html`<span>${this.value}</span>`;
   }
@@ -146,7 +140,7 @@ const typed = () =>
     height: 300,
     options: {
       columns: [
-        { field: 'name', headerName: 'Instrument', width: 200 },
+        { field: 'name', headerName: 'Item', width: 200 },
         { field: 'price', headerName: 'Price', width: 120, valueType: 'number' },
         { field: 'size', headerName: 'Size', width: 120, valueType: 'number' },
       ],

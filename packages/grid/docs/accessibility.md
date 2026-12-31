@@ -3,7 +3,7 @@
 Give every grid a name:
 
 ```ts
-grid.gridOptions = { columns, ariaLabel: 'Gilt prices' };
+grid.gridOptions = { columns, ariaLabel: 'Soda prices' };
 ```
 
 An `aria-label` on the element does the same. The option wins if there are both.

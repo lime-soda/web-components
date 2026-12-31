@@ -6,14 +6,14 @@ import { ModuleRegistry } from '../module-registry.js';
 import { TreeModule, type TreeModuleOptions } from './tree-module.js';
 import { withOptions } from '../../testing/with-options.js';
 
-interface Bond {
+interface Drink {
   id: string;
   parentId: string | null;
   instrument: string;
   price: number;
 }
 
-const bond = (id: string, parentId: string | null, price = 100): Bond => ({
+const drink = (id: string, parentId: string | null, price = 100): Drink => ({
   id,
   parentId,
   instrument: id.toUpperCase(),
@@ -21,20 +21,20 @@ const bond = (id: string, parentId: string | null, price = 100): Bond => ({
 });
 
 /** A group with `childCount` children beneath it. */
-const group = (id: string, childCount: number): Bond[] => [
-  bond(id, null),
-  ...Array.from({ length: childCount }, (_, i) => bond(`${id}-c${i}`, id)),
+const group = (id: string, childCount: number): Drink[] => [
+  drink(id, null),
+  ...Array.from({ length: childCount }, (_, i) => drink(`${id}-c${i}`, id)),
 ];
 
-let pipeline: GridPipeline<Bond>;
-let registry: ModuleRegistry<Bond>;
-let tree: TreeModule<Bond>;
+let pipeline: GridPipeline<Drink>;
+let registry: ModuleRegistry<Drink>;
+let tree: TreeModule<Drink>;
 
-const setup = (data: Bond[], options: Partial<TreeModuleOptions<Bond>> = {}) => {
-  pipeline = new GridPipeline<Bond>({ getRowId: (d) => d.id });
+const setup = (data: Drink[], options: Partial<TreeModuleOptions<Drink>> = {}) => {
+  pipeline = new GridPipeline<Drink>({ getRowId: (d) => d.id });
   pipeline.store.setRowData(data);
-  tree = withOptions(new TreeModule<Bond>(), { getParentId: (d) => d.parentId, ...options });
-  registry = new ModuleRegistry<Bond>({
+  tree = withOptions(new TreeModule<Drink>(), { getParentId: (d) => d.parentId, ...options });
+  registry = new ModuleRegistry<Drink>({
     pipeline,
     getColumns: () => [
       {
@@ -81,7 +81,7 @@ describe('TreeModule', () => {
     });
 
     it('annotates depth', () => {
-      setup([bond('a', null), bond('b', 'a'), bond('c', 'b')]);
+      setup([drink('a', null), drink('b', 'a'), drink('c', 'b')]);
       tree.expandAll();
 
       expect(depths()).toEqual([0, 1, 2]);
@@ -95,14 +95,14 @@ describe('TreeModule', () => {
     });
 
     it('treats a row whose parent is absent from the store as a root', () => {
-      setup([bond('orphan', 'missing-parent')]);
+      setup([drink('orphan', 'missing-parent')]);
 
       expect(ids()).toEqual(['orphan']);
     });
 
     it('does not loop on a parent cycle', () => {
-      const a = { ...bond('a', 'b') };
-      const b = { ...bond('b', 'a') };
+      const a = { ...drink('a', 'b') };
+      const b = { ...drink('b', 'a') };
 
       expect(() => setup([a, b])).not.toThrow();
       expect(ids().length).toBeGreaterThan(0);
@@ -135,7 +135,7 @@ describe('TreeModule', () => {
     });
 
     it('builds a multi-level chain root-first', () => {
-      setup([bond('a', null), bond('b', 'a'), bond('c', 'b')]);
+      setup([drink('a', null), drink('b', 'a'), drink('c', 'b')]);
       tree.expandAll();
 
       const deepest = visible().find((r) => r.rowId === 'c');
@@ -195,7 +195,7 @@ describe('TreeModule', () => {
     });
 
     it('hides grandchildren when an intermediate row is collapsed', () => {
-      setup([bond('a', null), bond('b', 'a'), bond('c', 'b')]);
+      setup([drink('a', null), drink('b', 'a'), drink('c', 'b')]);
       tree.expandAll();
 
       tree.setExpanded('b', false);
@@ -213,7 +213,7 @@ describe('TreeModule', () => {
       setup([...group('g1', 2)], { defaultExpanded: true });
       tree.setExpanded('g1', false);
 
-      pipeline.store.applyTransaction({ add: [bond('g2', null)] });
+      pipeline.store.applyTransaction({ add: [drink('g2', null)] });
       pipeline.store.flushSync();
 
       expect(tree.isExpanded('g1')).toBe(false);
@@ -227,12 +227,12 @@ describe('TreeModule', () => {
       // indexed only at init would see an empty store and report every row as a
       // depth-0 root with no children — no hierarchy, no expanders, no repeated
       // group headings.
-      const p = new GridPipeline<Bond>({ getRowId: (d) => d.id });
-      const module = withOptions(new TreeModule<Bond>(), {
+      const p = new GridPipeline<Drink>({ getRowId: (d) => d.id });
+      const module = withOptions(new TreeModule<Drink>(), {
         getParentId: (d) => d.parentId,
         defaultExpanded: (d) => d.parentId === null,
       });
-      const reg = new ModuleRegistry<Bond>({
+      const reg = new ModuleRegistry<Drink>({
         pipeline: p,
         getColumns: () => [],
         dispatch: () => {},
@@ -253,7 +253,7 @@ describe('TreeModule', () => {
       setup([...group('g1', 1)]);
       tree.expandAll();
 
-      pipeline.store.applyTransaction({ add: [bond('g1-c9', 'g1')] });
+      pipeline.store.applyTransaction({ add: [drink('g1-c9', 'g1')] });
       pipeline.store.flushSync();
 
       expect(ids()).toContain('g1-c9');
@@ -318,10 +318,10 @@ describe('TreeModule', () => {
     });
 
     const withColumns = (columns: { colId: string; providedBy?: string }[]) => {
-      const p = new GridPipeline<Bond>({ getRowId: (d) => d.id });
+      const p = new GridPipeline<Drink>({ getRowId: (d) => d.id });
       p.store.setRowData([...group('g1', 2)]);
-      const module = withOptions(new TreeModule<Bond>(), { getParentId: (d) => d.parentId });
-      const reg = new ModuleRegistry<Bond>({
+      const module = withOptions(new TreeModule<Drink>(), { getParentId: (d) => d.parentId });
+      const reg = new ModuleRegistry<Drink>({
         pipeline: p,
         getColumns: () =>
           columns.map((c, index) => ({
@@ -358,13 +358,13 @@ describe('TreeModule', () => {
     });
 
     it('honours an explicit treeColumn over both', () => {
-      const p = new GridPipeline<Bond>({ getRowId: (d) => d.id });
+      const p = new GridPipeline<Drink>({ getRowId: (d) => d.id });
       p.store.setRowData([...group('g1', 2)]);
-      const module = withOptions(new TreeModule<Bond>(), {
+      const module = withOptions(new TreeModule<Drink>(), {
         getParentId: (d) => d.parentId,
         treeColumn: 'price',
       });
-      const reg = new ModuleRegistry<Bond>({
+      const reg = new ModuleRegistry<Drink>({
         pipeline: p,
         getColumns: () =>
           [
@@ -428,7 +428,7 @@ describe('TreeModule', () => {
       });
       expect(ids()).toEqual(['a', 'a-c0', 'b', 'b-c0']);
 
-      pipeline.store.applyTransaction({ update: [bond('a-c0', 'b')] });
+      pipeline.store.applyTransaction({ update: [drink('a-c0', 'b')] });
       pipeline.store.flushSync();
 
       expect(ids()).toEqual(['a', 'b', 'a-c0', 'b-c0']);
@@ -436,11 +436,11 @@ describe('TreeModule', () => {
     });
 
     it('does not lay the rows out again for any other update', () => {
-      const { pipeline } = setup([...group('a', 1), bond('lost', 'nowhere')]);
+      const { pipeline } = setup([...group('a', 1), drink('lost', 'nowhere')]);
       const before = visible();
 
       pipeline.store.applyTransaction({
-        update: [bond('a-c0', 'a', 5), bond('lost', 'nowhere', 5)],
+        update: [drink('a-c0', 'a', 5), drink('lost', 'nowhere', 5)],
       });
       pipeline.store.flushSync();
 

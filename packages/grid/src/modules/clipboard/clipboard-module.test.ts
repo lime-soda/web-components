@@ -20,21 +20,21 @@ import { withOptions } from '../../testing/with-options.js';
  * formatted number carries thousands separators.
  */
 
-interface Bond {
+interface Drink {
   id: string;
   instrument: string;
   size: number;
   price: number;
 }
 
-const data: Bond[] = [
-  { id: 'a', instrument: 'UKT 4% 2030', size: 1_500_000, price: 101.25 },
-  { id: 'b', instrument: 'UKT 1% 2041', size: 250_000, price: 98.5 },
-  { id: 'c', instrument: 'DBR 2% 2032', size: 3_000_000, price: 100.125 },
+const data: Drink[] = [
+  { id: 'a', instrument: 'Lime No. 4', size: 1_500_000, price: 101.25 },
+  { id: 'b', instrument: 'Lime No. 1', size: 250_000, price: 98.5 },
+  { id: 'c', instrument: 'Cola No. 2', size: 3_000_000, price: 100.125 },
 ];
 
 /** The read-only columns every copy test uses. Paste needs editable ones. */
-const readOnlyColumns: ColumnDefs<Bond> = [
+const readOnlyColumns: ColumnDefs<Drink> = [
   { field: 'instrument', headerName: 'Instrument' },
   {
     field: 'size',
@@ -44,15 +44,15 @@ const readOnlyColumns: ColumnDefs<Bond> = [
   { field: 'price', headerName: 'Price', valueFormatter: ({ value }) => value!.toFixed(3) },
 ];
 
-const setup = (modules: GridModule<Bond>[] = [], columns: ColumnDefs<Bond> = readOnlyColumns) => {
+const setup = (modules: GridModule<Drink>[] = [], columns: ColumnDefs<Drink> = readOnlyColumns) => {
   const dispatch = vi.fn();
-  const pipeline = new GridPipeline<Bond>({ getRowId: (d) => d.id });
+  const pipeline = new GridPipeline<Drink>({ getRowId: (d) => d.id });
   pipeline.store.setRowData(data);
 
-  const clipboard = new ClipboardModule<Bond>();
-  const registry = new ModuleRegistry<Bond>({
+  const clipboard = new ClipboardModule<Drink>();
+  const registry = new ModuleRegistry<Drink>({
     pipeline,
-    getColumns: () => resolveColumns<Bond>(columns),
+    getColumns: () => resolveColumns<Drink>(columns),
     dispatch,
   });
   for (const module of modules) registry.register(module);
@@ -108,29 +108,29 @@ describe('ClipboardModule', () => {
   it('doubles a quote already in the value', () => {
     const { clipboard, pipeline } = setup();
     pipeline.store.applyTransaction({
-      update: [{ id: 'a', instrument: 'UKT 4% "on the run"', size: 1, price: 1 }],
+      update: [{ id: 'a', instrument: 'Lime 4% "extra fizz"', size: 1, price: 1 }],
     });
     pipeline.projector.rows.get();
 
-    expect(clipboard.toDelimitedText()).toContain('"UKT 4% ""on the run"""');
+    expect(clipboard.toDelimitedText()).toContain('"Lime 4% ""extra fizz"""');
   });
 
   it('applies the filter and the sort', () => {
-    const sort = new SortModule<Bond>();
-    const filter = new FilterModule<Bond>();
+    const sort = new SortModule<Drink>();
+    const filter = new FilterModule<Drink>();
     const { clipboard } = setup([sort, filter]);
 
-    filter.setFilter((row) => row.instrument.includes('UKT'));
+    filter.setFilter((row) => row.instrument.includes('Lime'));
     sort.setSortModel([{ colId: 'price', direction: 'asc' }]);
 
     const rows = lines(clipboard.toDelimitedText({ includeHeaders: false }));
 
     expect(rows).toHaveLength(2);
-    expect(rows[0]).toContain('UKT 1% 2041'); // 98.5 sorts first
+    expect(rows[0]).toContain('Lime No. 1'); // 98.5 sorts first
   });
 
   it('copies the selection when there is one, and everything when there is not', () => {
-    const selection = new SelectionModule<Bond>();
+    const selection = new SelectionModule<Drink>();
     const { clipboard } = setup([selection]);
 
     expect(lines(clipboard.toDelimitedText({ includeHeaders: false }))).toHaveLength(3);
@@ -141,7 +141,7 @@ describe('ClipboardModule', () => {
   });
 
   it('copies selected rows in the order they appear, not the order they were picked', () => {
-    const selection = new SelectionModule<Bond>();
+    const selection = new SelectionModule<Drink>();
     const { clipboard } = setup([selection]);
 
     selection.setRowSelected('c', true);
@@ -149,7 +149,7 @@ describe('ClipboardModule', () => {
 
     const rows = lines(clipboard.toDelimitedText({ includeHeaders: false }));
 
-    expect(rows[0]).toContain('UKT 4% 2030'); // 'a' is first in the projection
+    expect(rows[0]).toContain('Lime No. 4'); // 'a' is first in the projection
   });
 
   it('works with no selection module at all', () => {
@@ -167,7 +167,7 @@ describe('ClipboardModule', () => {
     // Collapsing is a way of looking at the data, not a statement about which
     // rows exist. An export that respected it would hand back the headings of a
     // mostly-collapsed tree and none of its contents.
-    const tree = withOptions(new TreeModule<Bond>(), {
+    const tree = withOptions(new TreeModule<Drink>(), {
       getParentId: () => null,
       defaultExpanded: false,
     });
@@ -183,10 +183,10 @@ describe('ClipboardModule', () => {
     // Exporting a filtered grid and silently getting only the filtered rows —
     // or only the unfiltered ones — are both wrong depending on what was asked
     // for.
-    const filter = new FilterModule<Bond>();
+    const filter = new FilterModule<Drink>();
     const { clipboard } = setup([filter]);
 
-    filter.setFilter((row) => row.instrument.includes('UKT'));
+    filter.setFilter((row) => row.instrument.includes('Lime'));
 
     expect(
       lines(clipboard.toDelimitedText({ rows: 'filtered', includeHeaders: false })),
@@ -199,20 +199,20 @@ describe('ClipboardModule', () => {
   it('keeps the sort when exporting everything', () => {
     // The rows a filter removed have no position in the projection, so the
     // order cannot be read off it — the sort is reapplied to the full set.
-    const sort = new SortModule<Bond>();
-    const filter = new FilterModule<Bond>();
+    const sort = new SortModule<Drink>();
+    const filter = new FilterModule<Drink>();
     const { clipboard } = setup([sort, filter]);
 
     sort.setSortModel([{ colId: 'price', direction: 'desc' }]);
-    filter.setFilter((row) => row.instrument.includes('UKT'));
+    filter.setFilter((row) => row.instrument.includes('Lime'));
 
     const rows = lines(clipboard.toDelimitedText({ rows: 'all', includeHeaders: false }));
 
     expect(rows).toHaveLength(3);
-    // 101.25, then 100.125 — the filtered-out DBR — then 98.5.
-    expect(rows[0]).toContain('UKT 4% 2030');
-    expect(rows[1]).toContain('DBR 2% 2032');
-    expect(rows[2]).toContain('UKT 1% 2041');
+    // 101.25, then 100.125 — the filtered-out Cola — then 98.5.
+    expect(rows[0]).toContain('Lime No. 4');
+    expect(rows[1]).toContain('Cola No. 2');
+    expect(rows[2]).toContain('Lime No. 1');
   });
 
   it('falls back to the order it was given when nothing sorts', () => {
@@ -220,12 +220,12 @@ describe('ClipboardModule', () => {
 
     const rows = lines(clipboard.toDelimitedText({ rows: 'all', includeHeaders: false }));
 
-    expect(rows[0]).toContain('UKT 4% 2030');
-    expect(rows[2]).toContain('DBR 2% 2032');
+    expect(rows[0]).toContain('Lime No. 4');
+    expect(rows[2]).toContain('Cola No. 2');
   });
 
   it('exports everything without needing a selection', () => {
-    const selection = new SelectionModule<Bond>();
+    const selection = new SelectionModule<Drink>();
     const { clipboard } = setup([selection]);
 
     selection.setRowSelected('a', true);
@@ -240,24 +240,24 @@ describe('ClipboardModule', () => {
   it('keeps selected rows the filter has hidden', () => {
     // Select, then filter: the rows are still selected and the user still
     // believes they picked them, so copying fewer than that loses data.
-    const filter = new FilterModule<Bond>();
-    const selection = new SelectionModule<Bond>();
+    const filter = new FilterModule<Drink>();
+    const selection = new SelectionModule<Drink>();
     const { clipboard } = setup([filter, selection]);
 
-    selection.setRowSelected('c', true); // DBR
-    filter.setFilter((row) => row.instrument.includes('UKT')); // hides it
+    selection.setRowSelected('c', true); // Cola
+    filter.setFilter((row) => row.instrument.includes('Lime')); // hides it
 
     const rows = lines(clipboard.toDelimitedText({ rows: 'selected', includeHeaders: false }));
 
     expect(rows).toHaveLength(1);
-    expect(rows[0]).toContain('DBR 2% 2032');
+    expect(rows[0]).toContain('Cola No. 2');
   });
 
   it('leaves out a column with no value, whatever else is excluded', () => {
     // A control, such as selection's checkboxes, would paste as blanks.
     const { clipboard } = setup(
       [],
-      [...new SelectionModule<Bond>().provideColumns(), ...readOnlyColumns],
+      [...new SelectionModule<Drink>().provideColumns(), ...readOnlyColumns],
     );
 
     expect(clipboard.toDelimitedText().split('\n')[0]).toBe('Instrument,Size,Price');
@@ -278,7 +278,7 @@ describe('ClipboardModule', () => {
 
   describe('Ctrl-C', () => {
     const press = (
-      modules: GridModule<Bond>[] = [],
+      modules: GridModule<Drink>[] = [],
       position?: { rowKey: string; colId: string },
     ) => {
       const writeText = vi.fn<(text: string) => Promise<void>>(async () => {});
@@ -299,13 +299,13 @@ describe('ClipboardModule', () => {
     });
 
     it('takes the selected rows over the focused cell', () => {
-      const selection = withOptions(new SelectionModule<Bond>(), {});
+      const selection = withOptions(new SelectionModule<Drink>(), {});
       selection.setState(['a']);
 
       const { text } = press([selection], { rowKey: 'b', colId: 'size' });
 
       expect(lines(text!)).toHaveLength(2);
-      expect(text).toContain('UKT 4% 2030');
+      expect(text).toContain('Lime No. 4');
     });
 
     it.each([
@@ -325,7 +325,7 @@ describe('ClipboardModule', () => {
 
     expect(copied).toBe(false);
     expect(dispatch).toHaveBeenCalledWith('ls-grid-copy-failed', {
-      text: 'UKT 4% 2030\nUKT 1% 2041\nDBR 2% 2032',
+      text: 'Lime No. 4\nLime No. 1\nCola No. 2',
     });
   });
 });

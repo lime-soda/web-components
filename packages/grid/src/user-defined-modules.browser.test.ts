@@ -207,8 +207,8 @@ async function mount(
   modules: GridModule<Quote>[],
   options: Partial<GridOptions<Quote>> = {},
   data: Quote[] = [
-    { id: 'a', name: 'UKT', price: 100 },
-    { id: 'b', name: 'DBR', price: 99 },
+    { id: 'a', name: 'Lime', price: 100 },
+    { id: 'b', name: 'Cola', price: 99 },
   ],
 ): Promise<Grid<Quote>> {
   grid = document.createElement('ls-grid') as unknown as Grid<Quote>;
@@ -256,7 +256,7 @@ it('adds a control to a heading that drives a built-in module', async () => {
   await heading.updateComplete;
   const box = heading.shadowRoot!.querySelector<HTMLInputElement>('[aria-label="Filter names"]')!;
 
-  box.value = 'DBR';
+  box.value = 'Cola';
   box.dispatchEvent(new Event('input', { bubbles: true }));
 
   const shown = mounted.api.getLayout().instances.flatMap((i) => i.rows.map((row) => row.rowId));
@@ -268,8 +268,8 @@ it("draws its own expander in place of the tree module's", async () => {
     [new TreeModule<Quote>(), new OwnExpanderModule()],
     { tree: { getParentId: (row) => row.parent ?? null, treeColumn: null } },
     [
-      { id: 'a', name: 'Gilts', price: 0 },
-      { id: 'b', name: 'UKT', price: 100, parent: 'a' },
+      { id: 'a', name: 'Limes', price: 0 },
+      { id: 'b', name: 'Lime', price: 100, parent: 'a' },
     ],
   );
   await settle();
@@ -302,15 +302,15 @@ it('draws its own selection column in place of the checkboxes', async () => {
 it('feeds a built-in module, which does not know it by name', async () => {
   const mounted = await mount([new ClipboardModule<Quote>(), new OwnSelectionModule()]);
 
-  expect(mounted.api.getDataAsCsv({ includeHeaders: false })).toBe('DBR,99');
+  expect(mounted.api.getDataAsCsv({ includeHeaders: false })).toBe('Cola,99');
 });
 
 it('reads the rows, follows their changes and moves focus', async () => {
   const module = new NextStaleModule();
   const mounted = await mount([module], {}, [
-    { id: 'a', name: 'UKT', price: 100 },
-    { id: 'b', name: 'BTP', price: 101 },
-    { id: 'c', name: 'DBR', price: 99 },
+    { id: 'a', name: 'Lime', price: 100 },
+    { id: 'b', name: 'Berry', price: 101 },
+    { id: 'c', name: 'Cola', price: 99 },
   ]);
   await settle();
   const names = findAll('ls-grid-cell').filter((cell) => cell.matches(':nth-child(1)'));
@@ -322,7 +322,7 @@ it('reads the rows, follows their changes and moves focus', async () => {
   await settle();
   expect(names[2]!.matches(':focus')).toBe(true);
 
-  mounted.api.applyTransaction({ update: [{ id: 'b', name: 'BTP', price: 98 }] });
+  mounted.api.applyTransaction({ update: [{ id: 'b', name: 'Berry', price: 98 }] });
   await settle();
   expect(module.changes).toEqual(['b']);
 });

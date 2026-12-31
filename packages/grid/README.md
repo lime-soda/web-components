@@ -5,13 +5,13 @@ rows and many updates a frame, and lays rows out sideways: they fill the height 
 grid, then carry on in another block beside it.
 
 ```
-┌─ Block 1 ─────────────┐ ┌─ Block 2 ─────────────┐ ┌─ Block 3 ─────────────┐
-│ Instrument   Bid   Px │ │ Instrument   Bid   Px │ │ Instrument   Bid   Px │
-├───────────────────────┤ ├───────────────────────┤ ├───────────────────────┤
-│ ▾ UK Gilts            │ │ ▾ UK Gilts            │ │ ▾ German Bunds        │
-│   UKT 4% 2030   7k 101│ │   UKT 1% 2041   3k  98│ │   DBR 2% 2032   5k 100│
-│   UKT 0% 2031   5k 103│ │   UKT 3% 2050   9k 104│ │   DBR 0% 2035   2k  99│
-└───────────────────────┘ └───────────────────────┘ └───────────────────────┘
+┌─ Block 1 ──────────────┐ ┌─ Block 2 ──────────────┐ ┌─ Block 3 ──────────────┐
+│ Drink          Vol  Px │ │ Drink          Vol  Px │ │ Drink          Vol  Px │
+├────────────────────────┤ ├────────────────────────┤ ├────────────────────────┤
+│ ▾ Lime Sodas           │ │ ▾ Lime Sodas           │ │ ▾ Colas                │
+│   Lime No. 4    7k 101 │ │   Lime No. 1    3k  98 │ │   Cola No. 2    5k 100 │
+│   Lime No. 0    5k 103 │ │   Lime No. 3    9k 104 │ │   Cola No. 0    2k  99 │
+└────────────────────────┘ └────────────────────────┘ └────────────────────────┘
                    scroll →
 ```
 
@@ -61,14 +61,14 @@ grid.gridOptions = {
   ariaLabel: 'Quotes',
 };
 grid.rowData = [
-  { id: 'UKT30', instrument: 'UKT 4% 2030', price: 101.25 },
-  { id: 'DBR32', instrument: 'DBR 2% 2032', price: 99.8 },
+  { id: 'LIME4', instrument: 'Lime No. 4', price: 101.25 },
+  { id: 'COLA2', instrument: 'Cola No. 2', price: 99.8 },
 ];
 
 // The api is there once the grid has rendered.
 grid.addEventListener('ls-grid-ready', () => {
   grid.api.applyTransaction({
-    update: [{ id: 'UKT30', instrument: 'UKT 4% 2030', price: 101.5 }],
+    update: [{ id: 'LIME4', instrument: 'Lime No. 4', price: 101.5 }],
   });
 });
 ```

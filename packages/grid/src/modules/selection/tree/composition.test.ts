@@ -17,32 +17,32 @@ import { withOptions } from '../../../testing/with-options.js';
  * a collapsed group — arrives with this module and leaves with it.
  */
 
-interface Bond {
+interface Drink {
   id: string;
   parentId: string | null;
   name: string;
 }
 
-const data: Bond[] = [
-  { id: 'g', parentId: null, name: 'Gilts' },
+const data: Drink[] = [
+  { id: 'g', parentId: null, name: 'Limes' },
   { id: 'a', parentId: 'g', name: 'A' },
   { id: 'b', parentId: 'g', name: 'B' },
 ];
 
 const setup = (withGroup: boolean) => {
-  const pipeline = new GridPipeline<Bond>({ getRowId: (d) => d.id });
+  const pipeline = new GridPipeline<Drink>({ getRowId: (d) => d.id });
   pipeline.store.setRowData(data);
-  const selection = new SelectionModule<Bond>();
-  const treeSelection = withOptions(new TreeSelectionModule<Bond>(), {
-    getParentId: (bond) => bond.parentId,
+  const selection = new SelectionModule<Drink>();
+  const treeSelection = withOptions(new TreeSelectionModule<Drink>(), {
+    getParentId: (drink) => drink.parentId,
   });
-  const registry = new ModuleRegistry<Bond>({
+  const registry = new ModuleRegistry<Drink>({
     pipeline,
-    getColumns: () => resolveColumns<Bond>([{ field: 'name' }]),
+    getColumns: () => resolveColumns<Drink>([{ field: 'name' }]),
     dispatch: vi.fn(),
   });
   registry.register(
-    withOptions(new TreeModule<Bond>(), { getParentId: (d) => d.parentId, defaultExpanded: true }),
+    withOptions(new TreeModule<Drink>(), { getParentId: (d) => d.parentId, defaultExpanded: true }),
   );
   registry.register(selection);
   if (withGroup) registry.register(treeSelection);
@@ -104,22 +104,22 @@ describe('selection with the tree module', () => {
   });
 
   it('declares its dependency, so the registry can order and check it', () => {
-    const treeSelection = withOptions(new TreeSelectionModule<Bond>(), {
-      getParentId: (bond) => bond.parentId,
+    const treeSelection = withOptions(new TreeSelectionModule<Drink>(), {
+      getParentId: (drink) => drink.parentId,
     });
 
     expect(treeSelection.dependsOn).toEqual(['selection']);
   });
 
   it('refuses to start without the module it depends on', () => {
-    const pipeline = new GridPipeline<Bond>({ getRowId: (d) => d.id });
-    const registry = new ModuleRegistry<Bond>({
+    const pipeline = new GridPipeline<Drink>({ getRowId: (d) => d.id });
+    const registry = new ModuleRegistry<Drink>({
       pipeline,
-      getColumns: () => resolveColumns<Bond>([{ field: 'name' }]),
+      getColumns: () => resolveColumns<Drink>([{ field: 'name' }]),
       dispatch: vi.fn(),
     });
     registry.register(
-      withOptions(new TreeSelectionModule<Bond>(), { getParentId: (bond) => bond.parentId }),
+      withOptions(new TreeSelectionModule<Drink>(), { getParentId: (drink) => drink.parentId }),
     );
 
     expect(() => registry.start()).toThrow(/selection/);
@@ -155,12 +155,12 @@ describe('selection with the tree module', () => {
       }),
     });
 
-    const registryWith = (...modules: GridModule<Bond>[]) => {
-      const pipeline = new GridPipeline<Bond>({ getRowId: (d) => d.id });
+    const registryWith = (...modules: GridModule<Drink>[]) => {
+      const pipeline = new GridPipeline<Drink>({ getRowId: (d) => d.id });
       pipeline.store.setRowData(data);
-      const registry = new ModuleRegistry<Bond>({
+      const registry = new ModuleRegistry<Drink>({
         pipeline,
-        getColumns: () => resolveColumns<Bond>([{ field: 'name' }]),
+        getColumns: () => resolveColumns<Drink>([{ field: 'name' }]),
         dispatch: vi.fn(),
       });
       for (const module of modules) registry.register(module);
@@ -169,9 +169,9 @@ describe('selection with the tree module', () => {
 
     it('refuses two membership providers, naming both', () => {
       const registry = registryWith(
-        new SelectionModule<Bond>(),
-        withOptions(new TreeSelectionModule<Bond>(), { getParentId: (bond) => bond.parentId }),
-        rival('selection-group') as unknown as GridModule<Bond>,
+        new SelectionModule<Drink>(),
+        withOptions(new TreeSelectionModule<Drink>(), { getParentId: (drink) => drink.parentId }),
+        rival('selection-group') as unknown as GridModule<Drink>,
       );
 
       expect(() => registry.start()).toThrow(/"selection-tree" and "selection-group"/);
@@ -179,15 +179,15 @@ describe('selection with the tree module', () => {
 
     it('is happy with exactly one', () => {
       const registry = registryWith(
-        new SelectionModule<Bond>(),
-        withOptions(new TreeSelectionModule<Bond>(), { getParentId: (bond) => bond.parentId }),
+        new SelectionModule<Drink>(),
+        withOptions(new TreeSelectionModule<Drink>(), { getParentId: (drink) => drink.parentId }),
       );
 
       expect(() => registry.start()).not.toThrow();
     });
 
     it('is happy with none, and answers flat', () => {
-      const selection = new SelectionModule<Bond>();
+      const selection = new SelectionModule<Drink>();
       const registry = registryWith(selection);
       registry.start();
 

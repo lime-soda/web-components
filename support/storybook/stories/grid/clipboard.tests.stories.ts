@@ -5,7 +5,7 @@ import '@lime-soda/grid/layouts';
 import { ClipboardModule, type ClipboardModuleOptions } from '@lime-soda/grid/clipboard';
 import { EditModule } from '@lime-soda/grid/edit';
 import { cellsOf, dataRows, tabInto, gridReady, pressKey } from './shadow-queries.js';
-import { type Instrument, instruments, mountGrid, testStoryParameters } from './fixtures.js';
+import { type Item, items, mountGrid, testStoryParameters } from './fixtures.js';
 
 /**
  * Which key presses the grid takes, and which it leaves alone.
@@ -21,12 +21,12 @@ import { type Instrument, instruments, mountGrid, testStoryParameters } from './
  * those cannot see.
  */
 
-const data = instruments(5);
+const data = items(5);
 
 const withClipboard = (clipboard: ClipboardModuleOptions = {}) =>
   mountGrid({
     data,
-    options: { layout: 'stack', modules: [new ClipboardModule<Instrument>()], clipboard },
+    options: { layout: 'stack', modules: [new ClipboardModule<Item>()], clipboard },
     width: 500,
     height: 236,
   });
@@ -77,7 +77,7 @@ export const CopyingInsideACellEditorIsLeftAlone: Story = {
       data,
       options: {
         layout: 'stack',
-        modules: [new ClipboardModule<Instrument>(), new EditModule<Instrument>()],
+        modules: [new ClipboardModule<Item>(), new EditModule<Item>()],
         edit: { editable: true },
       },
       width: 500,

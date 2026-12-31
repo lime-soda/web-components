@@ -24,7 +24,7 @@ import { columns, grouped, mountGrid, testStoryParameters } from './fixtures.js'
  * same function, and these check the result from both sides.
  */
 
-/** One group and two instruments beneath it. */
+/** One group and two items beneath it. */
 const data = grouped(1, 2);
 
 const meta: Meta = {
@@ -105,7 +105,7 @@ export const ArrowingRightLeavesTheSpanRatherThanEnteringIt: Story = {
 
 export const ArrowingUpSnapsOntoTheCoveringCell: Story = {
   play: async ({ canvasElement }) => {
-    // The bid column has no cell of its own in the heading row, so focus
+    // The second column has no cell of its own in the heading row, so focus
     // belongs on whatever covers it rather than nowhere at all.
     await gridReady(canvasElement);
     tabInto(canvasElement);

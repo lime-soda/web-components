@@ -47,7 +47,7 @@ const meta: Meta<Args> = {
     disabled: disabledControl,
   },
   args: {
-    'aria-label': 'Instrument',
+    'aria-label': 'Flavour',
     placeholder: 'Filter',
     value: '',
     type: 'text',
