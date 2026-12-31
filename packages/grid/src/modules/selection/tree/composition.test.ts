@@ -174,7 +174,7 @@ describe('selection with the tree module', () => {
         rival('selection-group') as unknown as GridModule<Drink>,
       );
 
-      expect(() => registry.start()).toThrow(/"selection-tree" and "selection-group"/);
+      expect(() => registry.start()).toThrow(/"treeSelection" and "selection-group"/);
     });
 
     it('is happy with exactly one', () => {

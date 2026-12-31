@@ -30,8 +30,7 @@ const DEFAULT_DURATION = 600;
  * frame, which on a fast feed is most of them.
  */
 export class CellFlashModule<TData = unknown> implements GridModule<TData> {
-  readonly id = 'cell-flash';
-  readonly optionKey = 'cellFlash';
+  readonly id = 'cellFlash';
 
   private options: CellFlashModuleOptions = {};
   private context?: ModuleContext<TData>;
@@ -48,13 +47,6 @@ export class CellFlashModule<TData = unknown> implements GridModule<TData> {
   configure(options: CellFlashModuleOptions | undefined): void {
     this.options = options ?? {};
     this.context?.invalidate();
-  }
-
-  apiExtension(): Record<string, unknown> {
-    return {
-      getCellFlash: () => this.options,
-      setCellFlash: (options: CellFlashModuleOptions) => this.configure(options),
-    };
   }
 
   init(context: ModuleContext<TData>): void {

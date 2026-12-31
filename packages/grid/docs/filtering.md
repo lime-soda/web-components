@@ -10,7 +10,10 @@ grid.gridOptions = { columns, modules: [new FilterModule<Quote>()] };
 
 search.addEventListener('ls-input', () => {
   const text = search.value.trim().toLowerCase();
-  grid.api.setFilter(text === '' ? null : (row) => row.instrument.toLowerCase().includes(text));
+  grid.api.setOption(
+    'filter',
+    text === '' ? null : (row) => row.instrument.toLowerCase().includes(text),
+  );
 });
 ```
 
@@ -40,18 +43,8 @@ was made from.
 
 ## Options
 
-`filter` in the grid options is the function, or `null`.
-
-## Methods
-
-<!-- api type GridApi modules/filter -->
-
-| Method                                              | Description                                                         |
-| --------------------------------------------------- | ------------------------------------------------------------------- |
-| `getFilter(): RowFilter<TData> \| null`             | The filter, or null when every row is shown.                        |
-| `setFilter(filter: RowFilter<TData> \| null): void` | Shows only the rows the test accepts, or every row when given null. |
-
-<!-- /api -->
+`filter` is the function, or `null`. Set it in the grid options, or with
+[`api.setOption('filter', …)`](./modules.md#settings).
 
 ## Events
 

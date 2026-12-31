@@ -18,9 +18,9 @@ to be copied.
 From code:
 
 ```ts
-await grid.api.copyToClipboard();
+await grid.api.clipboard.copy();
 
-const csv = grid.api.getDataAsCsv({ rows: 'all', columns: ['instrument', 'price'] });
+const csv = grid.api.clipboard.toCsv({ rows: 'all', columns: ['instrument', 'price'] });
 ```
 
 To save it as a file:
@@ -50,7 +50,8 @@ never is.
 
 ## Options
 
-Set under `clipboard` in the grid options, or with `setClipboard`.
+Set under `clipboard` in the grid options, or with
+[`api.setOption('clipboard', …)`](./modules.md#settings).
 
 <!-- api type ClipboardModuleOptions modules/clipboard -->
 
@@ -63,15 +64,15 @@ Set under `clipboard` in the grid options, or with `setClipboard`.
 
 ## Methods
 
-<!-- api type GridApi modules/clipboard -->
+On `grid.api.clipboard`:
 
-| Method                                                       | Description                                                          |
-| ------------------------------------------------------------ | -------------------------------------------------------------------- |
-| `getClipboard(): Readonly<ClipboardModuleOptions>`           | The clipboard settings.                                              |
-| `setClipboard(options: ClipboardModuleOptions): void`        | Replaces the settings, as `clipboard` in the grid options does.      |
-| `getDataAsCsv(options?: ExportOptions): string`              | The grid as comma-separated text, formatted as it appears on screen. |
-| `getDataAsTsv(options?: ExportOptions): string`              | The same, tab-separated — what a spreadsheet pastes natively.        |
-| `copyToClipboard(options?: ExportOptions): Promise<boolean>` | Writes to the system clipboard. False when the clipboard refused.    |
+<!-- api type ClipboardApi modules/clipboard -->
+
+| Method                                            | Description                                                          |
+| ------------------------------------------------- | -------------------------------------------------------------------- |
+| `copy(options?: ExportOptions): Promise<boolean>` | Writes to the system clipboard. False when the clipboard refused.    |
+| `toCsv(options?: ExportOptions): string`          | The grid as comma-separated text, formatted as it appears on screen. |
+| `toTsv(options?: ExportOptions): string`          | The same, tab-separated, which is what a spreadsheet pastes.         |
 
 <!-- /api -->
 

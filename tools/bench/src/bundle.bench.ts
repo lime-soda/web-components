@@ -29,7 +29,7 @@ const MARKERS = {
   filter: 'ls-grid-filter-changed',
   selection: 'ls-grid-selection-checkbox',
   // Module ids: string literals, so minification cannot rename them.
-  'selection/tree': 'selection-tree',
+  'selection/tree': 'tree-selection-filtered',
   'cell-flash': 'getDirection',
   clipboard: 'toDelimitedText',
   edit: 'ls-grid-text-editor',

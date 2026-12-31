@@ -20,27 +20,34 @@ removed after that.
 
 ## Settings
 
-Every module is set in the same two ways: under its own key in the options, or with its
-setter in the api.
+A module goes by one name. Its settings are under that name in the options, its methods are
+under it in the api, and so is its saved state:
 
-| Module                | Option          | Api                                       |
-| --------------------- | --------------- | ----------------------------------------- |
-| `TreeModule`          | `tree`          | `getTree()` `setTree()`                   |
-| `SortModule`          | `sort`          | `getSort()` `setSort()`                   |
-| `FilterModule`        | `filter`        | `getFilter()` `setFilter()`               |
-| `SelectionModule`     | `selection`     | `getSelection()` `setSelection()`         |
-| `TreeSelectionModule` | `treeSelection` | `getTreeSelection()` `setTreeSelection()` |
-| `CellFlashModule`     | `cellFlash`     | `getCellFlash()` `setCellFlash()`         |
-| `ClipboardModule`     | `clipboard`     | `getClipboard()` `setClipboard()`         |
-| `EditModule`          | `edit`          | `getEdit()` `setEdit()`                   |
+| Module                | Name            | Methods              |
+| --------------------- | --------------- | -------------------- |
+| `TreeModule`          | `tree`          | `grid.api.tree`      |
+| `SortModule`          | `sort`          | `grid.api.sort`      |
+| `FilterModule`        | `filter`        |                      |
+| `SelectionModule`     | `selection`     | `grid.api.selection` |
+| `TreeSelectionModule` | `treeSelection` |                      |
+| `CellFlashModule`     | `cellFlash`     |                      |
+| `ClipboardModule`     | `clipboard`     | `grid.api.clipboard` |
+| `EditModule`          | `edit`          | `grid.api.edit`      |
+
+To change the settings later, use `setOption`. It is the same for every module, for
+[one of your own](./writing-a-module.md), and for `keyboard`:
+
+```ts
+grid.api.setOption('sort', { multiSort: false });
+```
 
 Settings go in the options, not in `new SortModule()`. The option for a module that is not in
 `modules` throws, as does one the grid does not know.
 
-Both ways replace all of a module's settings. To change one, spread the rest:
+Either way replaces all of a module's settings. To change one, spread the rest:
 
 ```ts
-grid.api.setSelection({ ...grid.api.getSelection(), mode: 'single' });
+grid.api.setOption('selection', { ...grid.api.getOption('selection'), mode: 'single' });
 ```
 
 Changing `gridOptions` keeps what the api has set, unless that option is itself different.
@@ -50,7 +57,10 @@ outside the code that builds the options.
 ## Types
 
 Importing a module adds its options, column settings, methods and events to the grid's types.
-If `grid.api.setSortModel` is a type error, `@lime-soda/grid/sort` is not imported.
+If `grid.api.sort` is a type error, `@lime-soda/grid/sort` is not imported.
+
+The types cannot tell which modules a grid was given. With one that is imported but not in
+`modules`, `grid.api.sort` is `undefined`.
 
 ## Saving what the reader has done
 
@@ -74,7 +84,7 @@ ready. If the rows come later, set them, wait for `grid.updateComplete` and then
 Otherwise a tree's `defaultExpanded` opens the rows as they arrive, over what was saved.
 
 `setState` sends the same events as a reader's change would. Ids of rows that no longer exist
-are kept, so check them if you use `getSelectedRows()` straight after.
+are kept, so check them if you use `selection.getRowIds()` straight after.
 
 | Key         | Holds                    |
 | ----------- | ------------------------ |

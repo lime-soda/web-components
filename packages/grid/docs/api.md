@@ -60,22 +60,22 @@ Column settings are in [Columns](./columns.md#every-setting).
 
 <!-- api type CoreGridApi -->
 
-| Method                                                                    | Description                                                                                 |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `applyTransaction(transaction: RowTransaction<TData>): TransactionResult` | Adds, updates and removes rows. An update replaces the row with the same id.                |
-| `setRowData(data: readonly TData[]): TransactionResult`                   | Replaces every row.                                                                         |
-| `getRow(id: string): TData \| undefined`                                  | A row's data.                                                                               |
-| `getRowCount(): number`                                                   | How many rows the grid holds, shown or not.                                                 |
-| `getKeyboard(): Readonly<KeyboardOptions<TData>>`                         | The keyboard settings.                                                                      |
-| `setKeyboard(options: KeyboardOptions<TData>): void`                      | Replaces the settings, as `keyboard` in the grid options does.                              |
-| `setColumnDefs(defs: ColumnDefs<TData>): void`                            | Replaces the columns, which is how to reorder, resize or hide them.                         |
-| `getColumns(): readonly ResolvedColumn<TData>[]`                          | The columns with their defaults filled in, including any a module added.                    |
-| `getLayout(): LayoutResult`                                               | Which rows are in which block. Mainly for tests.                                            |
-| `scrollToRow(id: string): void`                                           | Scrolls until the row is in view.                                                           |
-| `refresh(): void`                                                         | Filters, sorts and draws again. For when something they read from outside the rows changed. |
-| `getModule<T extends GridModule<TData>>(id: string): T \| undefined`      | An installed module, by its id.                                                             |
-| `getState(): GridState`                                                   | Everything worth persisting, keyed by the module that owns it.                              |
-| `setState(state: GridState): void`                                        | Restores state produced by `getState`.                                                      |
+| Method                                                                                         | Description                                                                                 |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `applyTransaction(transaction: RowTransaction<TData>): TransactionResult`                      | Adds, updates and removes rows. An update replaces the row with the same id.                |
+| `setRowData(data: readonly TData[]): TransactionResult`                                        | Replaces every row.                                                                         |
+| `getRow(id: string): TData \| undefined`                                                       | A row's data.                                                                               |
+| `getRowCount(): number`                                                                        | How many rows the grid holds, shown or not.                                                 |
+| `getOption<K extends FeatureOption>(name: K): GridOptions<TData>[K] \| undefined`              | The settings of a feature, or undefined where none were given.                              |
+| `setOption<K extends FeatureOption>(name: K, value: GridOptions<TData>[K] \| undefined): void` | Replaces the settings of a feature, as the same key in the grid options does.               |
+| `setColumnDefs(defs: ColumnDefs<TData>): void`                                                 | Replaces the columns, which is how to reorder, resize or hide them.                         |
+| `getColumns(): readonly ResolvedColumn<TData>[]`                                               | The columns with their defaults filled in, including any a module added.                    |
+| `getLayout(): LayoutResult`                                                                    | Which rows are in which block. Mainly for tests.                                            |
+| `scrollToRow(id: string): void`                                                                | Scrolls until the row is in view.                                                           |
+| `refresh(): void`                                                                              | Filters, sorts and draws again. For when something they read from outside the rows changed. |
+| `getModule<T extends GridModule<TData>>(id: string): T \| undefined`                           | An installed module, by its id.                                                             |
+| `getState(): GridState`                                                                        | Everything worth persisting, keyed by the module that owns it.                              |
+| `setState(state: GridState): void`                                                             | Restores state produced by `getState`.                                                      |
 
 <!-- /api -->
 

@@ -41,7 +41,7 @@ as well to let people pick several rows.
 ## Rows that cannot be selected
 
 ```ts
-grid.api.setSelection({ isSelectable: (rowId) => !closed.has(rowId) });
+grid.api.setOption('selection', { isSelectable: (rowId) => !closed.has(rowId) });
 ```
 
 Its second argument is what other modules know about the row. With the tree module that is
@@ -87,7 +87,7 @@ without the other.
 
 ## Options
 
-Set under `selection` in the grid options, or with `setSelection`.
+Set under `selection` in the grid options, or with [`api.setOption('selection', …)`](./modules.md#settings).
 
 <!-- api type SelectionModuleOptions modules/selection -->
 
@@ -103,7 +103,7 @@ Set under `selection` in the grid options, or with `setSelection`.
 
 <!-- /api -->
 
-Under `treeSelection`, or with `setTreeSelection`:
+Under `treeSelection`:
 
 <!-- api type TreeSelectionModuleOptions modules/selection/tree -->
 
@@ -116,21 +116,20 @@ Under `treeSelection`, or with `setTreeSelection`:
 
 ## Methods
 
-<!-- api type GridApi modules/selection -->
+On `grid.api.selection`:
 
-| Method                                                                | Description                                                            |
-| --------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `getSelection(): Readonly<SelectionModuleOptions>`                    | The selection settings. For the rows, use `getSelectedRows`.           |
-| `setSelection(options: SelectionModuleOptions): void`                 | Replaces the settings, as `selection` in the grid options does.        |
-| `isRowSelected(rowId: string): boolean`                               | True only when every id the row stands for is selected.                |
-| `getRowSelectionState(rowId: string): SelectionState`                 | 'checked' \| 'indeterminate' \| 'unchecked'.                           |
-| `getSelectedRows(): readonly string[]`                                | Ids of the selected rows, in the order they were selected.             |
-| `getSelectedCount(): number`                                          | How many rows are selected.                                            |
-| `setRowSelected(rowId: string, selected: boolean): void`              | Selects or deselects one row.                                          |
-| `setRowsSelected(rowIds: readonly string[], selected: boolean): void` | Selects or deselects several rows as one change.                       |
-| `toggleRowSelected(rowId: string): void`                              | Selects the row if it is not selected, and deselects it if it is.      |
-| `selectAll(): void`                                                   | Selects every row in the current projection, so filters are respected. |
-| `clearSelection(): void`                                              | Deselects every row.                                                   |
+<!-- api type SelectionApi modules/selection -->
+
+| Method                                                                      | Description                                                                   |
+| --------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `getRowIds(): readonly string[]`                                            | Ids of the selected rows, in the order they were selected.                    |
+| `getCount(): number`                                                        | How many rows are selected.                                                   |
+| `isSelected(rowId: string): boolean`                                        | Whether a row is selected. A heading is only when every row it stands for is. |
+| `getRowState(rowId: string): SelectionState`                                | What the row's checkbox shows: `checked`, `indeterminate` or `unchecked`.     |
+| `setSelected(rowIds: string \| readonly string[], selected: boolean): void` | Selects or deselects a row, or several as one change.                         |
+| `toggle(rowId: string): void`                                               | Selects the row if it is not selected, and deselects it if it is.             |
+| `selectAll(): void`                                                         | Selects every row the grid shows, so not those that are filtered out.         |
+| `clear(): void`                                                             | Deselects every row.                                                          |
 
 <!-- /api -->
 

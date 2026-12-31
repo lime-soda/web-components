@@ -133,7 +133,7 @@ describe('pipeline benchmarks', () => {
 
     const result = measure('filter, 10,000 rows', 10, () => {
       const digit = toggle ? '1' : '2';
-      filter.setFilter((row) => row.id.includes(digit));
+      filter.configure((row) => row.id.includes(digit));
       toggle = !toggle;
       pipeline.layout.get();
     });

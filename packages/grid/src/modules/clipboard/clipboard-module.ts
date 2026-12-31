@@ -1,3 +1,4 @@
+import type { ClipboardApi } from './index.js';
 import { formatCellValue } from '../../columns/resolve-columns.js';
 import type { ResolvedColumn } from '../../columns/types.js';
 import type { GridModule, ModuleContext } from '../types.js';
@@ -68,7 +69,6 @@ export interface ClipboardModuleOptions {
  */
 export class ClipboardModule<TData = unknown> implements GridModule<TData> {
   readonly id = 'clipboard';
-  readonly optionKey = 'clipboard';
 
   private options: ClipboardModuleOptions = {};
   private context?: ModuleContext<TData>;
@@ -172,15 +172,11 @@ export class ClipboardModule<TData = unknown> implements GridModule<TData> {
     }
   }
 
-  apiExtension(): Record<string, unknown> {
+  provideApi(): ClipboardApi {
     return {
-      getClipboard: () => this.options,
-      setClipboard: (options: ClipboardModuleOptions) => this.configure(options),
-      getDataAsCsv: (options?: ExportOptions) =>
-        this.toDelimitedText({ delimiter: ',', ...options }),
-      getDataAsTsv: (options?: ExportOptions) =>
-        this.toDelimitedText({ delimiter: '\t', ...options }),
-      copyToClipboard: (options?: ExportOptions) => this.copy(options),
+      copy: (options) => this.copy(options),
+      toCsv: (options) => this.toDelimitedText({ delimiter: ',', ...options }),
+      toTsv: (options) => this.toDelimitedText({ delimiter: '\t', ...options }),
     };
   }
 

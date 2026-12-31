@@ -1,11 +1,19 @@
-import type { GridApi, GridState } from '../index.js';
-import type { KeyboardOptions } from '../controller/keyboard-navigation.js';
+import type { GridApi, GridOptions, GridState } from '../index.js';
+import type { CoreGridOptions } from '../controller/grid-controller.js';
 import type { ColumnDefs, ResolvedColumn } from '../columns/types.js';
 import type { LayoutResult } from '../layout/types.js';
 import type { GridModule } from '../modules/types.js';
 import type { RowTransaction, TransactionResult } from '../store/types.js';
 
 export type { GridApi, GridState };
+
+/**
+ * The options that `api.setOption` takes: `keyboard`, and one for each module imported.
+ *
+ * The rest describe the grid itself, such as its columns and the height of a row. They
+ * are set in `gridOptions`, and the columns with `api.setColumnDefs` as well.
+ */
+export type FeatureOption = Exclude<keyof GridOptions, Exclude<keyof CoreGridOptions, 'keyboard'>>;
 
 /**
  * The methods core itself implements.
@@ -25,10 +33,10 @@ export interface CoreGridApi<TData = unknown> {
   /** How many rows the grid holds, shown or not. */
   getRowCount(): number;
 
-  /** The keyboard settings. */
-  getKeyboard(): Readonly<KeyboardOptions<TData>>;
-  /** Replaces the settings, as `keyboard` in the grid options does. */
-  setKeyboard(options: KeyboardOptions<TData>): void;
+  /** The settings of a feature, or undefined where none were given. */
+  getOption<K extends FeatureOption>(name: K): GridOptions<TData>[K] | undefined;
+  /** Replaces the settings of a feature, as the same key in the grid options does. */
+  setOption<K extends FeatureOption>(name: K, value: GridOptions<TData>[K] | undefined): void;
 
   /** Replaces the columns, which is how to reorder, resize or hide them. */
   setColumnDefs(defs: ColumnDefs<TData>): void;

@@ -1,4 +1,5 @@
 import type { CSSResultGroup, TemplateResult } from 'lit';
+import type { GridApi } from '../index.js';
 import type { ColumnDefs, ResolvedColumn } from '../columns/types.js';
 import type { DisplayRow } from '../layout/types.js';
 import type { ReadableSignal } from '../reactive/index.js';
@@ -20,6 +21,8 @@ export type GetRowNode<TData = unknown> = (id: string) => RowNode<TData> | undef
 
 /** What a module is handed at init. Its whole view of the grid. */
 export interface ModuleContext<TData = unknown> {
+  /** The grid's api, with the methods of the other modules. */
+  readonly api: GridApi<TData>;
   /** The rows the grid was given, and their data. */
   readonly store: GridStore<TData>;
   /** The rows the grid shows, in order: filtered, sorted and grouped by the modules. */
@@ -153,22 +156,22 @@ export interface HeaderDecoration {
  * no knowledge of what is installed, and a grid with nothing installed still works.
  */
 export interface GridModule<TData = unknown, TState = unknown> {
-  /** What the module is called. No other in the grid can have the same. */
+  /**
+   * What the module is called. Its option, its methods and its saved state all go by it.
+   *
+   * A module `sort` is configured under `sort` in the grid options, has its methods
+   * on `api.sort` and its state at `getState().sort`. So no other module in the grid
+   * can have the same, and nor can a grid option or a method of the grid's own.
+   */
   readonly id: string;
   /** Ids of modules that must be registered first. */
   readonly dependsOn?: readonly string[];
 
   /**
-   * The key in `GridOptions` this module is configured by.
+   * Takes the module's option: once before `init`, and again when it is given another.
    *
-   * Every feature is set the same two ways: in the config, under this key, and
-   * later through a setter the module adds to the api.
-   */
-  readonly optionKey?: string;
-  /**
-   * Takes the value under `optionKey`: once before `init`, and again whenever
-   * the config is given a different one. What the api or the reader has changed
-   * since is left alone by a config whose value for this key is the same.
+   * It is the value under the module's `id` in the grid options, or the one given to
+   * `api.setOption`. A module without this has no option, and setting one throws.
    */
   configure?(value: unknown): void;
 
@@ -269,8 +272,13 @@ export interface GridModule<TData = unknown, TState = unknown> {
   /** Drops from any list of rows the ones the grid is hiding. */
   provideRowFilter?(rows: readonly DisplayRow[], getNode: GetRowNode<TData>): readonly DisplayRow[];
 
-  /** Methods merged onto the GridApi, typed by declaration merging. */
-  apiExtension?(): Record<string, unknown>;
+  /**
+   * The module's methods, which become `api.<id>`.
+   *
+   * Asked for once, before `init`. Settings do not belong here, as `api.getOption`
+   * and `api.setOption` are the same for every module.
+   */
+  provideApi?(): object;
 
   /** What to save. It is under the module's `id` in `api.getState()`. */
   getState?(): TState;

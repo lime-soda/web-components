@@ -238,7 +238,7 @@ describe.each(layouts)('in the %s layout', (layout) => {
     const grid = await mount({ layout, modules: [new SortModule<Quote>()] });
     await focusOn(grid, 'Row 2');
 
-    grid.api.setSortModel([{ colId: 'price', direction: 'desc' }]);
+    grid.api.sort.setModel([{ colId: 'price', direction: 'desc' }]);
     await frames();
     await press('{ArrowUp}');
 
@@ -250,7 +250,7 @@ describe.each(layouts)('in the %s layout', (layout) => {
     const grid = await mount({ layout, modules: [new FilterModule<Quote>()] });
     await focusOn(grid, 'Row 2');
     host.querySelector('button')!.focus();
-    grid.api.setFilter((quote) => quote.price > 50);
+    grid.api.setOption('filter', (quote) => quote.price > 50);
     await frames();
     expect(focused()).toBe('button');
 
@@ -262,7 +262,7 @@ describe.each(layouts)('in the %s layout', (layout) => {
 
   it('is entered at the headings when a filter leaves no rows', async () => {
     const grid = await mount({ layout, modules: [new FilterModule<Quote>()] });
-    grid.api.setFilter(() => false);
+    grid.api.setOption('filter', () => false);
     await frames();
 
     host.querySelector('button')!.focus();
@@ -290,9 +290,9 @@ describe.each(layouts)('in the %s layout', (layout) => {
     expect(focused()).toBe('Name');
 
     await press(key);
-    expect(grid.api.getSortModel()).toEqual([{ colId: 'name', direction: 'asc' }]);
+    expect(grid.api.sort.getModel()).toEqual([{ colId: 'name', direction: 'asc' }]);
     await press(`{Shift>}${key}{/Shift}`);
-    expect(grid.api.getSortModel()).toEqual([{ colId: 'name', direction: 'desc' }]);
+    expect(grid.api.sort.getModel()).toEqual([{ colId: 'name', direction: 'desc' }]);
     expect(focused()).toBe('Name');
   });
 
@@ -302,9 +302,9 @@ describe.each(layouts)('in the %s layout', (layout) => {
     await press('{ArrowLeft}{ArrowUp}');
 
     await press(' ');
-    expect(grid.api.getSelectedCount()).toBe(5);
+    expect(grid.api.selection.getCount()).toBe(5);
     await press('{Enter}');
-    expect(grid.api.getSelectedCount()).toBe(0);
+    expect(grid.api.selection.getCount()).toBe(0);
   });
 });
 

@@ -1,3 +1,4 @@
+import type { SelectionApi } from './index.js';
 import { defineCheckbox } from '@lime-soda/checkbox';
 import { type SelectionState, selectionCheckboxTemplate } from './checkbox-template.js';
 import { checkboxStyles } from '../../theme/checkbox-styles.js';
@@ -92,7 +93,6 @@ export interface SelectionModuleOptions {
  */
 export class SelectionModule<TData = unknown> implements GridModule<TData, string[]> {
   readonly id = 'selection';
-  readonly optionKey = 'selection';
 
   /** Forwarded across every shadow boundary, so page CSS can reach these. */
   readonly parts = ['selection-checkbox'];
@@ -359,20 +359,19 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
     this.changed();
   }
 
-  apiExtension(): Record<string, unknown> {
+  provideApi(): SelectionApi {
     return {
-      getSelection: () => this.options,
-      setSelection: (options: SelectionModuleOptions) => this.configure(options),
-      isRowSelected: (rowId: string) => this.isSelected(rowId),
-      getRowSelectionState: (rowId: string) => this.getRowState(rowId),
-      getSelectedRows: () => this.getSelectedRows(),
-      getSelectedCount: () => this.getSelectedCount(),
-      setRowSelected: (rowId: string, selected: boolean) => this.setRowSelected(rowId, selected),
-      setRowsSelected: (rowIds: readonly string[], selected: boolean) =>
-        this.setRowsSelected(rowIds, selected),
-      toggleRowSelected: (rowId: string) => this.toggleRowSelected(rowId),
+      getRowIds: () => this.getSelectedRows(),
+      getCount: () => this.getSelectedCount(),
+      isSelected: (rowId) => this.isSelected(rowId),
+      getRowState: (rowId) => this.getRowState(rowId),
+      setSelected: (rows, selected) =>
+        typeof rows === 'string'
+          ? this.setRowSelected(rows, selected)
+          : this.setRowsSelected(rows, selected),
+      toggle: (rowId) => this.toggleRowSelected(rowId),
       selectAll: () => this.selectAll(),
-      clearSelection: () => this.clearSelection(),
+      clear: () => this.clearSelection(),
     };
   }
 

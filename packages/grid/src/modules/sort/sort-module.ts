@@ -1,3 +1,4 @@
+import type { SortApi } from './index.js';
 import { defineIcon } from '@lime-soda/icon';
 import * as tokens from '@lime-soda/tokens/grid';
 import { css, html } from 'lit';
@@ -37,7 +38,7 @@ export interface SortModuleOptions {
    * place.
    *
    * The order is still recomputed whenever the set of rows changes, when the
-   * sort model changes, and on `api.refreshSort()` — so it reflects current
+   * sort model changes, and on `api.sort.refresh()` — so it reflects current
    * values at each of those points rather than drifting indefinitely.
    *
    * Turn it on for a grid over data that changes rarely, where a stale order is
@@ -66,7 +67,6 @@ const DEFAULT_CYCLE: readonly (SortDirection | null)[] = ['asc', 'desc', null];
  */
 export class SortModule<TData = unknown> implements GridModule<TData, SortModelEntry[]> {
   readonly id = 'sort';
-  readonly optionKey = 'sort';
 
   /** Forwarded across every shadow boundary, so page CSS can reach these. */
   readonly parts = ['sort-indicator'];
@@ -195,14 +195,12 @@ export class SortModule<TData = unknown> implements GridModule<TData, SortModelE
     this.context?.invalidate();
   }
 
-  apiExtension(): Record<string, unknown> {
+  provideApi(): SortApi {
     return {
-      getSort: () => this.options,
-      setSort: (options: SortModuleOptions) => this.configure(options),
-      getSortModel: () => this.getSortModel(),
-      setSortModel: (model: readonly SortModelEntry[]) => this.setSortModel(model),
-      clearSort: () => this.clearSort(),
-      refreshSort: () => this.refreshSort(),
+      getModel: () => this.getSortModel(),
+      setModel: (model) => this.setSortModel(model),
+      clear: () => this.clearSort(),
+      refresh: () => this.refreshSort(),
     };
   }
 

@@ -85,8 +85,7 @@ interface StoreHierarchy {
 export class TreeSelectionModule<TData = unknown>
   implements GridModule<TData>, SelectionMembershipProvider
 {
-  readonly id = 'selection-tree';
-  readonly optionKey = 'treeSelection';
+  readonly id = 'treeSelection';
   readonly dependsOn = ['selection'];
 
   private options: Partial<TreeSelectionModuleOptions<TData>> = {};
@@ -115,13 +114,6 @@ export class TreeSelectionModule<TData = unknown>
     this.context?.invalidate();
   }
 
-  apiExtension(): Record<string, unknown> {
-    return {
-      getTreeSelection: () => this.options,
-      setTreeSelection: (options: TreeSelectionModuleOptions<TData>) => this.configure(options),
-    };
-  }
-
   init(context: ModuleContext<TData>): void {
     this.context = context;
     if (!this.options.getParentId) {
@@ -135,7 +127,7 @@ export class TreeSelectionModule<TData = unknown>
     // still flat. That is the difference between "excluded" and "not drawn",
     // which the projection alone cannot tell apart.
     context.addStage({
-      id: 'selection-tree-filtered',
+      id: 'tree-selection-filtered',
       phase: 'sort',
       run: (rows) => {
         this.filtered = new Set(rows.map((row) => row.id));

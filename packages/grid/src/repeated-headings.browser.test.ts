@@ -83,7 +83,7 @@ describe('a repeated heading', () => {
     await userEvent.click(inCopy('ls-checkbox'));
     await frames();
 
-    expect(grid.api.getSelectedRows()).toEqual(['g']);
+    expect(grid.api.selection.getRowIds()).toEqual(['g']);
     for (const row of headings()) expect(row.getAttribute('aria-selected')).toBe('true');
   });
 
@@ -91,7 +91,7 @@ describe('a repeated heading', () => {
     await userEvent.click(all(headings()[1]!.shadowRoot!, 'ls-grid-cell')[1]!);
     await frames();
 
-    expect(grid.api.getSelectedRows()).toEqual(['g']);
+    expect(grid.api.selection.getRowIds()).toEqual(['g']);
   });
 
   it('gives focus to the heading it repeats, and the keyboard carries on from there', async () => {
@@ -107,7 +107,7 @@ describe('a repeated heading', () => {
   it('has no editor of its own', async () => {
     // Kept, as the text it is found by goes while it is edited.
     const [heading] = headings();
-    grid.api.startEditingCell('g', 'name');
+    grid.api.edit.start('g', 'name');
     await frames();
 
     expect(all(grid.shadowRoot!, '[data-editing]')).toHaveLength(1);

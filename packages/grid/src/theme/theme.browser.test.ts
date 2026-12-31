@@ -139,7 +139,7 @@ describe('what the grid must never put in a style attribute', () => {
 
   it('styles the sort indicator by class, not inline', async () => {
     const grid = await mount();
-    grid.api.setSortModel([{ colId: 'price', direction: 'asc' }]);
+    grid.api.sort.setModel([{ colId: 'price', direction: 'asc' }]);
     await settle();
 
     const indicator = headerFor(grid, 'price').shadowRoot!.querySelector(
@@ -164,7 +164,7 @@ describe('what the grid must never put in a style attribute', () => {
 
   it('gives the selection checkbox the size and colour of its own tokens', async () => {
     const grid = await mount({}, '--grid-checkbox-size: 20px; --grid-checkbox-color: rgb(1, 2, 3)');
-    grid.api.setRowSelected('g', true);
+    grid.api.selection.setSelected('g', true);
     await settle();
     const checkbox = checkboxOf(grid);
     const field = checkbox.shadowRoot!.querySelector('input')!;

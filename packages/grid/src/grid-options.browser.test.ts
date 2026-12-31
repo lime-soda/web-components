@@ -84,7 +84,7 @@ it('takes what sorting put on a heading off again', async () => {
   expect(heading!.classList.contains('ls-grid-sortable')).toBe(false);
 
   // Its arrow is drawn, so a screen reader is told as well.
-  grid.api.setSortModel([{ colId: 'name', direction: 'asc' }]);
+  grid.api.sort.setModel([{ colId: 'name', direction: 'asc' }]);
   await frames();
   expect(heading!.getAttribute('aria-sort')).toBe('ascending');
 });
@@ -94,7 +94,7 @@ it('closes up when the checkbox column is hidden', async () => {
   const width = () => find('ls-grid-instance')[0]!.getBoundingClientRect().width;
   const before = width();
 
-  grid.api.setSelection({ checkboxColumn: false });
+  grid.api.setOption('selection', { checkboxColumn: false });
   await frames();
 
   expect(before - width()).toBe(28);
@@ -169,7 +169,7 @@ it('uses the words it is given', async () => {
   );
 
   // Those not given stay in English.
-  grid.api.setRowSelected('r0', true);
+  grid.api.selection.setSelected('r0', true);
   await frames();
   expect(find('ls-checkbox[aria-label="Deselect"]')).not.toHaveLength(0);
 

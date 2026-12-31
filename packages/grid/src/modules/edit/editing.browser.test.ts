@@ -396,7 +396,7 @@ describe('a true or false cell', () => {
     await userEvent.click(field()!);
     await settle();
 
-    expect(grid!.api.getSelectedRows()).toEqual([]);
+    expect(grid!.api.selection.getRowIds()).toEqual([]);
   });
 
   it('leaves an empty cell empty when nothing is changed', async () => {

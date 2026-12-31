@@ -3,7 +3,7 @@
 ---
 
 - Ctrl-C with no rows selected copies the focused cell, and no longer every row shown.
-  `copyToClipboard()` still copies them all.
+  `clipboard.copy()` still copies them all.
 - `ls-grid-selection-changed` is sent when a selected row is removed. It is not sent for
   selecting what is selected already, and its `count` is always the length of `selected`.
 - Clicking a row that cannot be selected, with `clickToSelect`, keeps the selection.

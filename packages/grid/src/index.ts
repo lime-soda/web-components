@@ -26,6 +26,7 @@ export { Grid } from './components/grid.js';
 export { CellRendererElement } from './components/cell-renderer-element.js';
 
 // Options.
+export type { FeatureOption } from './api/types.js';
 export type { LayoutMode } from './controller/grid-controller.js';
 export type { GridLabels } from './labels.js';
 export type { KeyboardOptions, SkipRowParams } from './controller/keyboard-navigation.js';
@@ -97,15 +98,15 @@ export interface GridOptions<TData = unknown> extends CoreGridOptions<TData> {}
 /**
  * The imperative surface of a grid.
  *
- * Core keeps only what every grid needs. Modules add their own methods by
- * declaration merging, so `api.expandAll()` type-checks exactly when the tree
- * module is imported and not otherwise.
+ * Core keeps only what every grid needs. A module adds its own methods as a group
+ * under its id, by declaration merging, so `api.tree` type-checks exactly when the
+ * tree module is imported and not otherwise.
  *
  * @example
  * ```ts
  * declare module '@lime-soda/grid' {
  *   interface GridApi<TData> {
- *     expandAll(): void;
+ *     readonly tree: TreeApi;
  *   }
  * }
  * ```

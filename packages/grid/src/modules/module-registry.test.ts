@@ -190,17 +190,15 @@ describe('ModuleRegistry', () => {
       expect(registry.rowDecorations({} as never)).toHaveLength(1);
     });
 
-    it('merges api extensions from every module', () => {
-      const expandAll = vi.fn();
+    it('keeps the methods of each module apart, even of the same name', () => {
+      const one = { clear: vi.fn() };
+      const two = { clear: vi.fn() };
       const { registry } = setup([
-        mod('tree', { apiExtension: () => ({ expandAll }) }),
-        mod('sel', { apiExtension: () => ({ getSelectedRows: () => [] }) }),
+        mod('one', { provideApi: () => one }),
+        mod('two', { provideApi: () => two }),
       ]);
 
-      const api = registry.apiExtensions();
-
-      expect(api['expandAll']).toBe(expandAll);
-      expect(typeof api['getSelectedRows']).toBe('function');
+      expect(registry.moduleApis()).toEqual({ one, two });
     });
 
     it('returns nothing for hooks no module implements', () => {
@@ -208,7 +206,7 @@ describe('ModuleRegistry', () => {
 
       expect(registry.cellDecorations({} as never)).toEqual([]);
       expect(registry.provideColumns()).toEqual([]);
-      expect(registry.apiExtensions()).toEqual({});
+      expect(registry.moduleApis()).toEqual({});
     });
   });
 

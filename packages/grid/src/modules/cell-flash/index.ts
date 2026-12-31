@@ -17,12 +17,3 @@ declare module '../../index.js' {
     cellFlash?: CellFlashModuleOptions;
   }
 }
-
-declare module '../../index.js' {
-  interface GridApi<TData> {
-    /** The flash settings. */
-    getCellFlash(): Readonly<CellFlashModuleOptions>;
-    /** Replaces the settings, as `cellFlash` in the grid options does. */
-    setCellFlash(options: CellFlashModuleOptions): void;
-  }
-}

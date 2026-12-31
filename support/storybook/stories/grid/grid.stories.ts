@@ -331,10 +331,18 @@ export const Demo: StoryObj<Args> = {
       <div class="demo">
         <div class="demo__toolbar">
           <ls-button size="sm" variant="outline" @click=${toggleTicking}> Start ticking </ls-button>
-          <ls-button size="sm" variant="outline" @click=${() => gridRef.value?.api.expandAll()}>
+          <ls-button
+            size="sm"
+            variant="outline"
+            @click=${() => gridRef.value?.api.tree.expandAll()}
+          >
             Expand all
           </ls-button>
-          <ls-button size="sm" variant="outline" @click=${() => gridRef.value?.api.collapseAll()}>
+          <ls-button
+            size="sm"
+            variant="outline"
+            @click=${() => gridRef.value?.api.tree.collapseAll()}
+          >
             Collapse all
           </ls-button>
           <input
@@ -343,21 +351,26 @@ export const Demo: StoryObj<Args> = {
             aria-label="Filter drinks"
             @input=${(event: Event) => {
               const text = (event.target as HTMLInputElement).value.toLowerCase();
-              gridRef.value?.api.setFilter(
+              gridRef.value?.api.setOption(
+                'filter',
                 text === '' ? null : (drink) => drink.name.toLowerCase().includes(text),
               );
             }}
           />
-          <ls-button size="sm" variant="outline" @click=${() => gridRef.value?.api.clearSort()}>
+          <ls-button size="sm" variant="outline" @click=${() => gridRef.value?.api.sort.clear()}>
             Clear sort
           </ls-button>
-          <ls-button size="sm" variant="outline" @click=${() => gridRef.value?.api.selectAll()}>
+          <ls-button
+            size="sm"
+            variant="outline"
+            @click=${() => gridRef.value?.api.selection.selectAll()}
+          >
             Select all
           </ls-button>
           <ls-button
             size="sm"
             variant="outline"
-            @click=${() => gridRef.value?.api.clearSelection()}
+            @click=${() => gridRef.value?.api.selection.clear()}
           >
             Clear selection
           </ls-button>

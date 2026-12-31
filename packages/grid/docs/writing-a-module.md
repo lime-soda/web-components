@@ -33,8 +33,9 @@ the page can style them with `ls-grid::part()`.
 
 ## Settings and methods
 
-Name the option in `optionKey`, take its value in `configure`, and return your api methods
-from `apiExtension`. Then declare both, so that they are typed:
+A module's option, its methods and its saved state all go by its `id`. Take the option in
+`configure`, and return the methods from `provideApi`. Then declare both, so that they are
+typed:
 
 ```ts
 import type { GridModule, ModuleContext, ResolvedColumn } from '@lime-soda/grid';
@@ -44,13 +45,16 @@ declare module '@lime-soda/grid' {
     columnOrder?: readonly string[];
   }
   interface GridApi<TData> {
-    setColumnOrder(order: readonly string[]): void;
+    readonly columnOrder: ColumnOrderApi;
   }
 }
 
+interface ColumnOrderApi {
+  moveToFront(colId: string): void;
+}
+
 class ColumnOrderModule implements GridModule<Quote> {
-  readonly id = 'column-order';
-  readonly optionKey = 'columnOrder';
+  readonly id = 'columnOrder';
   private order: readonly string[] = [];
   private context?: ModuleContext<Quote>;
 
@@ -63,8 +67,13 @@ class ColumnOrderModule implements GridModule<Quote> {
     this.context?.invalidate();
   }
 
-  apiExtension() {
-    return { setColumnOrder: (order: readonly string[]) => this.configure(order) };
+  provideApi(): ColumnOrderApi {
+    return {
+      moveToFront: (colId) => {
+        const rest = this.order.filter((other) => other !== colId);
+        this.context?.api.setOption('columnOrder', [colId, ...rest]);
+      },
+    };
   }
 
   transformColumns(columns: readonly ResolvedColumn<Quote>[]) {
@@ -76,6 +85,10 @@ class ColumnOrderModule implements GridModule<Quote> {
   }
 }
 ```
+
+An application can then set `columnOrder` in the grid options, or call
+`api.setOption('columnOrder', order)` and `api.columnOrder.moveToFront('price')`. There is no
+need for a method that only sets the option.
 
 `configure` is called before `init`, and again when the option changes. Call
 `context.invalidate()` when something changed that affects the rows or the columns, and
@@ -141,8 +154,8 @@ the built-in modules use yours:
 | `provideGridRole()`                | That it is a `treegrid`      | The grid          |
 | `provideSelectionMembership(host)` | Which rows a row stands for  | `SelectionModule` |
 
-To call another module's own methods, list its id in `dependsOn` and get it with
-`context.getModule<TreeModule<Quote>>('tree')`.
+To use another module, list its id in `dependsOn` and use its methods and its option as an
+application does: `context.api.tree.expandAll()`, or `context.api.setOption('filter', test)`.
 
 ## Replacing what a built-in module draws
 
@@ -159,35 +172,34 @@ Only `id` is needed.
 
 <!-- api type GridModule -->
 
-| Name         | Type                | Description                                                        |
-| ------------ | ------------------- | ------------------------------------------------------------------ |
-| `id`         | `string`            | What the module is called. No other in the grid can have the same. |
-| `dependsOn?` | `readonly string[]` | Ids of modules that must be registered first.                      |
-| `optionKey?` | `string`            | The key in `GridOptions` this module is configured by.             |
-| `styles?`    | `CSSResultGroup`    | Stylesheets for the DOM this module contributes.                   |
-| `parts?`     | `readonly string[]` | `part` names this module puts on markup it renders.                |
+| Name         | Type                | Description                                                                          |
+| ------------ | ------------------- | ------------------------------------------------------------------------------------ |
+| `id`         | `string`            | What the module is called. Its option, its methods and its saved state all go by it. |
+| `dependsOn?` | `readonly string[]` | Ids of modules that must be registered first.                                        |
+| `styles?`    | `CSSResultGroup`    | Stylesheets for the DOM this module contributes.                                     |
+| `parts?`     | `readonly string[]` | `part` names this module puts on markup it renders.                                  |
 
-| Method                                                                                              | Description                                                                                                                                                                                                                 |
-| --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `configure?(value: unknown): void`                                                                  | Takes the value under `optionKey`: once before `init`, and again whenever the config is given a different one. What the api or the reader has changed since is left alone by a config whose value for this key is the same. |
-| `init?(ctx: ModuleContext<TData>): void`                                                            | Called when the grid is made, and again if it is put back in the page after being taken out. Keep the context to use later.                                                                                                 |
-| `destroy?(): void`                                                                                  | Called when the grid is taken out of the page: stop timers and close connections.                                                                                                                                           |
-| `provideColumns?(): ColumnDefs<TData>`                                                              | Columns the module owns, such as selection's checkbox column.                                                                                                                                                               |
-| `transformColumns?(columns: readonly ResolvedColumn<TData>[]): readonly ResolvedColumn<TData>[]`    | Rewrites the resolved columns, after every module has contributed its own.                                                                                                                                                  |
-| `headerSlot?(ctx: HeaderSlotContext<TData>): TemplateResult \| null`                                | Something to draw after a heading's text.                                                                                                                                                                                   |
-| `headerDecorator?(ctx: HeaderSlotContext<TData>): HeaderDecoration \| null`                         | Classes and attributes for a heading, and what pressing it does.                                                                                                                                                            |
-| `cellDecorator?(ctx: CellContext<TData>): CellDecoration \| null`                                   | Classes and attributes for a cell, and what to draw around its content.                                                                                                                                                     |
-| `cellContent?(ctx: CellContext<TData>): TemplateResult \| null`                                     | Takes over a cell's content, for the one cell being edited.                                                                                                                                                                 |
-| `rowDecorator?(ctx: RowContextInfo<TData>): RowDecoration \| null`                                  | Classes and attributes for a row, and what clicking it does.                                                                                                                                                                |
-| `onKeyDown?(event: KeyboardEvent): boolean`                                                         | Handles a key pressed inside the grid. Return true when handled, which stops later modules seeing it and prevents the browser default.                                                                                      |
-| `provideGridRole?(): GridRole`                                                                      | How the grid is announced. At most one installed module may say.                                                                                                                                                            |
-| `provideMultiSelection?(): boolean`                                                                 | Whether more than one thing can be selected at a time.                                                                                                                                                                      |
-| `provideSelectedRowIds?(): readonly string[]`                                                       | The selected rows, in the order they were selected.                                                                                                                                                                         |
-| `provideRowSort?(rows: readonly DisplayRow[], getNode: GetRowNode<TData>): readonly DisplayRow[]`   | Puts any list of rows in the order the grid shows them.                                                                                                                                                                     |
-| `provideRowFilter?(rows: readonly DisplayRow[], getNode: GetRowNode<TData>): readonly DisplayRow[]` | Drops from any list of rows the ones the grid is hiding.                                                                                                                                                                    |
-| `apiExtension?(): Record<string, unknown>`                                                          | Methods merged onto the GridApi, typed by declaration merging.                                                                                                                                                              |
-| `getState?(): TState`                                                                               | What to save. It is under the module's `id` in `api.getState()`.                                                                                                                                                            |
-| `setState?(state: TState): void`                                                                    | Takes back what `getState` gave.                                                                                                                                                                                            |
+| Method                                                                                              | Description                                                                                                                            |
+| --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `configure?(value: unknown): void`                                                                  | Takes the module's option: once before `init`, and again when it is given another.                                                     |
+| `init?(ctx: ModuleContext<TData>): void`                                                            | Called when the grid is made, and again if it is put back in the page after being taken out. Keep the context to use later.            |
+| `destroy?(): void`                                                                                  | Called when the grid is taken out of the page: stop timers and close connections.                                                      |
+| `provideColumns?(): ColumnDefs<TData>`                                                              | Columns the module owns, such as selection's checkbox column.                                                                          |
+| `transformColumns?(columns: readonly ResolvedColumn<TData>[]): readonly ResolvedColumn<TData>[]`    | Rewrites the resolved columns, after every module has contributed its own.                                                             |
+| `headerSlot?(ctx: HeaderSlotContext<TData>): TemplateResult \| null`                                | Something to draw after a heading's text.                                                                                              |
+| `headerDecorator?(ctx: HeaderSlotContext<TData>): HeaderDecoration \| null`                         | Classes and attributes for a heading, and what pressing it does.                                                                       |
+| `cellDecorator?(ctx: CellContext<TData>): CellDecoration \| null`                                   | Classes and attributes for a cell, and what to draw around its content.                                                                |
+| `cellContent?(ctx: CellContext<TData>): TemplateResult \| null`                                     | Takes over a cell's content, for the one cell being edited.                                                                            |
+| `rowDecorator?(ctx: RowContextInfo<TData>): RowDecoration \| null`                                  | Classes and attributes for a row, and what clicking it does.                                                                           |
+| `onKeyDown?(event: KeyboardEvent): boolean`                                                         | Handles a key pressed inside the grid. Return true when handled, which stops later modules seeing it and prevents the browser default. |
+| `provideGridRole?(): GridRole`                                                                      | How the grid is announced. At most one installed module may say.                                                                       |
+| `provideMultiSelection?(): boolean`                                                                 | Whether more than one thing can be selected at a time.                                                                                 |
+| `provideSelectedRowIds?(): readonly string[]`                                                       | The selected rows, in the order they were selected.                                                                                    |
+| `provideRowSort?(rows: readonly DisplayRow[], getNode: GetRowNode<TData>): readonly DisplayRow[]`   | Puts any list of rows in the order the grid shows them.                                                                                |
+| `provideRowFilter?(rows: readonly DisplayRow[], getNode: GetRowNode<TData>): readonly DisplayRow[]` | Drops from any list of rows the ones the grid is hiding.                                                                               |
+| `provideApi?(): object`                                                                             | The module's methods, which become `api.<id>`.                                                                                         |
+| `getState?(): TState`                                                                               | What to save. It is under the module's `id` in `api.getState()`.                                                                       |
+| `setState?(state: TState): void`                                                                    | Takes back what `getState` gave.                                                                                                       |
 
 <!-- /api -->
 
@@ -197,6 +209,7 @@ Only `id` is needed.
 
 | Name    | Type                                    | Description                                                                       |
 | ------- | --------------------------------------- | --------------------------------------------------------------------------------- |
+| `api`   | `GridApi<TData>`                        | The grid's api, with the methods of the other modules.                            |
 | `store` | `GridStore<TData>`                      | The rows the grid was given, and their data.                                      |
 | `rows`  | `ReadableSignal<readonly DisplayRow[]>` | The rows the grid shows, in order: filtered, sorted and grouped by the modules.   |
 | `focus` | `GridFocus`                             | Focus position and traversal. Core owns the mechanics; modules bind keys to them. |

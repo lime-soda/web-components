@@ -118,7 +118,7 @@ describe('all v1 modules together', () => {
   it('registers every module', async () => {
     const grid = await mount();
 
-    for (const id of ['tree', 'sort', 'filter', 'selection', 'cell-flash']) {
+    for (const id of ['tree', 'sort', 'filter', 'selection', 'cellFlash', 'treeSelection']) {
       expect(grid.api.getModule(id), id).toBeDefined();
     }
   });
@@ -126,24 +126,24 @@ describe('all v1 modules together', () => {
   describe('module state', () => {
     it('round-trips every module through getState and setState', async () => {
       const grid = await mount();
-      grid.api.setSortModel([{ colId: 'price', direction: 'asc' }]);
-      grid.api.setRowSelected('g0-i0', true);
-      grid.api.collapseAll();
+      grid.api.sort.setModel([{ colId: 'price', direction: 'asc' }]);
+      grid.api.selection.setSelected('g0-i0', true);
+      grid.api.tree.collapseAll();
       await settle();
 
       const saved = JSON.parse(JSON.stringify(grid.api.getState()));
 
-      grid.api.clearSort();
-      grid.api.clearSelection();
-      grid.api.expandAll();
+      grid.api.sort.clear();
+      grid.api.selection.clear();
+      grid.api.tree.expandAll();
       await settle();
 
       grid.api.setState(saved);
       await settle();
 
-      expect(grid.api.getSortModel()).toEqual([{ colId: 'price', direction: 'asc' }]);
-      expect(grid.api.getSelectedRows()).toEqual(['g0-i0']);
-      expect(grid.api.isExpanded('g0')).toBe(false);
+      expect(grid.api.sort.getModel()).toEqual([{ colId: 'price', direction: 'asc' }]);
+      expect(grid.api.selection.getRowIds()).toEqual(['g0-i0']);
+      expect(grid.api.tree.isExpanded('g0')).toBe(false);
     });
   });
 

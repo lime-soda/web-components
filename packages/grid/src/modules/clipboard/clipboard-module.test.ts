@@ -120,7 +120,7 @@ describe('ClipboardModule', () => {
     const filter = new FilterModule<Drink>();
     const { clipboard } = setup([sort, filter]);
 
-    filter.setFilter((row) => row.instrument.includes('Lime'));
+    filter.configure((row) => row.instrument.includes('Lime'));
     sort.setSortModel([{ colId: 'price', direction: 'asc' }]);
 
     const rows = lines(clipboard.toDelimitedText({ includeHeaders: false }));
@@ -186,7 +186,7 @@ describe('ClipboardModule', () => {
     const filter = new FilterModule<Drink>();
     const { clipboard } = setup([filter]);
 
-    filter.setFilter((row) => row.instrument.includes('Lime'));
+    filter.configure((row) => row.instrument.includes('Lime'));
 
     expect(
       lines(clipboard.toDelimitedText({ rows: 'filtered', includeHeaders: false })),
@@ -204,7 +204,7 @@ describe('ClipboardModule', () => {
     const { clipboard } = setup([sort, filter]);
 
     sort.setSortModel([{ colId: 'price', direction: 'desc' }]);
-    filter.setFilter((row) => row.instrument.includes('Lime'));
+    filter.configure((row) => row.instrument.includes('Lime'));
 
     const rows = lines(clipboard.toDelimitedText({ rows: 'all', includeHeaders: false }));
 
@@ -245,7 +245,7 @@ describe('ClipboardModule', () => {
     const { clipboard } = setup([filter, selection]);
 
     selection.setRowSelected('c', true); // Cola
-    filter.setFilter((row) => row.instrument.includes('Lime')); // hides it
+    filter.configure((row) => row.instrument.includes('Lime')); // hides it
 
     const rows = lines(clipboard.toDelimitedText({ rows: 'selected', includeHeaders: false }));
 

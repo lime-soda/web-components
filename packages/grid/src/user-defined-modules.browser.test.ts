@@ -14,7 +14,7 @@ import type {
 } from '@lime-soda/grid';
 import { ClipboardModule } from '@lime-soda/grid/clipboard';
 import { FilterModule } from '@lime-soda/grid/filter';
-import { SelectionModule } from '@lime-soda/grid/selection';
+import { SelectionModule, type SelectionApi } from '@lime-soda/grid/selection';
 import { TreeModule } from '@lime-soda/grid/tree';
 
 /**
@@ -31,19 +31,22 @@ interface Quote {
   parent?: string;
 }
 
+interface ColumnOrderApi {
+  reset(): void;
+}
+
 declare module '@lime-soda/grid' {
   interface GridOptions<TData> {
     columnOrder?: readonly string[];
   }
   interface GridApi<TData> {
-    setColumnOrder(order: readonly string[]): void;
+    readonly columnOrder: ColumnOrderApi;
   }
 }
 
 /** Puts columns in an order the application keeps. */
 class ColumnOrderModule implements GridModule<Quote> {
-  readonly id = 'column-order';
-  readonly optionKey = 'columnOrder';
+  readonly id = 'columnOrder';
   private order: readonly string[] = [];
   private context?: ModuleContext<Quote>;
 
@@ -56,11 +59,12 @@ class ColumnOrderModule implements GridModule<Quote> {
     this.context?.invalidate();
   }
 
-  apiExtension() {
-    return { setColumnOrder: (order: readonly string[]) => this.configure(order) };
+  provideApi(): ColumnOrderApi {
+    return { reset: () => this.context?.api.setOption('columnOrder', undefined) };
   }
 
   transformColumns(columns: readonly ResolvedColumn<Quote>[]) {
+    if (this.order.length === 0) return columns;
     const place = (column: ResolvedColumn<Quote>) => this.order.indexOf(column.colId);
     return [...columns].sort((a, b) => place(a) - place(b));
   }
@@ -82,9 +86,7 @@ class FilterBoxModule implements GridModule<Quote> {
       aria-label="Filter names"
       @input=${(event: Event) => {
         const text = (event.target as HTMLInputElement).value;
-        this.context
-          ?.getModule<FilterModule<Quote>>('filter')
-          ?.setFilter((row) => row.name.includes(text));
+        this.context?.api.setOption('filter', (row) => row.name.includes(text));
       }}
     />`;
   }
@@ -105,7 +107,7 @@ class OwnExpanderModule implements GridModule<Quote> {
     return {
       prefix: html`<button
         class="own-expander"
-        @click=${() => this.context?.getModule<TreeModule<Quote>>('tree')?.toggleExpanded(row.rowId)}
+        @click=${() => this.context?.api.tree.toggle(row.rowId)}
       >
         ${row.meta['isExpanded'] ? 'close' : 'open'}
       </button>`,
@@ -123,8 +125,8 @@ class OwnSelectionColumnModule implements GridModule<Quote> {
     this.context = context;
   }
 
-  private get selection(): SelectionModule<Quote> {
-    return this.context!.getModule<SelectionModule<Quote>>('selection')!;
+  private get selection(): SelectionApi {
+    return this.context!.api.selection;
   }
 
   provideColumns() {
@@ -133,7 +135,7 @@ class OwnSelectionColumnModule implements GridModule<Quote> {
 
   cellContent({ row, column }: CellContext<Quote>) {
     if (column.colId !== 'pick') return null;
-    return html`<button class="pick" @click=${() => this.selection.toggleRowSelected(row.rowId)}>
+    return html`<button class="pick" @click=${() => this.selection.toggle(row.rowId)}>
       ${this.selection.getRowState(row.rowId)}
     </button>`;
   }
@@ -244,7 +246,11 @@ it('adds a feature with its own config key and api method', async () => {
   const mounted = await mount([new ColumnOrderModule()], { columnOrder: ['price', 'name'] });
   expect(colIds(mounted)).toEqual(['price', 'name']);
 
-  mounted.api.setColumnOrder(['name', 'price']);
+  mounted.api.setOption('columnOrder', ['name', 'price']);
+  expect(colIds(mounted)).toEqual(['name', 'price']);
+
+  mounted.api.setOption('columnOrder', ['price', 'name']);
+  mounted.api.columnOrder.reset();
   expect(colIds(mounted)).toEqual(['name', 'price']);
 });
 
@@ -278,7 +284,7 @@ it("draws its own expander in place of the tree module's", async () => {
   findAll('.own-expander')[0]!.click();
   await settle();
 
-  expect(mounted.api.isExpanded('a')).toBe(true);
+  expect(mounted.api.tree.isExpanded('a')).toBe(true);
   expect(findAll('.own-expander')[0]!.textContent.trim()).toBe('close');
 });
 
@@ -292,7 +298,7 @@ it('draws its own selection column in place of the checkboxes', async () => {
   findAll('.pick')[1]!.click();
   await settle();
 
-  expect(mounted.api.getSelectedRows()).toEqual(['b']);
+  expect(mounted.api.selection.getRowIds()).toEqual(['b']);
   expect(findAll('.pick').map((button) => button.textContent.trim())).toEqual([
     'unchecked',
     'checked',
@@ -302,7 +308,7 @@ it('draws its own selection column in place of the checkboxes', async () => {
 it('feeds a built-in module, which does not know it by name', async () => {
   const mounted = await mount([new ClipboardModule<Quote>(), new OwnSelectionModule()]);
 
-  expect(mounted.api.getDataAsCsv({ includeHeaders: false })).toBe('Cola,99');
+  expect(mounted.api.clipboard.toCsv({ includeHeaders: false })).toBe('Cola,99');
 });
 
 it('reads the rows, follows their changes and moves focus', async () => {

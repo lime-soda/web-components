@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vite-plus/test';
 import '../layouts.js';
 import { GridController, type GridOptions } from '../controller/grid-controller.js';
+import type { FeatureOption } from '../api/types.js';
 import { CellFlashModule } from './cell-flash/index.js';
 import { ClipboardModule } from './clipboard/index.js';
 import { EditModule } from './edit/index.js';
@@ -62,11 +63,10 @@ const features: [key: string, first: unknown, second: unknown][] = [
 ];
 
 describe.each(features)('%s', (key, first, second) => {
-  const method = key.charAt(0).toUpperCase() + key.slice(1);
-  const read = (controller: GridController<Row>) =>
-    (controller.api as unknown as Record<string, () => unknown>)[`get${method}`]!();
+  const name = key as FeatureOption;
+  const read = (controller: GridController<Row>) => controller.api.getOption(name);
   const write = (controller: GridController<Row>, value: unknown) =>
-    (controller.api as unknown as Record<string, (value: unknown) => void>)[`set${method}`]!(value);
+    controller.api.setOption(name, value as never);
 
   it('is set by its key in the config', () => {
     const controller = create({ [key]: first });
@@ -76,7 +76,7 @@ describe.each(features)('%s', (key, first, second) => {
     expect(read(controller)).toEqual(second);
   });
 
-  it('is replaced by its setter on the api', () => {
+  it('is replaced by setOption', () => {
     const controller = create({ [key]: first });
     write(controller, second);
 
@@ -93,11 +93,21 @@ describe.each(features)('%s', (key, first, second) => {
     expect(read(controller)).toEqual(second);
   });
 
+  it.skipIf(key.startsWith('tree'))('goes back to its defaults when given nothing', () => {
+    const controller = create({ [key]: first });
+    write(controller, undefined);
+
+    expect(read(controller)).toBeUndefined();
+  });
+
   // The keyboard is core, so there is no module to leave out.
   it.skipIf(key === 'keyboard')('is refused when its module is not installed', () => {
     expect(() =>
       create({ modules: [], tree: undefined, treeSelection: undefined, [key]: first } as never),
     ).toThrow(`The grid option "${key}" is set, but nothing uses it.`);
+
+    const without = create({ modules: [], tree: undefined, treeSelection: undefined } as never);
+    expect(() => write(without, first)).toThrow(`"${key}" is set, but nothing uses it.`);
   });
 });
 
@@ -106,9 +116,25 @@ it('refuses a misspelt option, when first set and later', () => {
   expect(() => create().setOptions({ rowHieght: 20 } as never)).toThrow('"rowHieght"');
 });
 
-it('refuses two modules with the same option', () => {
-  const other = { id: 'other', optionKey: 'sort' };
-  expect(() => create({ modules: [...everyModule(), other] })).toThrow('"sort"');
+it('refuses an option of the grid itself through the api', () => {
+  const { api } = create();
+  expect(() => api.setOption('rowHeight' as FeatureOption, undefined)).toThrow(
+    'Set it in gridOptions',
+  );
+});
+
+it.each(['rowHeight', 'columns', 'refresh', 'setOption'])(
+  'refuses a module called "%s", which is something else already',
+  (id) => {
+    expect(() => create({ modules: [...everyModule(), { id }] })).toThrow(`"${id}"`);
+  },
+);
+
+it('gives a module the api to work the others with', () => {
+  const init = vi.fn();
+  const controller = create({ modules: [...everyModule(), { id: 'mine', init }] });
+
+  expect(init.mock.calls[0]![0].api).toBe(controller.api);
 });
 
 it('says what the tree modules need when they are given nothing', () => {
@@ -124,32 +150,32 @@ it('rebuilds the tree when what makes a row a child changes', () => {
     );
   expect(depths()).toEqual({ a: 0, b: 1, c: 0 });
 
-  controller.api.setTree({ getParentId: byRegion, defaultExpanded: true });
+  controller.api.setOption('tree', { getParentId: byRegion, defaultExpanded: true });
   expect(depths()).toEqual({ a: 0, b: 0, c: 1 });
 });
 
 it('keeps an editor open through a change of settings that still allows it', () => {
   const controller = create({ edit: { editable: true } });
-  controller.api.startEditingCell('a', 'name');
+  controller.api.edit.start('a', 'name');
 
-  controller.api.setEdit({ editable: true, editOnTyping: false });
-  expect(controller.api.getEditingCell()).toEqual({ rowId: 'a', colId: 'name' });
+  controller.api.setOption('edit', { editable: true, editOnTyping: false });
+  expect(controller.api.edit.getCell()).toEqual({ rowId: 'a', colId: 'name' });
 
-  controller.api.setEdit({ editable: false });
-  expect(controller.api.getEditingCell()).toBeNull();
+  controller.api.setOption('edit', { editable: false });
+  expect(controller.api.edit.getCell()).toBeNull();
 });
 
 it('says several rows can be selected when no mode is given', () => {
   const controller = create();
   expect(controller.registry.multiSelectable()).toBe(true);
 
-  controller.api.setSelection({ mode: 'single' });
+  controller.api.setOption('selection', { mode: 'single' });
   expect(controller.registry.multiSelectable()).toBe(false);
 });
 
 it('gives a module its settings once when they do not change', () => {
   const configure = vi.fn();
-  const module = { id: 'mine', optionKey: 'mine', configure };
+  const module = { id: 'mine', configure };
   const options = { modules: [...everyModule(), module], mine: { a: 1 } } as never;
   create(options).setOptions({ mine: { a: 1 } } as never);
 

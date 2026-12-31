@@ -13,6 +13,18 @@ import type {
   SortModuleOptions,
 } from './sort-module.js';
 
+/** Sorting from code, as `api.sort`. */
+export interface SortApi {
+  /** The columns sorted by, first one first. */
+  getModel(): readonly SortModelEntry[];
+  /** Sorts by these columns, first one first. */
+  setModel(model: readonly SortModelEntry[]): void;
+  /** Goes back to the order the rows were given in. */
+  clear(): void;
+  /** Sorts again by the values the rows have now. */
+  refresh(): void;
+}
+
 /** Column options this module adds. They exist only when it is imported. */
 declare module '../../index.js' {
   interface ColumnDef<TData, TValue> {
@@ -36,18 +48,8 @@ declare module '../../index.js' {
   }
 
   interface GridApi<TData> {
-    /** The sort settings. */
-    getSort(): Readonly<SortModuleOptions>;
-    /** Replaces the settings, as `sort` in the grid options does. */
-    setSort(options: SortModuleOptions): void;
-    /** The columns sorted by, first one first. */
-    getSortModel(): readonly SortModelEntry[];
-    /** Sorts by these columns, first one first. */
-    setSortModel(model: readonly SortModelEntry[]): void;
-    /** Goes back to the order the rows were given in. */
-    clearSort(): void;
-    /** Re-sorts against current values, leaving the sort model as it is. */
-    refreshSort(): void;
+    /** Sorting from code. */
+    readonly sort: SortApi;
   }
 }
 

@@ -20,7 +20,8 @@ The colours and the length are tokens: `--grid-flash-up`, `--grid-flash-down`,
 
 ## Options
 
-Set under `cellFlash` in the grid options, or with `setCellFlash`.
+Set under `cellFlash` in the grid options, or with
+[`api.setOption('cellFlash', …)`](./modules.md#settings).
 
 <!-- api type CellFlashModuleOptions modules/cell-flash -->
 
@@ -40,16 +41,5 @@ Set under `cellFlash` in the grid options, or with `setCellFlash`.
 | Name               | Type      | Description                                                                     |
 | ------------------ | --------- | ------------------------------------------------------------------------------- |
 | `enableCellFlash?` | `boolean` | Set false to stop this column flashing. Useful when a renderer animates itself. |
-
-<!-- /api -->
-
-## Methods
-
-<!-- api type GridApi modules/cell-flash -->
-
-| Method                                                | Description                                                     |
-| ----------------------------------------------------- | --------------------------------------------------------------- |
-| `getCellFlash(): Readonly<CellFlashModuleOptions>`    | The flash settings.                                             |
-| `setCellFlash(options: CellFlashModuleOptions): void` | Replaces the settings, as `cellFlash` in the grid options does. |
 
 <!-- /api -->

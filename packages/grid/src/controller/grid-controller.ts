@@ -1,5 +1,5 @@
 import type { GridOptions } from '../index.js';
-import type { CoreGridApi, GridApi, GridState } from '../api/types.js';
+import type { CoreGridApi, FeatureOption, GridApi, GridState } from '../api/types.js';
 import { resolveColumns } from '../columns/resolve-columns.js';
 import type { ColumnDefs, ColumnResolutionOptions, ResolvedColumn } from '../columns/types.js';
 import type { FocusController } from './focus-controller.js';
@@ -79,7 +79,7 @@ export class GridController<TData = unknown> {
   private readonly optionsSignal: WritableSignal<GridOptions<TData>>;
   private readonly containerSignal: WritableSignal<{ width: number; height: number }>;
   readonly keyboard: KeyboardNavigation<TData>;
-  private keyboardOptions: KeyboardOptions<TData>;
+  private keyboardOptions: KeyboardOptions<TData> | undefined;
   private readonly dispatcher: (type: string, detail: unknown) => void;
 
   constructor(options: GridOptions<TData>, dispatch: (type: string, detail: unknown) => void) {
@@ -117,17 +117,19 @@ export class GridController<TData = unknown> {
 
     for (const module of options.modules ?? []) this.registry.register(module);
     this.assertOptionsHaveOwners(options);
+    // Before the modules start, as each is given it.
+    this.api = this.createApi();
+    this.registry.api = this.api;
     this.registry.configure(asRecord(options));
     this.registry.start();
 
-    this.keyboardOptions = options.keyboard ?? {};
+    this.keyboardOptions = options.keyboard;
     this.keyboard = new KeyboardNavigation(
       this.registry.focus,
       this.pipeline,
-      () => this.keyboardOptions,
+      () => this.keyboardOptions ?? {},
     );
 
-    this.api = this.createApi();
     this.syncViewport();
   }
 
@@ -149,7 +151,7 @@ export class GridController<TData = unknown> {
     this.assertOptionsHaveOwners(next);
     // As for a module's: only a different value replaces what the api has set.
     if ('keyboard' in next && !sameSettings(next.keyboard, this.options.keyboard)) {
-      this.keyboardOptions = next.keyboard ?? {};
+      this.keyboardOptions = next.keyboard;
     }
     const merged = { ...this.optionsSignal.get(), ...next };
     this.optionsSignal.set(merged);
@@ -166,11 +168,16 @@ export class GridController<TData = unknown> {
    */
   private assertOptionsHaveOwners(options: Partial<GridOptions<TData>>): void {
     for (const [key, value] of Object.entries(options)) {
-      if (value === undefined || key in CORE_OPTIONS || this.registry.takesOption(key)) continue;
-      throw new Error(
-        `The grid option "${key}" is set, but nothing uses it. Add the module it belongs to, or check the spelling.`,
-      );
+      if (value === undefined || key in CORE_OPTIONS) continue;
+      this.assertHasOwner(key);
     }
+  }
+
+  private assertHasOwner(key: string): void {
+    if (this.registry.takesOption(key)) return;
+    throw new Error(
+      `The grid option "${key}" is set, but nothing uses it. Add the module it belongs to, or check the spelling.`,
+    );
   }
 
   /** Called by the host's ResizeObserver. */
@@ -228,9 +235,21 @@ export class GridController<TData = unknown> {
       },
       getRow: (id) => this.pipeline.store.getRow(id),
       getRowCount: () => this.pipeline.store.size,
-      getKeyboard: () => this.keyboardOptions,
-      setKeyboard: (options) => {
-        this.keyboardOptions = options;
+      // The registry knows options by name alone, and the types say what each holds.
+      getOption: <K extends FeatureOption>(name: K) =>
+        (name === 'keyboard' ? this.keyboardOptions : this.registry.getOption(name)) as
+          | GridOptions<TData>[K]
+          | undefined,
+      setOption: (name, value) => {
+        if (name === 'keyboard') {
+          this.keyboardOptions = value as KeyboardOptions<TData> | undefined;
+          return;
+        }
+        if (name in CORE_OPTIONS) {
+          throw new Error(`"${name}" is not the option of a feature. Set it in gridOptions.`);
+        }
+        this.assertHasOwner(name);
+        this.registry.setOption(name, value);
       },
       setColumnDefs: (columns) => this.setOptions({ columns }),
       getColumns: () => this.columns.get(),
@@ -244,14 +263,12 @@ export class GridController<TData = unknown> {
       setState: (state) => this.registry.setState(state as Record<string, unknown>),
     };
 
-    // Module methods are merged in, never allowed to shadow a core method.
-    const extensions = this.registry.apiExtensions();
-    for (const [key, value] of Object.entries(extensions)) {
-      if (key in core) {
-        throw new Error(`A module tried to override the core GridApi method "${key}".`);
+    for (const { id } of this.options.modules ?? []) {
+      if (id in core || id in CORE_OPTIONS) {
+        throw new Error(`A module cannot be called "${id}", which the grid uses itself.`);
       }
-      (core as unknown as Record<string, unknown>)[key] = value;
     }
+    Object.assign(core, this.registry.moduleApis());
 
     // The cast is the accepted cost of typing module methods by declaration
     // merging: whether they exist is a runtime fact about which modules were

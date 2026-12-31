@@ -1,3 +1,4 @@
+import type { TreeApi } from './index.js';
 import { defineIcon } from '@lime-soda/icon';
 import * as tokens from '@lime-soda/tokens/grid';
 import { css, html } from 'lit';
@@ -42,7 +43,6 @@ export interface TreeModuleOptions<TData = unknown> extends TreeIndexOptions<TDa
  */
 export class TreeModule<TData = unknown> implements GridModule<TData, string[]> {
   readonly id = 'tree';
-  readonly optionKey = 'tree';
 
   /** Forwarded across every shadow boundary, so page CSS can reach these. */
   readonly parts = ['tree-expander'];
@@ -90,7 +90,7 @@ export class TreeModule<TData = unknown> implements GridModule<TData, string[]> 
     };
   }
 
-  // -- Public API, exposed on GridApi via apiExtension ------------------------
+  // -- Public API, exposed as `api.tree` ----------------------------------
 
   isExpanded(id: string): boolean {
     return this.expanded.has(id);
@@ -136,16 +136,14 @@ export class TreeModule<TData = unknown> implements GridModule<TData, string[]> 
     this.onExpansionChanged(state);
   }
 
-  apiExtension(): Record<string, unknown> {
+  provideApi(): TreeApi {
     return {
-      getTree: () => this.options,
-      setTree: (options: TreeModuleOptions<TData>) => this.configure(options),
-      isExpanded: (id: string) => this.isExpanded(id),
-      setExpanded: (id: string, expanded: boolean) => this.setExpanded(id, expanded),
-      toggleExpanded: (id: string) => this.toggleExpanded(id),
+      isExpanded: (id) => this.isExpanded(id),
+      setExpanded: (id, expanded) => this.setExpanded(id, expanded),
+      toggle: (id) => this.toggleExpanded(id),
       expandAll: () => this.expandAll(),
       collapseAll: () => this.collapseAll(),
-      getPath: (id: string) => this.getPath(id),
+      getPath: (id) => this.getPath(id),
     };
   }
 

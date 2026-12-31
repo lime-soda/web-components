@@ -1,3 +1,4 @@
+import type { EditApi } from './index.js';
 import * as tokens from '@lime-soda/tokens/grid';
 import { type TemplateResult, css } from 'lit';
 import { ref } from 'lit/directives/ref.js';
@@ -112,7 +113,6 @@ const DEFAULT_EDITORS: Record<ColumnValueType, string> = {
  */
 export class EditModule<TData = unknown> implements GridModule<TData> {
   readonly id = 'edit';
-  readonly optionKey = 'edit';
   readonly parts = ['cell-editor'];
   readonly styles = css`
     :host([data-editing][aria-invalid][data-focused]) {
@@ -320,13 +320,11 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
     }
   }
 
-  apiExtension(): Record<string, unknown> {
+  provideApi(): EditApi {
     return {
-      getEdit: () => this.options,
-      setEdit: (options: EditModuleOptions) => this.configure(options),
-      startEditingCell: (rowId: string, colId: string) => this.startEditing(rowId, colId),
-      stopEditing: (commit = true) => this.stopEditing(commit),
-      getEditingCell: () => this.getEditingCell(),
+      start: (rowId, colId) => this.startEditing(rowId, colId),
+      stop: (commit = true) => this.stopEditing(commit),
+      getCell: () => this.getEditingCell(),
     };
   }
 

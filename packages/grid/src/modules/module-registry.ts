@@ -1,3 +1,4 @@
+import type { GridApi } from '../index.js';
 import { spannedColumns } from '../columns/col-span.js';
 import { type CSSResultGroup, type CSSResultOrNative, type TemplateResult, unsafeCSS } from 'lit';
 import type { ColumnDefs, ResolvedColumn } from '../columns/types.js';
@@ -31,6 +32,9 @@ export interface ModuleRegistryOptions<TData> {
  * and SelectionPlugin by name and so could not be shipped without them.
  */
 export class ModuleRegistry<TData = unknown> {
+  /** Set by the controller before {@link start}. It is made of what the modules here provide. */
+  api: GridApi<TData> | undefined;
+
   private readonly modules = new Map<string, GridModule<TData>>();
   private readonly teardowns = new Map<string, (() => void)[]>();
   private order: string[] = [];
@@ -84,11 +88,6 @@ export class ModuleRegistry<TData = unknown> {
     if (this.modules.has(module.id)) {
       throw new Error(`Module "${module.id}" is already registered.`);
     }
-    if (module.optionKey !== undefined && this.takesOption(module.optionKey)) {
-      throw new Error(
-        `Module "${module.id}" uses the grid option "${module.optionKey}", which another module already does.`,
-      );
-    }
     this.modules.set(module.id, module);
     this.cachedModuleParts = undefined;
 
@@ -105,9 +104,20 @@ export class ModuleRegistry<TData = unknown> {
     return this.modules.get(id) as T | undefined;
   }
 
-  /** Whether an installed module is configured by this key. */
+  /** Whether an installed module has an option of this name. */
   takesOption(key: string): boolean {
-    return [...this.modules.values()].some((module) => module.optionKey === key);
+    return this.modules.get(key)?.configure !== undefined;
+  }
+
+  /** A module's option as it is now, whichever way it was last set. */
+  getOption(key: string): unknown {
+    return this.settings.get(key);
+  }
+
+  /** Gives a module its option from the api. */
+  setOption(key: string, value: unknown): void {
+    this.settings.set(key, value);
+    this.modules.get(key)?.configure?.(value);
   }
 
   /**
@@ -118,17 +128,19 @@ export class ModuleRegistry<TData = unknown> {
    * Compared by content, because a config is often written out afresh each time.
    */
   configure(options: Readonly<Record<string, unknown>>): void {
-    for (const module of this.modules.values()) {
-      const key = module.optionKey;
-      if (key === undefined || !(key in options)) continue;
+    for (const key of this.modules.keys()) {
+      if (!(key in options) || !this.takesOption(key)) continue;
       if (this.configured.has(key) && sameSettings(this.configured.get(key), options[key]))
         continue;
       this.configured.set(key, options[key]);
-      module.configure?.(options[key]);
+      this.setOption(key, options[key]);
     }
   }
 
+  /** What the config last gave each module. */
   private readonly configured = new Map<string, unknown>();
+  /** What each module has now, which the api may have changed since. */
+  private readonly settings = new Map<string, unknown>();
 
   start(): void {
     if (this.started) return;
@@ -234,8 +246,14 @@ export class ModuleRegistry<TData = unknown> {
     return false;
   }
 
-  apiExtensions(): Record<string, unknown> {
-    return Object.assign({}, ...this.each((module) => module.apiExtension?.() ?? {}));
+  /** Each module's methods, by its id. */
+  moduleApis(): Record<string, object> {
+    const apis: Record<string, object> = {};
+    for (const module of this.modules.values()) {
+      const api = module.provideApi?.();
+      if (api) apis[module.id] = api;
+    }
+    return apis;
   }
 
   /**
@@ -276,6 +294,7 @@ export class ModuleRegistry<TData = unknown> {
     this.teardowns.set(module.id, teardowns);
 
     const context: ModuleContext<TData> = {
+      api: this.api!,
       store: this.options.pipeline.store,
       rows: this.options.pipeline.projector.rows,
       focus: this.focus,
@@ -333,10 +352,6 @@ export class ModuleRegistry<TData = unknown> {
     return ids
       .map((id) => this.modules.get(id))
       .filter((m): m is GridModule<TData> => m !== undefined);
-  }
-
-  private each<T>(fn: (module: GridModule<TData>) => T): T[] {
-    return this.orderedModules().map(fn);
   }
 
   private collect<T>(fn: (module: GridModule<TData>) => T | null | undefined): T[] {

@@ -18,7 +18,6 @@ export type RowFilter<TData = unknown> = (row: TData) => boolean;
  */
 export class FilterModule<TData = unknown> implements GridModule<TData> {
   readonly id = 'filter';
-  readonly optionKey = 'filter';
 
   private context?: ModuleContext<TData>;
   private filter: RowFilter<TData> | null = null;
@@ -28,8 +27,12 @@ export class FilterModule<TData = unknown> implements GridModule<TData> {
     context.addStage(this.createStage());
   }
 
-  configure(filter: RowFilter<TData> | null | undefined): void {
-    this.setFilter(filter ?? null);
+  configure(option: RowFilter<TData> | null | undefined): void {
+    const filter = option ?? null;
+    if (filter === this.filter) return;
+    this.filter = filter;
+    this.context?.invalidate();
+    this.context?.dispatch('ls-grid-filter-changed', { active: filter !== null });
   }
 
   private createStage(): ProjectionStage<TData> {
@@ -43,24 +46,6 @@ export class FilterModule<TData = unknown> implements GridModule<TData> {
         return dependencies();
       },
       run: (rows, ctx) => this.provideRowFilter(rows, ctx.store.getRowNode.bind(ctx.store)),
-    };
-  }
-
-  getFilter(): RowFilter<TData> | null {
-    return this.filter;
-  }
-
-  setFilter(filter: RowFilter<TData> | null): void {
-    if (filter === this.filter) return;
-    this.filter = filter;
-    this.context?.invalidate();
-    this.context?.dispatch('ls-grid-filter-changed', { active: filter !== null });
-  }
-
-  apiExtension(): Record<string, unknown> {
-    return {
-      getFilter: () => this.getFilter(),
-      setFilter: (filter: RowFilter<TData> | null) => this.setFilter(filter),
     };
   }
 

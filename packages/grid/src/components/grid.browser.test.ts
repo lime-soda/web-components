@@ -235,15 +235,17 @@ describe('<ls-grid>', () => {
       expect(header.getAttribute('data-flag')).toBe('true');
     });
 
-    it('merges a module method onto the api', async () => {
+    it('puts the methods of a module on the api, under its id', async () => {
       const module: GridModule<Quote> = {
         id: 'counter',
-        apiExtension: () => ({ countRows: () => 42 }),
+        provideApi: () => ({ countRows: () => 42 }),
       };
 
       const grid = await mount({ modules: [module] });
 
-      expect((grid.api as unknown as { countRows(): number }).countRows()).toBe(42);
+      expect(
+        (grid.api as unknown as { counter: { countRows(): number } }).counter.countRows(),
+      ).toBe(42);
     });
   });
 
@@ -318,8 +320,8 @@ describe('<ls-grid>', () => {
         const { api } = grid;
         const scroller = grid.shadowRoot!.querySelector('.scroller') as HTMLElement;
         const home = grid.parentElement!;
-        api.setSortModel([{ colId: 'price', direction: 'asc' }]);
-        api.setRowsSelected(['q2', 'q399'], true);
+        api.sort.setModel([{ colId: 'price', direction: 'asc' }]);
+        api.selection.setSelected(['q2', 'q399'], true);
         // The grid knows where it is once told, which a busy browser is slow to do.
         const told = new Promise((done) =>
           scroller.addEventListener('scroll', done, { once: true }),
@@ -339,14 +341,14 @@ describe('<ls-grid>', () => {
 
         expect(calls).toEqual(['init', 'destroy', 'init']);
         expect(grid.api).toBe(api);
-        expect(api.getSortModel()).toEqual([{ colId: 'price', direction: 'asc' }]);
-        expect(api.getSelectedRows()).toEqual(['q2']);
+        expect(api.sort.getModel()).toEqual([{ colId: 'price', direction: 'asc' }]);
+        expect(api.selection.getRowIds()).toEqual(['q2']);
         expect([scroller.scrollLeft, scroller.scrollTop]).toEqual(scrolled);
 
         // Drawn from the feed again, and measured again.
         api.applyTransaction({ update: [{ id: 'q0', instrument: 'INS0', price: 999 }] });
         scroller.scrollTo(0, 0);
-        api.setSortModel([{ colId: 'price', direction: 'desc' }]);
+        api.sort.setModel([{ colId: 'price', direction: 'desc' }]);
         await waitFor(() => rowText(firstRow(grid)).includes('999.00'), {
           description: 'an update to reach the grid',
         });
@@ -522,7 +524,7 @@ describe('with no rows to show', () => {
     const grid = await mount({ layout, modules: [new FilterModule<Quote>()] });
     expect(message(grid)).toBeNull();
 
-    grid.api.setFilter(() => false);
+    grid.api.setOption('filter', () => false);
     await settle();
 
     expect(headings(grid)).toHaveLength(2);
@@ -530,7 +532,7 @@ describe('with no rows to show', () => {
     const results = await axe.run(grid, { rules: { 'color-contrast': { enabled: false } } });
     expect(results.violations.map((violation) => violation.id)).toEqual([]);
 
-    grid.api.setFilter(null);
+    grid.api.setOption('filter', null);
     await settle();
 
     expect(message(grid)).toBeNull();

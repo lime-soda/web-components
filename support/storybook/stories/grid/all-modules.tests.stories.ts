@@ -151,7 +151,7 @@ export const FilteringKeepsTheGroupAMatchLivesIn: Story = {
     // A child without its heading is an orphan on screen: the reader cannot see
     // what it belongs to.
     await gridReady(canvasElement);
-    gridIn(canvasElement).api.setFilter((row) => row.name === 'Item 1.2');
+    gridIn(canvasElement).api.setOption('filter', (row) => row.name === 'Item 1.2');
     await gridReady(canvasElement);
 
     await expect(rowNames(canvasElement)).toEqual(['Group 1', 'Item 1.2']);
@@ -163,7 +163,7 @@ export const TickingAGroupTakesOnlyWhatTheFilterLeft: Story = {
     // Selecting a group selects what the reader can see under it, not the rows
     // a filter has taken away.
     await gridReady(canvasElement);
-    gridIn(canvasElement).api.setFilter((row) => row.name === 'Item 0.1');
+    gridIn(canvasElement).api.setOption('filter', (row) => row.name === 'Item 0.1');
     await gridReady(canvasElement);
 
     await userEvent.click(getAllByRole(canvasElement, 'checkbox')[1]!);

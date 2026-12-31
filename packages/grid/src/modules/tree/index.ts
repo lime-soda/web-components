@@ -5,6 +5,22 @@ export type { TreeModuleOptions } from './tree-module.js';
 
 import type { TreeModuleOptions } from './tree-module.js';
 
+/** Opening and closing rows from code, as `api.tree`. */
+export interface TreeApi {
+  /** Whether a row is expanded. */
+  isExpanded(id: string): boolean;
+  /** Expands or collapses a row. */
+  setExpanded(id: string, expanded: boolean): void;
+  /** Expands a collapsed row, and collapses an expanded one. */
+  toggle(id: string): void;
+  /** Expands every row that has children. */
+  expandAll(): void;
+  /** Collapses every row. */
+  collapseAll(): void;
+  /** Ancestor ids from root down to the row's parent. */
+  getPath(id: string): readonly string[];
+}
+
 /**
  * Importing this module makes its methods appear on the grid's api. Without the
  * import they do not exist, and do not type-check.
@@ -16,22 +32,8 @@ declare module '../../index.js' {
   }
 
   interface GridApi<TData> {
-    /** The tree settings. */
-    getTree(): Readonly<TreeModuleOptions<TData>>;
-    /** Replaces the settings, as `tree` in the grid options does. */
-    setTree(options: TreeModuleOptions<TData>): void;
-    /** Whether a row is expanded. */
-    isExpanded(id: string): boolean;
-    /** Expands or collapses a row. */
-    setExpanded(id: string, expanded: boolean): void;
-    /** Expands a collapsed row, and collapses an expanded one. */
-    toggleExpanded(id: string): void;
-    /** Expands every row that has children. */
-    expandAll(): void;
-    /** Collapses every row. */
-    collapseAll(): void;
-    /** Ancestor ids from root down to the row's parent. */
-    getPath(id: string): readonly string[];
+    /** Opening and closing rows from code. */
+    readonly tree: TreeApi;
   }
 }
 

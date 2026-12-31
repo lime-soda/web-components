@@ -15,11 +15,11 @@ column to the sort. Enter and Space do the same on a focused heading.
 ## From code
 
 ```ts
-grid.api.setSortModel([
+grid.api.sort.setModel([
   { colId: 'sector', direction: 'asc' },
   { colId: 'price', direction: 'desc' },
 ]);
-grid.api.clearSort();
+grid.api.sort.clear();
 
 grid.addEventListener('ls-grid-sort-changed', ({ detail }) => console.log(detail.model));
 ```
@@ -31,7 +31,7 @@ could read or click them. The order is worked out again when rows are added or r
 the sort changes, and when you ask:
 
 ```ts
-grid.api.refreshSort();
+grid.api.sort.refresh();
 ```
 
 For data that rarely changes, let rows move:
@@ -55,7 +55,7 @@ const rating: ColumnDef<Quote, string> = {
 
 ## Options
 
-Set under `sort` in the grid options, or with `setSort`.
+Set under `sort` in the grid options, or with [`api.setOption('sort', …)`](./modules.md#settings).
 
 <!-- api type SortModuleOptions modules/sort -->
 
@@ -81,16 +81,16 @@ Set under `sort` in the grid options, or with `setSort`.
 
 ## Methods
 
-<!-- api type GridApi modules/sort -->
+On `grid.api.sort`:
 
-| Method                                                 | Description                                                       |
-| ------------------------------------------------------ | ----------------------------------------------------------------- |
-| `getSort(): Readonly<SortModuleOptions>`               | The sort settings.                                                |
-| `setSort(options: SortModuleOptions): void`            | Replaces the settings, as `sort` in the grid options does.        |
-| `getSortModel(): readonly SortModelEntry[]`            | The columns sorted by, first one first.                           |
-| `setSortModel(model: readonly SortModelEntry[]): void` | Sorts by these columns, first one first.                          |
-| `clearSort(): void`                                    | Goes back to the order the rows were given in.                    |
-| `refreshSort(): void`                                  | Re-sorts against current values, leaving the sort model as it is. |
+<!-- api type SortApi modules/sort -->
+
+| Method                                             | Description                                    |
+| -------------------------------------------------- | ---------------------------------------------- |
+| `getModel(): readonly SortModelEntry[]`            | The columns sorted by, first one first.        |
+| `setModel(model: readonly SortModelEntry[]): void` | Sorts by these columns, first one first.       |
+| `clear(): void`                                    | Goes back to the order the rows were given in. |
+| `refresh(): void`                                  | Sorts again by the values the rows have now.   |
 
 <!-- /api -->
 

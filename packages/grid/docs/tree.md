@@ -55,7 +55,7 @@ Rows are sorted within their parent. To select a whole group by its heading, see
 
 ## Options
 
-Set under `tree` in the grid options, or with `setTree`.
+Set under `tree` in the grid options, or with [`api.setOption('tree', …)`](./modules.md#settings).
 
 <!-- api type TreeModuleOptions modules/tree -->
 
@@ -72,18 +72,18 @@ Set under `tree` in the grid options, or with `setTree`.
 
 ## Methods
 
-<!-- api type GridApi modules/tree -->
+On `grid.api.tree`:
 
-| Method                                             | Description                                                |
-| -------------------------------------------------- | ---------------------------------------------------------- |
-| `getTree(): Readonly<TreeModuleOptions<TData>>`    | The tree settings.                                         |
-| `setTree(options: TreeModuleOptions<TData>): void` | Replaces the settings, as `tree` in the grid options does. |
-| `isExpanded(id: string): boolean`                  | Whether a row is expanded.                                 |
-| `setExpanded(id: string, expanded: boolean): void` | Expands or collapses a row.                                |
-| `toggleExpanded(id: string): void`                 | Expands a collapsed row, and collapses an expanded one.    |
-| `expandAll(): void`                                | Expands every row that has children.                       |
-| `collapseAll(): void`                              | Collapses every row.                                       |
-| `getPath(id: string): readonly string[]`           | Ancestor ids from root down to the row's parent.           |
+<!-- api type TreeApi modules/tree -->
+
+| Method                                             | Description                                             |
+| -------------------------------------------------- | ------------------------------------------------------- |
+| `isExpanded(id: string): boolean`                  | Whether a row is expanded.                              |
+| `setExpanded(id: string, expanded: boolean): void` | Expands or collapses a row.                             |
+| `toggle(id: string): void`                         | Expands a collapsed row, and collapses an expanded one. |
+| `expandAll(): void`                                | Expands every row that has children.                    |
+| `collapseAll(): void`                              | Collapses every row.                                    |
+| `getPath(id: string): readonly string[]`           | Ancestor ids from root down to the row's parent.        |
 
 <!-- /api -->
 

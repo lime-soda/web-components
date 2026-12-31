@@ -13,6 +13,31 @@ export type {
   SelectionMembershipProvider,
 } from './membership.js';
 
+/** Selecting rows from code, as `api.selection`. */
+export interface SelectionApi {
+  /** Ids of the selected rows, in the order they were selected. */
+  getRowIds(): readonly string[];
+  /** How many rows are selected. */
+  getCount(): number;
+  /** Whether a row is selected. A heading is only when every row it stands for is. */
+  isSelected(rowId: string): boolean;
+  /**
+   * What the row's checkbox shows: `checked`, `indeterminate` or `unchecked`.
+   *
+   * Only ever 'indeterminate' with a membership module installed, since a
+   * flat row is either selected or it is not.
+   */
+  getRowState(rowId: string): SelectionState;
+  /** Selects or deselects a row, or several as one change. */
+  setSelected(rowIds: string | readonly string[], selected: boolean): void;
+  /** Selects the row if it is not selected, and deselects it if it is. */
+  toggle(rowId: string): void;
+  /** Selects every row the grid shows, so not those that are filtered out. */
+  selectAll(): void;
+  /** Deselects every row. */
+  clear(): void;
+}
+
 declare module '../../index.js' {
   interface GridState {
     /** The selected row ids. */
@@ -20,33 +45,8 @@ declare module '../../index.js' {
   }
 
   interface GridApi<TData> {
-    /** The selection settings. For the rows, use `getSelectedRows`. */
-    getSelection(): Readonly<SelectionModuleOptions>;
-    /** Replaces the settings, as `selection` in the grid options does. */
-    setSelection(options: SelectionModuleOptions): void;
-    /** True only when every id the row stands for is selected. */
-    isRowSelected(rowId: string): boolean;
-    /**
-     * 'checked' | 'indeterminate' | 'unchecked'.
-     *
-     * Only ever 'indeterminate' with a membership module installed, since a
-     * flat row is either selected or it is not.
-     */
-    getRowSelectionState(rowId: string): SelectionState;
-    /** Ids of the selected rows, in the order they were selected. */
-    getSelectedRows(): readonly string[];
-    /** How many rows are selected. */
-    getSelectedCount(): number;
-    /** Selects or deselects one row. */
-    setRowSelected(rowId: string, selected: boolean): void;
-    /** Selects or deselects several rows as one change. */
-    setRowsSelected(rowIds: readonly string[], selected: boolean): void;
-    /** Selects the row if it is not selected, and deselects it if it is. */
-    toggleRowSelected(rowId: string): void;
-    /** Selects every row in the current projection, so filters are respected. */
-    selectAll(): void;
-    /** Deselects every row. */
-    clearSelection(): void;
+    /** Selecting rows from code. */
+    readonly selection: SelectionApi;
   }
 }
 

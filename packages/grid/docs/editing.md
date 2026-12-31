@@ -134,7 +134,7 @@ not a value, so that nothing is. When a value is refused, `this.invalid` is `tru
 
 ## Options
 
-Set under `edit` in the grid options, or with `setEdit`.
+Set under `edit` in the grid options, or with [`api.setOption('edit', …)`](./modules.md#settings).
 
 <!-- api type EditModuleOptions modules/edit -->
 
@@ -160,15 +160,15 @@ Set under `edit` in the grid options, or with `setEdit`.
 
 ## Methods
 
-<!-- api type GridApi modules/edit -->
+On `grid.api.edit`:
 
-| Method                                                    | Description                                                         |
-| --------------------------------------------------------- | ------------------------------------------------------------------- |
-| `getEdit(): Readonly<EditModuleOptions>`                  | The edit settings.                                                  |
-| `setEdit(options: EditModuleOptions): void`               | Replaces the settings, as `edit` in the grid options does.          |
-| `startEditingCell(rowId: string, colId: string): boolean` | Opens an editor. Returns false when the cell is not editable.       |
-| `stopEditing(commit?: boolean): void`                     | Closes the open editor, writing its value unless `commit` is false. |
-| `getEditingCell(): EditingCell \| null`                   | The cell being edited, or null.                                     |
+<!-- api type EditApi modules/edit -->
+
+| Method                                         | Description                                                         |
+| ---------------------------------------------- | ------------------------------------------------------------------- |
+| `start(rowId: string, colId: string): boolean` | Opens an editor. Returns false when the cell cannot be edited.      |
+| `stop(commit?: boolean): void`                 | Closes the open editor, writing its value unless `commit` is false. |
+| `getCell(): EditingCell \| null`               | The cell being edited, or null.                                     |
 
 <!-- /api -->
 

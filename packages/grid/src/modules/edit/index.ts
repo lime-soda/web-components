@@ -23,6 +23,16 @@ import type {
   ValueSetterParams,
 } from './edit-module.js';
 
+/** Editing from code, as `api.edit`. */
+export interface EditApi {
+  /** Opens an editor. Returns false when the cell cannot be edited. */
+  start(rowId: string, colId: string): boolean;
+  /** Closes the open editor, writing its value unless `commit` is false. */
+  stop(commit?: boolean): void;
+  /** The cell being edited, or null. */
+  getCell(): EditingCell | null;
+}
+
 /** Column options this module adds. They exist only when it is imported. */
 declare module '../../index.js' {
   interface ColumnDef<TData, TValue> {
@@ -49,16 +59,8 @@ declare module '../../index.js' {
 
 declare module '../../index.js' {
   interface GridApi<TData> {
-    /** The edit settings. */
-    getEdit(): Readonly<EditModuleOptions>;
-    /** Replaces the settings, as `edit` in the grid options does. */
-    setEdit(options: EditModuleOptions): void;
-    /** Opens an editor. Returns false when the cell is not editable. */
-    startEditingCell(rowId: string, colId: string): boolean;
-    /** Closes the open editor, writing its value unless `commit` is false. */
-    stopEditing(commit?: boolean): void;
-    /** The cell being edited, or null. */
-    getEditingCell(): EditingCell | null;
+    /** Editing from code. */
+    readonly edit: EditApi;
   }
 }
 

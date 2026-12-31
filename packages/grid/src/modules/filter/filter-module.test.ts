@@ -42,23 +42,23 @@ describe('FilterModule', () => {
     const { controller, api } = setup([quote('a'), quote('b', 90)]);
 
     expect(shown(controller)).toEqual(['a', 'b']);
-    expect(api.getFilter()).toBeNull();
+    expect(api.getOption('filter')).toBeUndefined();
   });
 
   it('takes a filter from the config', () => {
     const { controller, api } = setup([quote('a'), quote('b', 90)], { filter: cheap });
 
     expect(shown(controller)).toEqual(['b']);
-    expect(api.getFilter()).toBe(cheap);
+    expect(api.getOption('filter')).toBe(cheap);
   });
 
   it('takes one from the api, and null to clear it', () => {
     const { controller, api } = setup([quote('a'), quote('b', 90)]);
 
-    api.setFilter(cheap);
+    api.setOption('filter', cheap);
     expect(shown(controller)).toEqual(['b']);
 
-    api.setFilter(null);
+    api.setOption('filter', null);
     expect(shown(controller)).toEqual(['a', 'b']);
   });
 
@@ -74,7 +74,7 @@ describe('FilterModule', () => {
 
   it('keeps what the api set when something else in the config changes', () => {
     const { controller, api } = setup([quote('a'), quote('b', 90)], { filter: null });
-    api.setFilter(cheap);
+    api.setOption('filter', cheap);
 
     controller.setOptions({ filter: null, rowHeight: 40 });
 
@@ -121,9 +121,9 @@ describe('FilterModule', () => {
   it('says when it changes, and only then', () => {
     const { api, dispatch } = setup([quote('a')]);
 
-    api.setFilter(cheap);
-    api.setFilter(cheap);
-    api.setFilter(null);
+    api.setOption('filter', cheap);
+    api.setOption('filter', cheap);
+    api.setOption('filter', null);
 
     expect(dispatch.mock.calls).toEqual([
       ['ls-grid-filter-changed', { active: true }],
