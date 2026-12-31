@@ -28,6 +28,9 @@ storybook-static
 custom-elements.json
 .claude
 
+# Local notes and design docs. Published docs are in the packages
+/docs/
+
 # Test output
 test-results/
 playwright-report/

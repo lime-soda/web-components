@@ -36,7 +36,8 @@ pnpm build
 pnpm create-component
 ```
 
-To use the components in an application, see [Getting started](./docs/getting-started.md).
+To use a component in an application, see its page below: each says how to install it and set
+it up.
 
 ## Packages
 
@@ -125,7 +126,6 @@ web-components/
 ├── packages/          # Public web components
 │   ├── button/       # Individual component packages
 │   └── grid/         # Horizontal-flow data grid
-├── docs/              # Getting started
 ├── support/          # Internal support packages
 │   ├── storybook/    # Documentation and testing
 │   └── tokens/       # Design tokens

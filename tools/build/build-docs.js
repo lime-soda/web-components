@@ -302,7 +302,7 @@ const KINDS = { element, tokens, type, theme };
 const words = (text) => text.replace(/-{3,}/g, '---').replace(/\s+/g, ' ');
 
 const pages = glob
-  .sync(['docs/*.md', 'packages/*/README.md', 'packages/*/docs/**/*.md', 'support/tokens/*.md'], {
+  .sync(['packages/*/README.md', 'packages/*/docs/**/*.md', 'support/tokens/*.md'], {
     cwd: ROOT,
     absolute: true,
   })

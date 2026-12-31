@@ -65,8 +65,9 @@ This is a pnpm workspace monorepo with packages organized into:
 
 ### Testing & Documentation
 
-- **Docs** are Markdown and ship in the npm packages: `docs/getting-started.md`,
-  each package's `README.md`, and `packages/grid/docs/` with a page per feature.
+- **Docs** are Markdown and ship in the npm packages: each package's
+  `README.md`, and `packages/grid/docs/` with a page per feature. The top-level
+  `docs/` is local and not in git.
   What is between `<!-- api … -->` markers is generated: change the source comment, never
   the page
 - **Storybook** for component documentation and visual testing, with Chromatic
