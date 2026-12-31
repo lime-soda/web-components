@@ -42,7 +42,7 @@ import type { DisplayRow, LayoutInstance } from '../layout/types.js';
  * @csspart cell-editor - The input inside a cell being edited (edit module)
  *
  * @fires ls-grid-ready - The grid is ready and its api can be used
- * @fires ls-grid-data-changed - A transaction was applied
+ * @fires ls-grid-data-changed - Rows were added, changed or removed
  * @fires ls-grid-sort-changed - The sort model changed (sort module)
  * @fires ls-grid-filter-changed - A filter was set or cleared (filter module)
  * @fires ls-grid-expansion-changed - A row was expanded or collapsed (tree module)
@@ -763,9 +763,9 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
     const row = list?.rows[index];
     if (!scroller || !viewport || !list || !row) return;
 
-    const top = list.offsets[index]!;
+    const top = index * viewport.rowHeight;
     const pinned = (row.repeatOnBreak?.length ?? 0) * viewport.rowHeight;
-    const bottom = top + (row.height ?? viewport.rowHeight);
+    const bottom = top + viewport.rowHeight;
     if (top - pinned < scroller.scrollTop) scroller.scrollTop = top - pinned;
     else if (bottom > scroller.scrollTop + scroller.clientHeight) {
       scroller.scrollTop = bottom - scroller.clientHeight;

@@ -28,7 +28,7 @@ export class RowStore<TData = unknown> implements GridStore<TData> {
   private readonly nodes = new Map<string, RowNode<TData>>();
   private readonly signals = new Map<string, WritableSignal<RowNode<TData> | undefined>>();
   private readonly listeners = new Set<Listener<TData>>();
-  private readonly getRowId: (data: TData) => string;
+  private getRowId: (data: TData) => string;
 
   /** Invalidated only by structural change. Read by the projection pipeline. */
   readonly structuralVersion = new Version();
@@ -44,6 +44,7 @@ export class RowStore<TData = unknown> implements GridStore<TData> {
     added: string[];
     updated: string[];
     removed: string[];
+    structural: boolean;
     fieldsChanged: Set<string>;
   } | null = null;
 
@@ -56,6 +57,22 @@ export class RowStore<TData = unknown> implements GridStore<TData> {
       this.structuralVersion.get();
       return [...this.nodes.values()];
     });
+  }
+
+  /**
+   * Takes another function for the ids of rows, which has to agree with the last.
+   *
+   * It is usually the same one written out again. The first row is asked about, so
+   * that one which is not is refused before it makes two rows of each.
+   */
+  setRowId(getRowId: (data: TData) => string): void {
+    const [first] = this.nodes.values();
+    if (first && getRowId(first.data) !== first.id) {
+      throw new Error(
+        `The getRowId of a grid cannot change while it has rows. The row "${first.id}" would become "${getRowId(first.data)}".`,
+      );
+    }
+    this.getRowId = getRowId;
   }
 
   getRow(id: string): TData | undefined {
@@ -212,13 +229,21 @@ export class RowStore<TData = unknown> implements GridStore<TData> {
     if (this.listeners.size === 0) return;
 
     if (this.pending === null) {
-      this.pending = { added: [], updated: [], removed: [], fieldsChanged: new Set() };
+      this.pending = {
+        added: [],
+        updated: [],
+        removed: [],
+        structural: false,
+        fieldsChanged: new Set(),
+      };
       queueMicrotask(() => this.deliver());
     }
 
-    this.pending.added.push(...result.added);
-    this.pending.updated.push(...result.updated);
-    this.pending.removed.push(...result.removed);
+    // One at a time: there can be more rows than a call can be given arguments.
+    for (const id of result.added) this.pending.added.push(id);
+    for (const id of result.updated) this.pending.updated.push(id);
+    for (const id of result.removed) this.pending.removed.push(id);
+    this.pending.structural ||= result.structural;
     for (const field of result.fieldsChanged) this.pending.fieldsChanged.add(field);
   }
 
@@ -231,7 +256,7 @@ export class RowStore<TData = unknown> implements GridStore<TData> {
       added: pending.added,
       updated: pending.updated,
       removed: pending.removed,
-      structural: pending.added.length > 0 || pending.removed.length > 0,
+      structural: pending.structural,
       fieldsChanged: pending.fieldsChanged,
     };
 

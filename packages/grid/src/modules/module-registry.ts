@@ -171,7 +171,7 @@ export class ModuleRegistry<TData = unknown> {
    * Runs the resolved columns through every module that rewrites them.
    *
    * Threaded rather than collected: each module sees what the previous one
-   * produced, so reordering and then pinning compose instead of racing.
+   * produced, so reordering and then resizing compose instead of racing.
    */
   transformColumns(columns: readonly ResolvedColumn<TData>[]): readonly ResolvedColumn<TData>[] {
     let result = columns;

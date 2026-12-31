@@ -80,11 +80,14 @@ export class GridController<TData = unknown> {
   private readonly containerSignal: WritableSignal<{ width: number; height: number }>;
   readonly keyboard: KeyboardNavigation<TData>;
   private keyboardOptions: KeyboardOptions<TData> | undefined;
+  /** The columns the config last gave, which the api may have replaced since. */
+  private givenColumns: ColumnDefs<TData>;
   private readonly dispatcher: (type: string, detail: unknown) => void;
 
   constructor(options: GridOptions<TData>, dispatch: (type: string, detail: unknown) => void) {
     this.dispatcher = dispatch;
     this.optionsSignal = signal(options);
+    this.givenColumns = options.columns;
     this.containerSignal = signal({ width: 0, height: 0 });
 
     this.pipeline = new GridPipeline<TData>({
@@ -93,6 +96,9 @@ export class GridController<TData = unknown> {
       // Followed, as a module's settings can change its columns.
       instanceWidth: () => this.columns.get().reduce((total, column) => total + column.width, 0),
     });
+
+    // From the store and not from the api, as a module and `rowData` change rows too.
+    this.pipeline.store.subscribe((result) => dispatch('ls-grid-data-changed', { result }));
 
     this.registry = new ModuleRegistry<TData>({
       pipeline: this.pipeline,
@@ -110,9 +116,13 @@ export class GridController<TData = unknown> {
       const defs = [...this.registry.provideColumns(), ...current.columns];
       const resolution: ColumnResolutionOptions<TData> = {};
       if (current.defaultColDef !== undefined) resolution.defaultColDef = current.defaultColDef;
-      // Modules rewrite the resolved list — order, widths, pinning — after every
+      // Modules rewrite the resolved list, such as its order and widths, after every
       // column exists, so one that moves columns can see the ones another added.
-      return this.registry.transformColumns(resolveColumns<TData>(defs, resolution));
+      const columns = this.registry.transformColumns(resolveColumns<TData>(defs, resolution));
+      // Numbered again, as it is by this that a screen reader is told a cell's place.
+      return columns.map((column, index) =>
+        column.index === index ? column : { ...column, index },
+      );
     });
 
     for (const module of options.modules ?? []) this.registry.register(module);
@@ -153,11 +163,37 @@ export class GridController<TData = unknown> {
     if ('keyboard' in next && !sameSettings(next.keyboard, this.options.keyboard)) {
       this.keyboardOptions = next.keyboard;
     }
-    const merged = { ...this.optionsSignal.get(), ...next };
+    if (next.modules) this.assertSameModules(next.modules);
+    if ('getRowId' in next) this.pipeline.store.setRowId(next.getRowId ?? defaultGetRowId);
+
+    const merged = { ...this.options, ...next };
+    if (next.columns) {
+      // As for a module's option, and for the keyboard above.
+      if (sameColumns(next.columns, this.givenColumns)) merged.columns = this.options.columns;
+      this.givenColumns = next.columns;
+    }
     this.optionsSignal.set(merged);
     this.registry.configure(asRecord(next));
     if (next.layout !== undefined) this.pipeline.setEngine(engineFor(next.layout));
     this.syncViewport();
+  }
+
+  /**
+   * Refuses to add modules to a grid that is made, or to take them away.
+   *
+   * Compared by name, as options that are built again have new ones of the same.
+   */
+  private assertSameModules(modules: readonly GridModule<TData>[]): void {
+    const names = (list: readonly GridModule<TData>[] = []) =>
+      list
+        .map(({ id }) => id)
+        .sort()
+        .join(', ');
+    const [was, now] = [names(this.options.modules), names(modules)];
+    if (was === now) return;
+    throw new Error(
+      `The modules of a grid cannot change once it is made. It has [${was}], and was given [${now}]. Make a new grid.`,
+    );
   }
 
   /**
@@ -223,16 +259,9 @@ export class GridController<TData = unknown> {
 
   private createApi(): GridApi<TData> {
     const core: CoreGridApi<TData> = {
-      applyTransaction: (transaction: RowTransaction<TData>): TransactionResult => {
-        const result = this.pipeline.store.applyTransaction(transaction);
-        this.dispatcher('ls-grid-data-changed', { result });
-        return result;
-      },
-      setRowData: (data) => {
-        const result = this.pipeline.store.setRowData(data);
-        this.dispatcher('ls-grid-data-changed', { result });
-        return result;
-      },
+      applyTransaction: (transaction: RowTransaction<TData>): TransactionResult =>
+        this.pipeline.store.applyTransaction(transaction),
+      setRowData: (data) => this.pipeline.store.setRowData(data),
       getRow: (id) => this.pipeline.store.getRow(id),
       getRowCount: () => this.pipeline.store.size,
       // The registry knows options by name alone, and the types say what each holds.
@@ -251,7 +280,7 @@ export class GridController<TData = unknown> {
         this.assertHasOwner(name);
         this.registry.setOption(name, value);
       },
-      setColumnDefs: (columns) => this.setOptions({ columns }),
+      setColumnDefs: (columns) => this.optionsSignal.set({ ...this.options, columns }),
       getColumns: () => this.columns.get(),
       getLayout: () => this.pipeline.layout.get(),
       scrollToRow: (id) => this.dispatcher('ls-grid-scroll-to-row', { id }),
@@ -280,6 +309,11 @@ export class GridController<TData = unknown> {
 
 /** Modules add their own keys to the options, which core knows only by name. */
 const asRecord = (options: object): Readonly<Record<string, unknown>> => ({ ...options });
+
+/** Whether two lists have the same columns, though each may be written out afresh. */
+function sameColumns<TData>(a: ColumnDefs<TData>, b: ColumnDefs<TData>): boolean {
+  return a === b || (a.length === b.length && a.every((column, i) => sameSettings(column, b[i])));
+}
 
 function engineFor(mode: LayoutMode) {
   return createLayoutEngine(mode);

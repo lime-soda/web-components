@@ -141,8 +141,7 @@ export interface HeaderDecoration {
    *
    * The same contract as `CellDecoration.customProperties`, and here for the
    * same reason: a header often has to line up with the cells beneath it to the
-   * pixel — a pinned column's offset, a resize handle's position — and a
-   * measurement cannot be spelled as a class.
+   * pixel, and a measurement cannot be spelled as a class.
    */
   readonly customProperties?: Readonly<Record<string, string>>;
   readonly onActivate?: (event: Event) => void;
@@ -211,7 +210,7 @@ export interface GridModule<TData = unknown, TState = unknown> {
    * Rewrites the resolved columns, after every module has contributed its own.
    *
    * Where `provideColumns` adds a column, this changes the ones already there:
-   * their order, their widths, whether they are pinned. It runs on the resolved
+   * their order, their widths, which of them there are. It runs on the resolved
    * list rather than the definitions so a module sees the concrete width the
    * layout will use, not an optional one it would have to default itself.
    *
@@ -251,6 +250,8 @@ export interface GridModule<TData = unknown, TState = unknown> {
   /**
    * Handles a key pressed inside the grid. Return true when handled, which
    * stops later modules seeing it and prevents the browser default.
+   *
+   * Modules are asked in the order they are listed, and the grid's own keys come last.
    */
   onKeyDown?(event: KeyboardEvent): boolean;
   /**

@@ -246,6 +246,10 @@ it('adds a feature with its own config key and api method', async () => {
   const mounted = await mount([new ColumnOrderModule()], { columnOrder: ['price', 'name'] });
   expect(colIds(mounted)).toEqual(['price', 'name']);
 
+  await settle();
+  const inOrder = findAll('ls-grid-row')[0]!.shadowRoot!.querySelectorAll('ls-grid-cell');
+  expect([...inOrder].map((cell) => cell.getAttribute('aria-colindex'))).toEqual(['1', '2']);
+
   mounted.api.setOption('columnOrder', ['name', 'price']);
   expect(colIds(mounted)).toEqual(['name', 'price']);
 

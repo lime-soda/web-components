@@ -94,6 +94,10 @@ need for a method that only sets the option.
 `context.invalidate()` when something changed that affects the rows or the columns, and
 `context.requestRender()` when only the look did.
 
+Keys go to the modules in the order they are listed, until the `onKeyDown` of one returns
+`true`. To take a key that a built-in module uses, such as Enter from `EditModule`, list yours
+before it.
+
 An event is sent with `context.dispatch(type, detail)`. Declare it in `GridEventMap` in the
 same way.
 

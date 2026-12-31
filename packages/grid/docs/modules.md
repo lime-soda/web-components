@@ -15,8 +15,8 @@ grid.gridOptions = {
 };
 ```
 
-`modules` is read once, when the grid is first given its options. Modules cannot be added or
-removed after that.
+The modules are chosen when the grid is first given its options. Adding or removing one after
+that throws, so make a new grid.
 
 ## Settings
 
@@ -50,9 +50,9 @@ Either way replaces all of a module's settings. To change one, spread the rest:
 grid.api.setOption('selection', { ...grid.api.getOption('selection'), mode: 'single' });
 ```
 
-Changing `gridOptions` keeps what the api has set, unless that option is itself different.
-A function written inline is different every time, so keep functions such as `getParentId`
-outside the code that builds the options.
+Changing `gridOptions` keeps what the api has set, unless that option is itself different. It
+is the same for the columns set with `setColumnDefs`. A function written inline is different
+every time, so keep functions such as `getParentId` outside the code that builds the options.
 
 ## Types
 

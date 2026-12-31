@@ -22,11 +22,11 @@ export class FlowLayoutEngine implements LayoutEngine {
 
   layout(rows: readonly DisplayRow[], viewport: ViewportMetrics): LayoutResult {
     const usable = Math.max(viewport.rowHeight, viewport.height - viewport.headerHeight);
+    const { rowHeight } = viewport;
     const maxInstances = viewport.maxInstances ?? Number.POSITIVE_INFINITY;
 
     const instances: LayoutInstance[] = [];
     let current: DisplayRow[] = [];
-    let used = 0;
     let truncated = false;
     let consumed = 0;
 
@@ -53,20 +53,16 @@ export class FlowLayoutEngine implements LayoutEngine {
     };
 
     for (const row of rows) {
-      const height = this.rowHeight(row, viewport);
-
-      // Break when the row does not fit, unless the instance is empty — a row
-      // taller than the viewport gets an instance of its own rather than looping.
-      if (current.length > 0 && used + height > usable) {
+      // Break when the row does not fit, unless the instance is empty: where not even
+      // one fits, each gets an instance of its own rather than looping.
+      if (current.length > 0 && (current.length + 1) * rowHeight > usable) {
         if (!commit()) break;
 
-        const repeats = this.trimRepeats(row.repeatOnBreak ?? [], height, usable, viewport);
+        const repeats = this.trimRepeats(row.repeatOnBreak ?? [], rowHeight, usable);
         current = repeats.map((ancestor) => this.asRepeat(ancestor, instances.length));
-        used = repeats.reduce((sum, r) => sum + this.rowHeight(r, viewport), 0);
       }
 
       current.push(row);
-      used += height;
     }
 
     if (rows.length === 0) {
@@ -96,10 +92,6 @@ export class FlowLayoutEngine implements LayoutEngine {
     };
   }
 
-  private rowHeight(row: DisplayRow, viewport: ViewportMetrics): number {
-    return row.height ?? viewport.rowHeight;
-  }
-
   /**
    * Drops ancestors from the front until the chain plus the row that triggered the
    * break fits. Trimming from the front keeps the nearest ancestors, which carry
@@ -109,17 +101,9 @@ export class FlowLayoutEngine implements LayoutEngine {
     repeats: readonly DisplayRow[],
     rowHeight: number,
     usable: number,
-    viewport: ViewportMetrics,
   ): readonly DisplayRow[] {
-    let start = 0;
-    let total = repeats.reduce((sum, r) => sum + this.rowHeight(r, viewport), 0);
-
-    while (start < repeats.length && total + rowHeight > usable) {
-      total -= this.rowHeight(repeats[start]!, viewport);
-      start += 1;
-    }
-
-    return start === 0 ? repeats : repeats.slice(start);
+    const room = Math.max(0, Math.floor(usable / rowHeight) - 1);
+    return repeats.length <= room ? repeats : repeats.slice(repeats.length - room);
   }
 
   /**

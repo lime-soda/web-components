@@ -51,27 +51,6 @@ describe('FlowLayoutEngine', () => {
       expect(result.totalWidth).toBe(viewport().instanceWidth);
     });
 
-    it('respects per-row heights instead of assuming a uniform row height', () => {
-      // 320px usable: a 200px row plus two 32px rows fills 264; the next 200px row breaks.
-      const mixed: DisplayRow[] = [
-        { id: 'tall', rowId: 'tall', height: 200 },
-        { id: 'a', rowId: 'a' },
-        { id: 'b', rowId: 'b' },
-        { id: 'tall2', rowId: 'tall2', height: 200 },
-      ];
-
-      expect(ids(engine.layout(mixed, viewport()))).toEqual([['tall', 'a', 'b'], ['tall2']]);
-    });
-
-    it('gives a row taller than the viewport its own instance rather than looping forever', () => {
-      const oversized: DisplayRow[] = [
-        { id: 'huge', rowId: 'huge', height: 10_000 },
-        { id: 'after', rowId: 'after' },
-      ];
-
-      expect(ids(engine.layout(oversized, viewport()))).toEqual([['huge'], ['after']]);
-    });
-
     it('always fits at least one row even when the viewport is shorter than a row', () => {
       const result = engine.layout(rows(3), viewport({ height: 41 }));
 

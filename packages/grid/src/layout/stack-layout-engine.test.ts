@@ -76,17 +76,6 @@ describe('StackLayoutEngine', () => {
     expect(rendered[rendered.length - 1]!.id).toBe('r11');
   });
 
-  it('honours per-row heights when locating the window', () => {
-    const mixed: DisplayRow[] = [
-      { id: 'tall', rowId: 'tall', height: 500 },
-      ...rows(20).map((r) => ({ ...r, id: `x${r.id}` })),
-    ];
-
-    const result = engine.layout(mixed, viewport({ scrollOffset: 500 }));
-
-    expect(result.instances[0]!.rows[0]!.id).toBe('xr0');
-  });
-
   it('clamps a negative scroll offset', () => {
     const result = engine.layout(rows(50), viewport({ scrollOffset: -100 }));
 

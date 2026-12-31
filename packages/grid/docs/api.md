@@ -88,7 +88,7 @@ Sent from the element. They bubble.
 | Event                        | Sent when                                                          |
 | ---------------------------- | ------------------------------------------------------------------ |
 | `ls-grid-ready`              | The grid is ready and its api can be used                          |
-| `ls-grid-data-changed`       | A transaction was applied                                          |
+| `ls-grid-data-changed`       | Rows were added, changed or removed                                |
 | `ls-grid-sort-changed`       | The sort model changed (sort module)                               |
 | `ls-grid-filter-changed`     | A filter was set or cleared (filter module)                        |
 | `ls-grid-expansion-changed`  | A row was expanded or collapsed (tree module)                      |
@@ -103,5 +103,6 @@ Sent from the element. They bubble.
 
 `ls-grid-ready` has `{ api }` as its `detail`, but its type does not know your row. Use `grid.api`,
 which does. `ls-grid-data-changed` has `{ result }`, the
-[result of the transaction](./rows.md#a-transaction-and-its-result). It is sent when the rows are
-changed through the api. The page of each module has the `detail` of its events.
+[result of the transaction](./rows.md#a-transaction-and-its-result). It is sent just
+after the rows change, whether through the api, by setting `rowData` or by a module, and once
+for changes made together. The page of each module has the `detail` of its events.

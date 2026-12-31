@@ -26,18 +26,16 @@ export class StackLayoutEngine implements LayoutEngine {
     const scrollOffset = Math.max(0, viewport.scrollOffset ?? 0);
     const overscan = viewport.overscan ?? DEFAULT_OVERSCAN;
 
-    const offsets: number[] = [];
-    let contentHeight = 0;
-    for (const row of rows) {
-      offsets.push(contentHeight);
-      contentHeight += row.height ?? viewport.rowHeight;
-    }
+    const { rowHeight } = viewport;
+    const contentHeight = rows.length * rowHeight;
+    const indexAt = (offset: number) =>
+      Math.max(0, Math.min(Math.floor(offset / rowHeight), rows.length - 1));
 
     // The row at the scroll position, before overscan pulls the window earlier.
     // Its ancestors are what should stay pinned.
-    const topVisible = this.indexAt(offsets, scrollOffset);
+    const topVisible = indexAt(scrollOffset);
     const first = this.withOverscan(topVisible, -overscan, rows.length);
-    const lastVisible = this.indexAt(offsets, scrollOffset + usable);
+    const lastVisible = indexAt(scrollOffset + usable);
     const last = this.withOverscan(lastVisible + 1, overscan, rows.length);
 
     const windowed = rows.slice(first, last);
@@ -49,7 +47,7 @@ export class StackLayoutEngine implements LayoutEngine {
         rows: windowed,
         width: viewport.instanceWidth,
         height: contentHeight,
-        offset: offsets[first] ?? 0,
+        offset: first * rowHeight,
         // The window's start is where these rows sit in the data.
         firstRowIndex: first,
       },
@@ -65,38 +63,17 @@ export class StackLayoutEngine implements LayoutEngine {
     const stickyRows = rows[topVisible]?.repeatOnBreak ?? rows[topVisible + 1]?.repeatOnBreak ?? [];
 
     // Below the band, which is drawn over the rows behind it.
-    const covered = stickyRows.reduce((sum, row) => sum + (row.height ?? viewport.rowHeight), 0);
-    const top = scrollOffset + covered;
-    const cutOff = this.indexAt(offsets, top);
-    const inView = Math.min((offsets[cutOff] ?? 0) < top ? cutOff + 1 : cutOff, rows.length - 1);
+    const top = scrollOffset + stickyRows.length * rowHeight;
+    const inView = Math.min(Math.ceil(top / rowHeight), rows.length - 1);
 
     return {
       instances,
-      list: { rows, offsets, inView: Math.max(0, inView) },
+      list: { rows, inView: Math.max(0, inView) },
       totalWidth: viewport.instanceWidth,
       totalHeight: contentHeight + viewport.headerHeight,
       truncated: false,
       stickyRows,
     };
-  }
-
-  /** Index of the row occupying a pixel offset. Binary search: offsets ascend. */
-  private indexAt(offsets: readonly number[], target: number): number {
-    let low = 0;
-    let high = offsets.length - 1;
-    let found = 0;
-
-    while (low <= high) {
-      const mid = (low + high) >> 1;
-      if ((offsets[mid] ?? 0) <= target) {
-        found = mid;
-        low = mid + 1;
-      } else {
-        high = mid - 1;
-      }
-    }
-
-    return found;
   }
 
   private withOverscan(index: number, delta: number, length: number): number {

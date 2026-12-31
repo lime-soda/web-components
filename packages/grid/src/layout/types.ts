@@ -15,8 +15,6 @@ export interface DisplayRow {
    * repaints every copy.
    */
   readonly rowId: string;
-  /** Overrides {@link ViewportMetrics.rowHeight} for this row. */
-  readonly height?: number;
   /** Rows to re-emit at the top of the next instance when a break splits this block. */
   readonly repeatOnBreak?: readonly DisplayRow[];
   /** Module-owned annotations: depth, isGroup, isRepeat, groupKey, … */
@@ -28,7 +26,7 @@ export interface ViewportMetrics {
   readonly width: number;
   /** Scroll container height in px. */
   readonly height: number;
-  /** Default row height in px, used when a row does not specify its own. */
+  /** Height of a row in px. Every row has the same. */
   readonly rowHeight: number;
   /** Header height in px, subtracted from the usable height of every instance. */
   readonly headerHeight: number;
@@ -93,13 +91,11 @@ export interface LayoutResult {
    * Every row, for a layout whose instance holds only those near the viewport.
    *
    * What the keyboard moves through and `scrollToRow` looks in, since neither can
-   * be limited to what happens to be drawn. `offsets` has where each row starts,
-   * in px, and `inView` is the index of the first that is wholly in view. Unset when
+   * be limited to what happens to be drawn. `inView` is the index of the first that is wholly in view. Unset when
    * the instances hold every row between them.
    */
   readonly list?: {
     readonly rows: readonly DisplayRow[];
-    readonly offsets: readonly number[];
     readonly inView: number;
   };
   readonly totalWidth: number;
