@@ -1,4 +1,4 @@
-import { LitElement } from 'lit';
+import type { LitElement, PropertyValues } from 'lit';
 import { Signal } from 'signal-polyfill';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- mixin constraint
@@ -33,13 +33,21 @@ export function SignalWatcher<T extends Constructor<LitElement>>(Base: T): T {
     #computed: Signal.Computed<void> | undefined;
     #watcher: Signal.subtle.Watcher | undefined;
     #selfUpdate = false;
+    /** Whether an update was asked for by anything but a signal, such as a property. */
+    #asked = true;
+    /** Looking for a change, and not drawing. */
+    #checking = false;
+    #skipping = false;
 
     #arm(): void {
       if (this.#watcher !== undefined) return;
 
       this.#computed = new Signal.Computed(() => {
         this.#version.get();
-        super.performUpdate();
+        // Run while checking, so a signal it read is different. What it reads is
+        // found again by the update that follows.
+        if (this.#checking) this.#checking = false;
+        else super.performUpdate();
       });
 
       const ref = new WeakRef(this);
@@ -48,7 +56,7 @@ export function SignalWatcher<T extends Constructor<LitElement>>(Base: T): T {
         if (element === undefined) return;
         // A notification caused by our own version bump is not a change worth
         // reacting to; reacting would schedule an update from inside an update.
-        if (element.#selfUpdate === false) element.requestUpdate();
+        if (element.#selfUpdate === false) element.#signalled();
         // A watcher stops notifying after it fires, so re-arm for the next change.
         this.watch();
       });
@@ -65,8 +73,51 @@ export function SignalWatcher<T extends Constructor<LitElement>>(Base: T): T {
       this.#computed = undefined;
     }
 
+    /** Asks for an update, which is not to count as being asked for. */
+    #signalled(): void {
+      const asked = this.#asked;
+      this.requestUpdate();
+      this.#asked = asked;
+    }
+
+    override requestUpdate(...args: Parameters<LitElement['requestUpdate']>): void {
+      // Called by the constructor too, before there is anything to set.
+      if (#asked in this) this.#asked = true;
+      super.requestUpdate(...args);
+    }
+
+    /**
+     * Whether any signal that the last update read is different now.
+     *
+     * A watcher is told as soon as one might be. A `computed` that comes to the same
+     * answer, such as which cell is the tab stop after a new layout, is no reason to
+     * draw again, and every cell on screen has read that one.
+     */
+    #hasChanged(): boolean {
+      if (this.#computed === undefined) return true;
+      this.#checking = true;
+      this.#computed.get();
+      const changed = !this.#checking;
+      this.#checking = false;
+      return changed;
+    }
+
+    protected override shouldUpdate(changed: PropertyValues): boolean {
+      return !this.#skipping && super.shouldUpdate(changed);
+    }
+
     override performUpdate(): void {
       if (!this.isUpdatePending) return;
+
+      const asked = this.#asked;
+      this.#asked = false;
+      if (!asked && !this.#hasChanged()) {
+        // Gone through, as it is how Lit learns that nothing is pending.
+        this.#skipping = true;
+        super.performUpdate();
+        this.#skipping = false;
+        return;
+      }
       this.#arm();
 
       this.#selfUpdate = true;

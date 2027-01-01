@@ -41,7 +41,10 @@ export class RowContextValue<TData = unknown> {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- contexts are structurally typed at the consumer
 export const gridContext = createContext<GridController<any> | undefined>(Symbol('ls-grid'));
 
-export const instanceContext = createContext<LayoutInstance | undefined>(
+/** Which instance a cell is in. Not its rows, as they change with every layout. */
+export type InstanceIdentity = Pick<LayoutInstance, 'id' | 'pinned'>;
+
+export const instanceContext = createContext<InstanceIdentity | undefined>(
   Symbol('ls-grid-instance'),
 );
 

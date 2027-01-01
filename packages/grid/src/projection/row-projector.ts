@@ -25,10 +25,22 @@ export class RowProjector<TData = unknown> {
   private readonly context: StageContext<TData>;
 
   readonly rows: ReadableSignal<readonly DisplayRow[]>;
+  /**
+   * The store's rows, before any stage.
+   *
+   * Apart, so that a stage which runs again for a price is given the same objects,
+   * and only the rows it makes anew are drawn again. They are all new after
+   * {@link invalidate}, which is asked for when something outside the rows changed.
+   */
+  private readonly stored: ReadableSignal<readonly DisplayRow[]>;
 
   constructor(private readonly store: RowStore<TData>) {
     this.context = { store };
 
+    this.stored = computed(() => {
+      this.configVersion.get();
+      return this.store.rows.get().map((node) => ({ id: node.id, rowId: node.id }));
+    });
     this.rows = computed(() => {
       this.store.structuralVersion.get();
       this.configVersion.get();
@@ -73,10 +85,7 @@ export class RowProjector<TData = unknown> {
   }
 
   private project(): readonly DisplayRow[] {
-    let rows: readonly DisplayRow[] = this.store.rows.get().map((node) => ({
-      id: node.id,
-      rowId: node.id,
-    }));
+    let rows = this.stored.get();
 
     for (const stage of this.orderedStages()) {
       rows = stage.run(rows, this.context);

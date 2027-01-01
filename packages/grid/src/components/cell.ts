@@ -11,7 +11,7 @@ import { formatCellValue, getCellValue } from '../columns/resolve-columns.js';
 import type { ResolvedColumn } from '../columns/types.js';
 import { RowContextValue, columnContext, gridContext, rowContext } from '../context/index.js';
 import type { GridController } from '../controller/grid-controller.js';
-import type { LayoutInstance } from '../layout/types.js';
+import type { InstanceIdentity } from '../context/index.js';
 import { SignalWatcher } from '../reactive/index.js';
 
 /**
@@ -158,7 +158,7 @@ export class GridCell extends SignalWatcher(LitElement) {
   accessor row: RowContextValue | undefined;
 
   @consume({ context: instanceContext, subscribe: true })
-  accessor instance: LayoutInstance | undefined;
+  accessor instance: InstanceIdentity | undefined;
 
   @provide({ context: columnContext })
   accessor providedColumn: ResolvedColumn | undefined;

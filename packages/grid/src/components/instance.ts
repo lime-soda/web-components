@@ -6,7 +6,7 @@ import { property } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { adoptModuleStyles } from '../theme/adopt-module-styles.js';
-import { gridContext, instanceContext } from '../context/index.js';
+import { type InstanceIdentity, gridContext, instanceContext } from '../context/index.js';
 import type { GridController } from '../controller/grid-controller.js';
 import type { DisplayRow, LayoutInstance } from '../layout/types.js';
 import { SignalWatcher } from '../reactive/index.js';
@@ -150,10 +150,15 @@ export class GridInstance extends SignalWatcher(LitElement) {
   accessor grid: GridController | undefined;
 
   @provide({ context: instanceContext })
-  accessor providedInstance: LayoutInstance | undefined;
+  accessor providedInstance: InstanceIdentity | undefined;
 
   override willUpdate(): void {
-    this.providedInstance = this.instance;
+    // Each layout makes the instances anew. What the cells ask of theirs is seldom
+    // different, and they are all drawn again when they are given another.
+    const { providedInstance: given, instance } = this;
+    if (given?.id !== instance?.id || given?.pinned !== instance?.pinned) {
+      this.providedInstance = instance;
+    }
   }
 
   override firstUpdated(): void {
