@@ -1,5 +1,56 @@
 # @lime-soda/tokens
 
+## 0.5.0
+
+### Minor Changes
+
+- 0c7973c: Keep the headings when there are no rows to show, with a message under them.
+
+  It says "No rows to show" when `rowData` is empty or a filter matches nothing. Put your own in
+  the `empty` slot. It has the `--grid-empty-text` and `--grid-empty-padding` tokens and an
+  `empty` part. `api.getLayout()` now has one instance, with no rows, where it had none.
+
+- 0c7973c: Tell people when an edit is refused.
+
+  - After Enter or Tab, an editor whose value is refused stays open and is outlined, in
+    `--grid-focus-color-invalid`. Before, it closed and the old value came back. Clicking
+    somewhere else still closes it.
+  - `ls-grid-cell-edit-refused` says which cell, what the value was and why.
+  - `ls-grid-cell-edit-stopped` has `committed: false` when the value was refused.
+  - A cell editor of your own has an `invalid` property.
+  - `ls-input` passes `aria-invalid` on to its field.
+
+- 62ee05e: The `flow` layout puts only the blocks near the view in the page. Each of the others used to be
+  an empty box there, so the more rows there were the longer the grid took to draw.
+
+  **Changed:** the heights of rows and headings and the space between blocks are set only by the
+  `rowHeight`, `headerHeight` and `instanceGap` options. The `--grid-row-height`,
+  `--grid-header-height` and `--grid-instance-gap` tokens are gone. So are
+  `--grid-instance-placeholder-background`, the `placeholder` part and the `InstanceVirtualizer`
+  export, as there are no empty boxes.
+
+  **Fixed:**
+
+  - `scrollToRow` in the `flow` layout goes to the row. It stopped 2px short for every block on the
+    way, which for a row far along left it out of view.
+  - The border of a block is drawn over its edge, so it can be any width. A full block used to
+    be 2px too tall, and its bottom border was cut off.
+  - The `stack` layout keeps showing the rows it is scrolled to when a setting changes.
+  - The `flow` layout works in a page that reads from right to left.
+
+- f809173: - The grid's words can be put in another language, with `labels` in the grid options, and under
+  `tree` and `selection` for those modules.
+  - When `maxInstances` leaves rows out, the grid says how many after the last block. Style it with
+    `::part(not-shown)`, `--grid-not-shown-text` and `--grid-not-shown-padding`.
+  - `ls-grid-copy-failed` is sent when the clipboard refuses a copy.
+  - An `aria-label` on the element is kept.
+  - Shift-clicking a sorted heading turns it round where it is among the sorted columns, and no
+    longer moves it to the end.
+  - What a module puts on a heading is taken off when it no longer applies, so a column that stops
+    being sortable stops saying that it is.
+  - Blocks in the `flow` layout close up when the checkbox column is hidden.
+  - Sorting text is about ten times faster.
+
 ## 0.4.0
 
 ### Minor Changes
