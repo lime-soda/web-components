@@ -13,28 +13,24 @@ export interface ClipboardApi {
   toTsv(options?: ExportOptions): string;
 }
 
-/** Api methods this module adds. They exist only when it is imported. */
-declare module '../../index.js' {
-  interface GridApi<TData> {
-    /** Copying and exporting from code. */
-    readonly clipboard: ClipboardApi;
-  }
-}
-
-declare module '../../index.js' {
-  interface GridOptions<TData> {
-    /** What copying does. */
-    clipboard?: ClipboardModuleOptions;
-  }
-}
-
 /** The detail of `ls-grid-copy-failed`. */
 export interface CopyFailedDetail {
   /** What was to be copied, to offer some other way. */
   text: string;
 }
 
+/** What importing this module adds. Without the import it does not exist, and does not type-check. */
 declare module '../../index.js' {
+  interface GridApi<TData> {
+    /** Copying and exporting from code. */
+    readonly clipboard: ClipboardApi;
+  }
+
+  interface GridOptions<TData> {
+    /** What copying does. */
+    clipboard?: ClipboardModuleOptions;
+  }
+
   interface GridEventMap {
     'ls-grid-copy-failed': CustomEvent<CopyFailedDetail>;
   }

@@ -124,7 +124,7 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
 
   init(context: ModuleContext<TData>): void {
     this.context = context;
-    this.resolveProviders(context);
+    this.resolveMembership(context);
     // Here and not on import, so a page has them only once a grid uses them, and
     // an application that registered its own first keeps it.
     defineCheckbox();
@@ -192,19 +192,22 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
   }
 
   /**
-   * Finds the modules providing each seam, and refuses a second.
+   * Finds the module that says what a row stands for, and refuses a second.
    *
-   * Two modules with different ideas of what a row id stands for are not
-   * composable — one of them would be wrong about every row — so the grid says
-   * so at registration instead of behaving like whichever came last.
+   * Two with different ideas of it are not composable — one of them would be
+   * wrong about every row — so the grid says so at registration instead of
+   * behaving like whichever came last.
    */
-  private resolveProviders(context: ModuleContext<TData>): void {
-    const modules = context.getModules().filter((module) => module !== this);
-
-    const membership = modules.filter(providesMembership);
-    assertAtMostOne('membership', membership);
-
-    this.membershipProvider = membership[0];
+  private resolveMembership(context: ModuleContext<TData>): void {
+    const providers = context.getModules().filter(providesMembership);
+    if (providers.length > 1) {
+      const names = providers.map((provider) => `"${provider.id}"`).join(' and ');
+      throw new Error(
+        `Modules ${names} both provide selection membership. A row id can only stand for ` +
+          `one thing, so these modules cannot be installed together.`,
+      );
+    }
+    this.membershipProvider = providers[0];
     this.resolvedMembership = undefined;
   }
 
@@ -228,37 +231,33 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
    * needs to see.
    */
   getRowState(rowId: string): SelectionState {
-    const leaves = this.membership.leavesOf(rowId);
-    if (leaves.length === 0) return 'unchecked';
-
-    let selectedCount = 0;
-    for (const leaf of leaves) {
-      if (this.membership.covers(leaf, this.selected)) selectedCount += 1;
-    }
-
-    if (selectedCount === 0) return 'unchecked';
-    return selectedCount === leaves.length ? 'checked' : 'indeterminate';
+    return this.stateOf(this.membership.leavesOf(rowId));
   }
 
-  /**
-   * The selected rows.
-   *
-   * With group membership installed these are the leaves — the instruments,
-   * not the headings above them, which is what you would send to a basket.
-   */
-  /**
-   * Declared for any module that needs to know what is selected — the clipboard
-   * module, for one — so it can find the capability rather than this class.
-   */
+  private stateOf(leaves: readonly string[]): SelectionState {
+    // Coverage, not membership of the set: with a hierarchy installed, a leaf
+    // may be selected through an ancestor recorded while its group was collapsed.
+    const covered = leaves.filter((leaf) => this.membership.covers(leaf, this.selected)).length;
+    if (covered === 0) return 'unchecked';
+    return covered === leaves.length ? 'checked' : 'indeterminate';
+  }
+
   /** Multi mode is exactly the case `aria-multiselectable` describes. */
   provideMultiSelection(): boolean {
     return this.mode === 'multi';
   }
 
+  /** For any module that needs to know what is selected, such as the clipboard's. */
   provideSelectedRowIds(): readonly string[] {
     return this.getSelectedRows();
   }
 
+  /**
+   * The selected rows.
+   *
+   * With group membership installed these are the leaves, and not the headings
+   * above them.
+   */
   getSelectedRows(): readonly string[] {
     const resolved = new Set<string>();
     for (const id of this.selected) {
@@ -274,30 +273,31 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
   }
 
   setRowSelected(rowId: string, selected: boolean): void {
-    const leaves = this.membership.leavesOf(rowId);
-    if (leaves.length === 0) return;
+    if (!this.isRowSelectable(rowId)) return;
 
     const before = this.snapshot();
     if (selected && this.mode === 'single') this.selected.clear();
-
-    if (selected) {
-      for (const leaf of leaves) {
-        this.selected.add(leaf);
-        // Single mode selects one leaf even when handed a parent.
-        if (this.mode === 'single') break;
-      }
-    } else {
-      for (const leaf of leaves) this.selected.delete(leaf);
-      // The row may be selected through something else — an ancestor recorded
-      // while its children were hidden. That has to be broken apart, or the row
-      // would spring straight back.
-      this.membership.withdraw(rowId, this.selected);
-    }
-
+    this.put(rowId, selected);
     if (this.snapshot() === before) return;
 
     this.anchor = rowId;
     this.changed();
+  }
+
+  /** Adds what a row stands for, or takes it away. */
+  private put(rowId: string, selected: boolean): void {
+    const leaves = this.membership.leavesOf(rowId);
+    if (selected) {
+      // Single mode selects one leaf even when handed a parent.
+      const wanted = this.mode === 'single' ? leaves.slice(0, 1) : leaves;
+      for (const leaf of wanted) this.selected.add(leaf);
+      return;
+    }
+    for (const leaf of leaves) this.selected.delete(leaf);
+    // The row may be selected through something else — an ancestor recorded
+    // while its children were hidden. That has to be broken apart, or the row
+    // would spring straight back.
+    this.membership.withdraw(rowId, this.selected);
   }
 
   /**
@@ -315,15 +315,7 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
     }
 
     const before = this.snapshot();
-    for (const rowId of rowIds) {
-      const leaves = this.membership.leavesOf(rowId);
-      if (selected) for (const leaf of leaves) this.selected.add(leaf);
-      else {
-        for (const leaf of leaves) this.selected.delete(leaf);
-        this.membership.withdraw(rowId, this.selected);
-      }
-    }
-
+    for (const rowId of rowIds) this.put(rowId, selected);
     if (this.snapshot() === before) return;
     this.changed();
   }
@@ -434,23 +426,13 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
   }
 
   /**
-   * Select-all for the header of the module's own column. Tri-state.
-   *
-   * Never in single mode: selecting everything is not a thing single selection
-   * can express, so the header stays empty even though the column is there.
-   */
-  /**
    * The checkbox column's heading, named for anyone who cannot see it.
    *
-   * A word above a column of tickboxes is noise, so the column carries no
-   * visible text — which left its heading with no name at all, and axe
-   * reporting `empty-table-header`. In multi mode the select-all control
-   * happened to supply one; in single mode there is no such control and the
-   * heading was simply anonymous.
+   * A word above a column of tickboxes is noise, so it is clipped to nothing and
+   * still read aloud. Text rather than an `aria-label`, because a heading has to
+   * have content and an attribute is none.
    *
-   * Text rather than an `aria-label`, because the rule asks for content and an
-   * attribute does not satisfy it. Hidden the usual way: clipped to nothing,
-   * still read aloud.
+   * Beside it is select-all, but not in single mode, which has no such thing.
    */
   headerSlot(ctx: HeaderSlotContext<TData>) {
     if (ctx.column.colId !== SELECTION_COL_ID) return null;
@@ -458,24 +440,19 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
     const name = html`<span class="ls-grid-visually-hidden">${this.labels.column}</span>`;
     if (this.mode === 'single') return name;
 
-    const state = this.allState();
-    const none = this.membership.allLeaves().length === 0;
-    return html`${name}${selectionCheckboxTemplate(state, none, this.labels, () => this.toggleAll())}`;
+    const leaves = this.membership.allLeaves();
+    return html`${name}${selectionCheckboxTemplate(
+      this.stateOf(leaves),
+      leaves.length === 0,
+      this.labels,
+      () => this.toggleAll(),
+    )}`;
   }
 
   /** What the heading's checkbox does, by mouse or by key. */
   private toggleAll(): void {
-    if (this.allState() === 'checked') this.clearSelection();
+    if (this.stateOf(this.membership.allLeaves()) === 'checked') this.clearSelection();
     else this.selectAll();
-  }
-
-  private allState(): SelectionState {
-    const leaves = this.membership.allLeaves();
-    // Coverage, not membership of the set: with a hierarchy installed, a leaf
-    // may be selected through an ancestor recorded while its group was collapsed.
-    const covered = leaves.filter((rowId) => this.membership.covers(rowId, this.selected)).length;
-    if (covered === 0) return 'unchecked';
-    return covered === leaves.length ? 'checked' : 'indeterminate';
   }
 
   /**
@@ -596,9 +573,7 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
       return true;
     }
 
-    // The focused row is identified by its DisplayRow id, which repeats of an
-    // ancestor do not share; the selection is keyed by rowId.
-    const rowId = this.projectedRows().find((row) => row.id === position.rowKey)?.rowId;
+    const rowId = this.context?.focus.rowAt(position)?.rowId;
     if (rowId === undefined || !this.isRowSelectable(rowId)) return false;
 
     this.toggleRowSelected(rowId);
@@ -644,14 +619,4 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
     const selected = this.getSelectedRows();
     this.context?.dispatch('ls-grid-selection-changed', { selected, count: selected.length });
   }
-}
-
-/** One module may do a job; two cannot, and saying so early is the whole point. */
-function assertAtMostOne(what: string, providers: readonly { readonly id: string }[]): void {
-  if (providers.length <= 1) return;
-  const names = providers.map((provider) => `"${provider.id}"`).join(' and ');
-  throw new Error(
-    `Modules ${names} both provide selection ${what}. A row id can only stand for ` +
-      `one thing, so these modules cannot be installed together.`,
-  );
 }

@@ -33,7 +33,7 @@ export interface EditApi {
   getCell(): EditingCell | null;
 }
 
-/** Column options this module adds. They exist only when it is imported. */
+/** What importing this module adds. Without the import it does not exist, and does not type-check. */
 declare module '../../index.js' {
   interface ColumnDef<TData, TValue> {
     /**
@@ -55,25 +55,19 @@ declare module '../../index.js' {
      */
     valueSetter?: (params: ValueSetterParams<TData, TValue>) => TData | undefined;
   }
-}
 
-declare module '../../index.js' {
   interface GridApi<TData> {
     /** Editing from code. */
     readonly edit: EditApi;
   }
-}
 
-declare module '../../index.js' {
   interface GridEventMap {
     [EDIT_EVENTS.EDIT_STARTED]: CustomEvent<CellEditDetail>;
     [EDIT_EVENTS.EDIT_STOPPED]: CustomEvent<CellEditStoppedDetail>;
     [EDIT_EVENTS.EDIT_REFUSED]: CustomEvent<CellEditRefusedDetail>;
     [EDIT_EVENTS.VALUE_CHANGED]: CustomEvent<CellValueChangedDetail>;
   }
-}
 
-declare module '../../index.js' {
   interface GridOptions<TData> {
     /** Which cells can be edited, and what opens an editor. */
     edit?: EditModuleOptions;

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vite-plus/test';
+import { describe, expect, it } from 'vite-plus/test';
 import { RowStore } from '../store/row-store.js';
 import { RowProjector } from './row-projector.js';
 import type { ProjectionStage } from './types.js';
@@ -289,28 +289,5 @@ describe('RowProjector', () => {
 
       expect(stage.runs).toBe(2);
     });
-  });
-
-  it('notifies subscribers when the projection changes', () => {
-    const { projector, store } = setup([quote('a')]);
-    const listener = vi.fn();
-    projector.subscribe(listener);
-
-    store.applyTransaction({ add: [quote('b')] });
-    store.flushSync();
-
-    expect(listener).toHaveBeenCalled();
-  });
-
-  it('does not notify subscribers for a value change no stage cares about', () => {
-    const { projector, store } = setup([quote('a', 100)]);
-    projector.addStage(countingStage({ dependsOn: new Set(['group']) }));
-    const listener = vi.fn();
-    projector.subscribe(listener);
-
-    store.applyTransaction({ update: [{ id: 'a', price: 101 }] });
-    store.flushSync();
-
-    expect(listener).not.toHaveBeenCalled();
   });
 });

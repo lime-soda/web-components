@@ -84,6 +84,8 @@ export class GridController<TData = unknown> {
   private keyboardOptions: KeyboardOptions<TData> | undefined;
   /** The columns the config last gave, which the api may have replaced since. */
   private givenColumns: ColumnDefs<TData>;
+  /** Brings a row into view, which is for the element as it has what scrolls. */
+  onScrollToRow: ((id: string) => void) | undefined;
   private readonly dispatcher: (type: string, detail: unknown) => void;
 
   constructor(
@@ -98,13 +100,13 @@ export class GridController<TData = unknown> {
 
     this.pipeline = new GridPipeline<TData>({
       getRowId: options.getRowId ?? defaultGetRowId,
-      engine: engineFor(options.layout ?? 'flow'),
+      engine: createLayoutEngine(options.layout ?? 'flow'),
       // Followed, as a module's settings can change its columns.
       instanceWidth: () => this.columns.get().reduce((total, column) => total + column.width, 0),
     });
 
     // From the store and not from the api, as a module and `rowData` change rows too.
-    this.pipeline.store.subscribe((result) => dispatch('ls-grid-data-changed', { result }));
+    this.pipeline.store.subscribe((result) => dispatch(GRID_EVENTS.DATA_CHANGED, { result }));
 
     this.registry = new ModuleRegistry<TData>({
       pipeline: this.pipeline,
@@ -181,7 +183,7 @@ export class GridController<TData = unknown> {
     }
     this.optionsSignal.set(merged);
     this.registry.configure(asRecord(next));
-    if (next.layout !== undefined) this.pipeline.setEngine(engineFor(next.layout));
+    if (next.layout !== undefined) this.pipeline.setEngine(createLayoutEngine(next.layout));
     this.syncViewport();
   }
 
@@ -315,7 +317,7 @@ export class GridController<TData = unknown> {
       getColumnFromEvent: (event) => columnFromEvent(event, this),
       getLayout: () => this.pipeline.layout.get(),
       getRowIdsInView: () => this.rowIdsInView,
-      scrollToRow: (id) => this.dispatcher('ls-grid-scroll-to-row', { id }),
+      scrollToRow: (id) => this.onScrollToRow?.(id),
       refresh: () => this.pipeline.projector.invalidate(),
       getModule: (id) => this.registry.get(id),
       // The registry keys slices by module id; `GridState` is the typed view of
@@ -345,10 +347,6 @@ const asRecord = (options: object): Readonly<Record<string, unknown>> => ({ ...o
 /** Whether two lists have the same columns, though each may be written out afresh. */
 function sameColumns<TData>(a: ColumnDefs<TData>, b: ColumnDefs<TData>): boolean {
   return a === b || (a.length === b.length && a.every((column, i) => sameSettings(column, b[i])));
-}
-
-function engineFor(mode: LayoutMode) {
-  return createLayoutEngine(mode);
 }
 
 function defaultGetRowId(data: unknown): string {

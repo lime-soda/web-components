@@ -1,5 +1,5 @@
 import type { DisplayRow } from '../../../layout/types.js';
-import type { RowNode } from '../../../store/types.js';
+import { TreeIndex } from '../../tree/tree-index.js';
 import type { GridModule, ModuleContext } from '../../types.js';
 import type {
   SelectionHost,
@@ -53,13 +53,6 @@ export interface TreeSelectionModuleOptions<TData = unknown> {
   scope?: TreeSelectionScope;
 }
 
-interface StoreHierarchy {
-  readonly parents: ReadonlyMap<string, string>;
-  readonly children: ReadonlyMap<string, readonly string[]>;
-  /** Rows nothing else names as its parent. */
-  readonly leafIds: readonly string[];
-}
-
 /**
  * Makes selection understand **tree data**.
  *
@@ -100,17 +93,15 @@ export class TreeSelectionModule<TData = unknown>
    */
   private filtered: ReadonlySet<string> | undefined;
 
-  private cachedStoreRows: readonly RowNode<TData>[] | undefined;
-  private cachedHierarchy: StoreHierarchy | undefined;
+  /** Made from the options, so it does not outlive them. */
+  private index: TreeIndex<TData> | undefined;
 
   private cachedProjection: readonly DisplayRow[] | undefined;
   private cachedMeta: Map<string, Readonly<Record<string, unknown>>> | undefined;
 
   configure(options: TreeSelectionModuleOptions<TData> | undefined): void {
     this.options = options ?? {};
-    // The hierarchy is derived from the options, so it must not survive them.
-    this.cachedStoreRows = undefined;
-    this.cachedHierarchy = undefined;
+    this.index = undefined;
     this.context?.invalidate();
   }
 
@@ -138,15 +129,9 @@ export class TreeSelectionModule<TData = unknown>
     // A row given another parent by an update is under that heading from now on.
     context.addTeardown(
       context.store.subscribe(({ updated }) => {
-        const parents = this.cachedHierarchy?.parents;
-        if (!parents) return;
-        const moved = updated.some((id) => {
-          const data = context.store.getRow(id);
-          if (data === undefined) return false;
-          return (this.options.getParentId?.(data, id) ?? undefined) !== parents.get(id);
-        });
-        if (!moved) return;
-        this.cachedHierarchy = undefined;
+        const { index } = this;
+        if (!index || !updated.some((id) => index.hasMoved(id))) return;
+        index.rebuild();
         context.requestRender();
       }),
     );
@@ -193,7 +178,10 @@ export class TreeSelectionModule<TData = unknown>
       return rows.map((row) => row.rowId).filter((rowId) => this.selectable(rowId));
     }
 
-    const leaves = this.hierarchy().leafIds.filter((rowId) => this.selectable(rowId));
+    const index = this.hierarchy();
+    const leaves = index
+      .allIds()
+      .filter((rowId) => !index.hasChildren(rowId) && this.selectable(rowId));
     return this.scope === 'children' ? leaves : this.keepFiltered(leaves);
   }
 
@@ -208,7 +196,7 @@ export class TreeSelectionModule<TData = unknown>
     if (selected.has(rowId)) return true;
     if (!this.standsForChildren) return false;
 
-    for (const ancestor of this.ancestorsOf(rowId)) {
+    for (const ancestor of this.hierarchy().ancestorsOf(rowId)) {
       if (selected.has(ancestor)) return true;
     }
     return false;
@@ -221,7 +209,7 @@ export class TreeSelectionModule<TData = unknown>
   private withdraw(rowId: string, selected: Set<string>): void {
     if (!this.standsForChildren) return;
 
-    for (const ancestor of this.ancestorsOf(rowId)) {
+    for (const ancestor of this.hierarchy().ancestorsOf(rowId)) {
       if (!selected.has(ancestor)) continue;
       selected.delete(ancestor);
       for (const leaf of this.leavesOf(ancestor)) {
@@ -231,7 +219,7 @@ export class TreeSelectionModule<TData = unknown>
   }
 
   private isDescendantOf(rowId: string, possibleAncestor: string): boolean {
-    return this.ancestorsOf(rowId).includes(possibleAncestor);
+    return this.hierarchy().ancestorsOf(rowId).includes(possibleAncestor);
   }
 
   private keepFiltered(ids: readonly string[]): readonly string[] {
@@ -244,39 +232,11 @@ export class TreeSelectionModule<TData = unknown>
 
   // -- The data's own hierarchy ------------------------------------------------
 
-  /**
-   * Parents and children as the data has them.
-   *
-   * Cached against the store's row array, which is memoised on the structural
-   * version: an unchanged store is the same array, so this survives ticks
-   * untouched.
-   */
-  private hierarchy(): StoreHierarchy {
-    const rows = this.context?.store.rows.get() ?? [];
-    if (this.cachedStoreRows === rows && this.cachedHierarchy) return this.cachedHierarchy;
-
-    const parents = new Map<string, string>();
-    const children = new Map<string, string[]>();
-
-    for (const row of rows) {
-      // By id, as the list is not made again for an update and can hold an older row.
-      const data = this.context?.store.getRow(row.id) ?? row.data;
-      const parentId = this.options.getParentId?.(data, row.id);
-      if (parentId === null || parentId === undefined) continue;
-      parents.set(row.id, parentId);
-      const siblings = children.get(parentId);
-      if (siblings) siblings.push(row.id);
-      else children.set(parentId, [row.id]);
-    }
-
-    const hierarchy: StoreHierarchy = {
-      parents,
-      children,
-      leafIds: rows.filter((row) => !children.has(row.id)).map((row) => row.id),
-    };
-    this.cachedStoreRows = rows;
-    this.cachedHierarchy = hierarchy;
-    return hierarchy;
+  /** Parents and children as the data has them now. */
+  private hierarchy(): TreeIndex<TData> {
+    this.index ??= new TreeIndex(this.context!.store, this.options);
+    this.index.ensureFresh();
+    return this.index;
   }
 
   /**
@@ -288,7 +248,7 @@ export class TreeSelectionModule<TData = unknown>
    * pop.
    */
   private descendantLeavesOf(rowId: string): readonly string[] {
-    const { children } = this.hierarchy();
+    const index = this.hierarchy();
     const leaves: string[] = [];
     // A cycle in consumer-supplied parents would otherwise never terminate.
     const seen = new Set<string>();
@@ -297,31 +257,12 @@ export class TreeSelectionModule<TData = unknown>
       if (seen.has(id)) return;
       seen.add(id);
 
-      const below = children.get(id);
-      if (!below) {
-        if (this.selectable(id)) leaves.push(id);
-        return;
-      }
-      for (const child of below) walk(child);
+      if (index.hasChildren(id)) index.childIdsOf(id).forEach(walk);
+      else if (this.selectable(id)) leaves.push(id);
     };
 
     walk(rowId);
     return leaves;
-  }
-
-  /** Ancestors of a row, nearest last. Empty for a root. */
-  private ancestorsOf(rowId: string): readonly string[] {
-    const { parents } = this.hierarchy();
-    const chain: string[] = [];
-    const seen = new Set<string>([rowId]);
-
-    let current = parents.get(rowId);
-    while (current !== undefined && !seen.has(current)) {
-      seen.add(current);
-      chain.unshift(current);
-      current = parents.get(current);
-    }
-    return chain;
   }
 
   // -- Selectability -----------------------------------------------------------

@@ -39,13 +39,11 @@ export interface CellFormatContext<
 }
 
 /**
- * Adds the row as laid out, for anything that runs while rendering it.
+ * Adds the row as laid out, for a `colSpan` that differs by row.
  *
- * `row` is what makes per-row decisions possible — `meta.hasChildren` for a
- * group row, `meta.depth`, whether this is a repeat at the top of a
- * continuation — so `colSpan` and the cell decorators take this tier.
+ * `row.meta` has what modules say of it, such as `hasChildren` and `depth` in a tree.
  */
-export interface CellContext<TData = unknown, TValue = unknown> extends CellFormatContext<
+export interface ColSpanContext<TData = unknown, TValue = unknown> extends CellFormatContext<
   TData,
   TValue
 > {
@@ -56,23 +54,6 @@ export type CellRendererFn<TData = unknown, TValue = unknown> = (
   params: CellFormatContext<TData, TValue>,
 ) => TemplateResult | string;
 
-/**
- * A column as the consumer declares it.
- *
- * Core keeps this deliberately small. Modules add their own properties by
- * declaration merging into this interface — `sortable` and `comparator` arrive
- * with the sort module, `editable` with editing — so importing nothing leaves the
- * type surface minimal, and importing a module makes exactly its options appear.
- *
- * @example
- * ```ts
- * declare module '@lime-soda/grid' {
- *   interface ColumnDef<TData, TValue> {
- *     sortable?: boolean;
- *   }
- * }
- * ```
- */
 /**
  * What a column holds.
  *
@@ -90,7 +71,7 @@ export type ColumnAlign = 'start' | 'center' | 'end';
 /** A column after defaults and derived values have been applied. */
 export interface ResolvedColumn<TData = unknown, TValue = unknown> extends Omit<
   ColumnDef<TData, TValue>,
-  'colId' | 'type'
+  'colId'
 > {
   readonly colId: string;
   readonly headerName: string;

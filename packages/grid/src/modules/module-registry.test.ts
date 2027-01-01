@@ -57,16 +57,6 @@ describe('ModuleRegistry', () => {
       expect(context.rows).toBe(p.projector.rows);
       expect(context).not.toHaveProperty('pipeline');
     });
-
-    it('inits a module registered after start, so modules can be added at runtime', () => {
-      const init = vi.fn();
-      const { registry } = setup();
-      registry.start();
-
-      registry.register(mod('late', { init }));
-
-      expect(init).toHaveBeenCalledOnce();
-    });
   });
 
   describe('dependencies', () => {
@@ -237,7 +227,7 @@ describe('ModuleRegistry', () => {
 });
 
 describe('module parts', () => {
-  it('hands back the same array until the module set changes', () => {
+  it('hands back the same array each time', () => {
     // The elements that forward parts memoise on this array's identity, so a
     // fresh one per call would rebuild the exportparts string for every cell on
     // every render.
@@ -247,10 +237,5 @@ describe('module parts', () => {
     const first = registry.moduleParts();
     expect(registry.moduleParts()).toBe(first);
     expect(first).toEqual(['a-part']);
-
-    registry.register(mod('b', { parts: ['b-part'] }));
-
-    expect(registry.moduleParts()).not.toBe(first);
-    expect(registry.moduleParts()).toEqual(['a-part', 'b-part']);
   });
 });

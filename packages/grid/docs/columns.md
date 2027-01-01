@@ -176,21 +176,21 @@ A module adds more, listed on its own page.
 
 <!-- api type ColumnDef -->
 
-| Name                  | Type                                                          | Description                                                                      |
-| --------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `colId?`              | `string`                                                      | Names the column in the api and in events. Defaults to `field`.                  |
-| `field?`              | `string`                                                      | Property name, or a dot path such as `quote.bid.price`.                          |
-| `headerName?`         | `string`                                                      | The heading. Defaults to `field`, written as words.                              |
-| `width?`              | `number`                                                      | Fixed width in px. Mutually exclusive with `flex`; `width` wins if both are set. |
-| `minWidth?`           | `number`                                                      | Lower bound. Applies to a fixed width, and to a flexible column's track.         |
-| `flex?`               | `number`                                                      | Share of the leftover space, as a CSS `fr`.                                      |
-| `valueType?`          | `'text' \| 'number' \| 'date' \| 'boolean'`                   | What the column holds. Defaults to `text`, which changes nothing.                |
-| `align?`              | `'start' \| 'center' \| 'end'`                                | Which edge the content sits against, overriding the value type's choice.         |
-| `valueGetter?`        | `(params: CellValueContext<TData>) => TValue`                 | Works the value out, for a column that is not simply a field.                    |
-| `valueFormatter?`     | `(params: CellFormatContext<TData, TValue>) => string`        | The value as text. Sorting and flashing still use the value.                     |
-| `cellRenderer?`       | `string \| CellRendererFn<TData, TValue>`                     | A custom element tag name, or a function returning a Lit template.               |
-| `cellRendererParams?` | `Record<string, unknown>`                                     | Passed to the renderer element as its `params`.                                  |
-| `colSpan?`            | `number \| ((context: CellContext<TData, TValue>) => number)` | How many columns this cell covers, from this one rightwards.                     |
+| Name                  | Type                                                             | Description                                                                      |
+| --------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `colId?`              | `string`                                                         | Names the column in the api and in events. Defaults to `field`.                  |
+| `field?`              | `string`                                                         | Property name, or a dot path such as `quote.bid.price`.                          |
+| `headerName?`         | `string`                                                         | The heading. Defaults to `field`, written as words.                              |
+| `width?`              | `number`                                                         | Fixed width in px. Mutually exclusive with `flex`; `width` wins if both are set. |
+| `minWidth?`           | `number`                                                         | Lower bound. Applies to a fixed width, and to a flexible column's track.         |
+| `flex?`               | `number`                                                         | Share of the leftover space, as a CSS `fr`.                                      |
+| `valueType?`          | `'text' \| 'number' \| 'date' \| 'boolean'`                      | What the column holds. Defaults to `text`, which changes nothing.                |
+| `align?`              | `'start' \| 'center' \| 'end'`                                   | Which edge the content sits against, overriding the value type's choice.         |
+| `valueGetter?`        | `(params: CellValueContext<TData>) => TValue`                    | Works the value out, for a column that is not simply a field.                    |
+| `valueFormatter?`     | `(params: CellFormatContext<TData, TValue>) => string`           | The value as text. Sorting and flashing still use the value.                     |
+| `cellRenderer?`       | `string \| CellRendererFn<TData, TValue>`                        | A custom element tag name, or a function returning a Lit template.               |
+| `cellRendererParams?` | `Record<string, unknown>`                                        | Passed to the renderer element as its `params`.                                  |
+| `colSpan?`            | `number \| ((context: ColSpanContext<TData, TValue>) => number)` | How many columns this cell covers, from this one rightwards.                     |
 
 <!-- /api -->
 

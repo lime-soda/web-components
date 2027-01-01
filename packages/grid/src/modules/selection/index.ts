@@ -38,6 +38,15 @@ export interface SelectionApi {
   clear(): void;
 }
 
+/** The detail of `ls-grid-selection-changed`. */
+export interface SelectionChangedDetail {
+  /** Ids of the selected rows, in the order they were selected. */
+  selected: readonly string[];
+  /** How many, so a listener need not measure the array to show a count. */
+  count: number;
+}
+
+/** What importing this module adds. Without the import it does not exist, and does not type-check. */
 declare module '../../index.js' {
   interface GridState {
     /** The selected row ids. */
@@ -48,24 +57,12 @@ declare module '../../index.js' {
     /** Selecting rows from code. */
     readonly selection: SelectionApi;
   }
-}
 
-/** The detail of `ls-grid-selection-changed`. */
-export interface SelectionChangedDetail {
-  /** Ids of the selected rows, in the order they were selected. */
-  selected: readonly string[];
-  /** How many, so a listener need not measure the array to show a count. */
-  count: number;
-}
-
-declare module '../../index.js' {
   interface GridOptions<TData> {
-    /** How rows are selected. Which rows are is set with `setRowSelected`. */
+    /** How rows are selected. Which rows are is set with `api.selection.setSelected`. */
     selection?: SelectionModuleOptions;
   }
-}
 
-declare module '../../index.js' {
   interface GridEventMap {
     'ls-grid-selection-changed': CustomEvent<SelectionChangedDetail>;
   }

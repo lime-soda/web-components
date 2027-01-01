@@ -403,10 +403,6 @@ describe('compareValues', () => {
     expect(compareValues(Number.NaN, 1)).toBeGreaterThan(0);
   });
 
-  it('treats two blanks as equal', () => {
-    expect(compareValues(null, undefined)).toBe(0);
-  });
-
   it('turns a column round where it is, when several are sorted', () => {
     const { sort } = setup([quote('a', 'A', 1)]);
     sort.toggleSort('instrument');

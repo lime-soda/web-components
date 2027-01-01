@@ -4,9 +4,9 @@
 // registry as a consequence.
 //
 // A grid comes from one of the entry points that provides one:
-//   ls-grid/layouts  both layouts, switchable at runtime
-//   ls-grid/flow    the horizontal layout alone
-//   ls-grid/stack   the vertical layout alone
+//   @lime-soda/grid/layouts  both layouts, switchable at runtime
+//   @lime-soda/grid/flow     the horizontal layout alone
+//   @lime-soda/grid/stack    the vertical layout alone
 import type { CoreGridApi } from './api/types.js';
 import type {
   DataChangedDetail,
@@ -15,7 +15,7 @@ import type {
   RowsInViewChangedDetail,
 } from './api/events.js';
 import type {
-  CellContext,
+  ColSpanContext,
   CellFormatContext,
   CellRendererFn,
   CellValueContext,
@@ -54,6 +54,7 @@ export type {
   CellRendererFn,
   CellValueContext,
   CellFormatContext,
+  ColSpanContext,
 } from './columns/types.js';
 
 // Data.
@@ -124,7 +125,7 @@ export interface GridApi<TData = unknown> extends CoreGridApi<TData> {}
  *
  * Empty in core, because core has no state to save: a module contributes its
  * slice by augmenting this, the same way it contributes API methods and column
- * options. Import `ls-grid/sort` and `state.sort` exists and is typed;
+ * options. Import `@lime-soda/grid/sort` and `state.sort` exists and is typed;
  * without it, reading `state.sort` does not compile.
  *
  * Every slice is optional. State saved by a grid with more modules than the one
@@ -214,7 +215,7 @@ export interface ColumnDef<TData = unknown, TValue = unknown> {
    * span as a single stop when navigating — so a value in a covered column is
    * not reachable, and should not be somewhere data hides.
    */
-  colSpan?: number | ((context: CellContext<TData, TValue>) => number);
+  colSpan?: number | ((context: ColSpanContext<TData, TValue>) => number);
 }
 
 declare global {

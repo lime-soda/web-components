@@ -21,22 +21,6 @@ export interface TreeApi {
   getPath(id: string): readonly string[];
 }
 
-/**
- * Importing this module makes its methods appear on the grid's api. Without the
- * import they do not exist, and do not type-check.
- */
-declare module '../../index.js' {
-  interface GridState {
-    /** The ids of the expanded rows. */
-    tree?: string[];
-  }
-
-  interface GridApi<TData> {
-    /** Opening and closing rows from code. */
-    readonly tree: TreeApi;
-  }
-}
-
 /** The detail of `ls-grid-expansion-changed`. */
 export interface ExpansionChangedDetail {
   /** Rows whose expansion was requested to change. */
@@ -47,14 +31,23 @@ export interface ExpansionChangedDetail {
 
 export type { GridApi };
 
+/** What importing this module adds. Without the import it does not exist, and does not type-check. */
 declare module '../../index.js' {
+  interface GridState {
+    /** The ids of the expanded rows. */
+    tree?: string[];
+  }
+
+  interface GridApi<TData> {
+    /** Opening and closing rows from code. */
+    readonly tree: TreeApi;
+  }
+
   interface GridOptions<TData> {
     /** How rows relate, and which start open. Required by the tree module. */
     tree?: TreeModuleOptions<TData>;
   }
-}
 
-declare module '../../index.js' {
   interface GridEventMap {
     'ls-grid-expansion-changed': CustomEvent<ExpansionChangedDetail>;
   }

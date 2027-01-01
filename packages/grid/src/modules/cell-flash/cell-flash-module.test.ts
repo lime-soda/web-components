@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
-import { resolveColumns } from '../../columns/resolve-columns.js';
+import { getCellValue, resolveColumns } from '../../columns/resolve-columns.js';
 import type { ColumnDef, ResolvedColumn } from '../../columns/types.js';
 import { GridPipeline } from '../../pipeline/grid-pipeline.js';
 import type { RowNode } from '../../store/types.js';
@@ -54,7 +54,7 @@ const draw = (
     row: { id: data.id, rowId: data.id },
     node,
     column,
-    value: undefined,
+    value: getCellValue(column, node),
   };
   cell.flashed = null;
   flash.cellDecorator(ctx)?.onRendered?.(cell);

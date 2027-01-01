@@ -1,8 +1,8 @@
 import type { GridStore, RowNode } from '../../store/types.js';
 
 export interface TreeIndexOptions<TData> {
-  /** Self-referential form: the id of a row's parent, or null/undefined at root. */
-  getParentId?: (data: TData) => string | null | undefined;
+  /** The id of a row's parent, or null or undefined for one at the root. */
+  getParentId?: (data: TData, rowId: string) => string | null | undefined;
   /** Path form: ancestor ids from root down to (but excluding) the row itself. */
   getHierarchy?: (data: TData) => readonly string[] | undefined;
 }
@@ -19,7 +19,7 @@ export class TreeIndex<TData = unknown> {
   private readonly children = new Map<string | null, string[]>();
   /** The parent each row names, whether or not there is such a row. */
   private readonly declared = new Map<string, string | null>();
-  private readonly getParent: (data: TData) => string | null;
+  private readonly getParent: (data: TData, rowId: string) => string | null;
   private builtFrom: readonly RowNode<TData>[] | undefined;
 
   constructor(
@@ -49,7 +49,7 @@ export class TreeIndex<TData = unknown> {
   /** Whether a row now names another parent than it did. */
   hasMoved(id: string): boolean {
     const node = this.store.getRowNode(id);
-    return node !== undefined && this.getParent(node.data) !== (this.declared.get(id) ?? null);
+    return node !== undefined && this.getParent(node.data, id) !== (this.declared.get(id) ?? null);
   }
 
   /** Rebuilds from the store. Cheap relative to a render, and only on structural change. */
@@ -61,7 +61,7 @@ export class TreeIndex<TData = unknown> {
 
     for (const node of this.store.rows.get()) {
       // By id, as the list is not made again for an update and can hold an older row.
-      const parentId = this.getParent(this.store.getRow(node.id) ?? node.data);
+      const parentId = this.getParent(this.store.getRow(node.id) ?? node.data, node.id);
       this.declared.set(node.id, parentId);
       this.parents.set(node.id, parentId);
     }
@@ -91,10 +91,6 @@ export class TreeIndex<TData = unknown> {
     return this.childIdsOf(id).length > 0;
   }
 
-  rootIds(): readonly string[] {
-    return this.childIdsOf(null);
-  }
-
   /** Ancestor ids from root down to the row's parent. */
   ancestorsOf(id: string): readonly string[] {
     const chain: string[] = [];
@@ -110,23 +106,6 @@ export class TreeIndex<TData = unknown> {
     return chain.reverse();
   }
 
-  depthOf(id: string): number {
-    return this.ancestorsOf(id).length;
-  }
-
-  /** Every descendant of a row, depth-first. */
-  descendantsOf(id: string): readonly string[] {
-    const out: string[] = [];
-    const walk = (current: string): void => {
-      for (const child of this.childIdsOf(current)) {
-        out.push(child);
-        walk(child);
-      }
-    };
-    walk(id);
-    return out;
-  }
-
   allIds(): readonly string[] {
     return [...this.parents.keys()];
   }
@@ -134,10 +113,10 @@ export class TreeIndex<TData = unknown> {
 
 function normaliseParentAccessor<TData>(
   options: TreeIndexOptions<TData>,
-): (data: TData) => string | null {
+): (data: TData, rowId: string) => string | null {
   if (options.getParentId) {
     const get = options.getParentId;
-    return (data) => get(data) ?? null;
+    return (data, rowId) => get(data, rowId) ?? null;
   }
 
   if (options.getHierarchy) {

@@ -110,10 +110,6 @@ export class GridPipeline<TData = unknown> {
     this.scrolledDown.set(down);
   }
 
-  get engine(): LayoutEngine {
-    return this.engineSignal.get();
-  }
-
   setEngine(engine: LayoutEngine): void {
     this.engineSignal.set(engine);
   }

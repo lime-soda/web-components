@@ -1,5 +1,5 @@
 import { getCellValue } from './resolve-columns.js';
-import type { CellContext, ResolvedColumn } from './types.js';
+import type { ColSpanContext, ResolvedColumn } from './types.js';
 import type { DisplayRow } from '../layout/types.js';
 import type { RowNode } from '../store/types.js';
 
@@ -47,7 +47,7 @@ function spanOf<TData>(
   if (typeof colSpan === 'number') return colSpan;
   if (!node) return 1;
 
-  const context: CellContext<TData> = {
+  const context: ColSpanContext<TData> = {
     value: getCellValue(column, node),
     data: node.data,
     node,

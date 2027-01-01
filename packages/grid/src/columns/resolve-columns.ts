@@ -1,3 +1,4 @@
+import { isRecord } from '../store/is-record.js';
 import type { RowNode } from '../store/types.js';
 import type {
   ColumnAlign,
@@ -64,8 +65,8 @@ export function asDate(value: unknown): Date | undefined {
 }
 
 /**
- * Merges each column definition over the grid defaults, then fills in the values every renderer needs: a stable id, a header name and a
- * concrete width.
+ * Merges each column definition over the grid defaults, then fills in the values every
+ * renderer needs: a stable id, a header name and a concrete width.
  *
  * The column's own definition wins over `defaultColDef`.
  */
@@ -131,7 +132,7 @@ export function formatCellValue<TData, TValue = unknown>(
 
   // Empty rather than "null"/"undefined": a missing quote should read as blank.
   if (value === null || value === undefined) return '';
-  return DEFAULTS[column.valueType ?? 'text'](value);
+  return DEFAULTS[column.valueType](value);
 }
 
 function mergeDefinition<TData>(
@@ -182,8 +183,4 @@ function readPath(source: unknown, path: string): unknown {
     current = current[segment];
   }
   return current;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
 }

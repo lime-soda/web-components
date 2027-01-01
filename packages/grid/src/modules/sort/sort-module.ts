@@ -126,13 +126,11 @@ export class SortModule<TData = unknown> implements GridModule<TData, SortModelE
        * their positions and only their cells repaint. A structural change or a
        * new sort model still re-runs the stage, against current values.
        */
-      // An arrow, so the module is what `this` means inside it. A getter's own
-      // `this` is the stage object, which is what an alias used to work around.
       get dependsOn(): ReadonlySet<string> | '*' | undefined {
         return sortedFields();
       },
 
-      run: (rows, ctx) => this.sort(rows, ctx.store.getRowNode.bind(ctx.store)),
+      run: (rows, ctx) => this.provideRowSort(rows, ctx.store.getRowNode.bind(ctx.store)),
     };
   }
 
@@ -219,7 +217,6 @@ export class SortModule<TData = unknown> implements GridModule<TData, SortModelE
     }
 
     return {
-      classes: ['ls-grid-sortable'],
       attributes,
       onActivate: (event: Event) => {
         const additive = (event as MouseEvent | KeyboardEvent).shiftKey === true;
@@ -270,10 +267,6 @@ export class SortModule<TData = unknown> implements GridModule<TData, SortModelE
    * cannot disagree about what sorted means.
    */
   provideRowSort(rows: readonly DisplayRow[], getNode: GetRowNode<TData>): readonly DisplayRow[] {
-    return this.sort(rows, getNode);
-  }
-
-  private sort(rows: readonly DisplayRow[], getNode: GetRowNode<TData>): readonly DisplayRow[] {
     if (this.model.length === 0) return rows;
 
     const entries = this.model
@@ -334,7 +327,7 @@ const isBlank = (value: unknown): boolean => value === null || value === undefin
  * them normally. Kept separate from {@link compareValues} so the sort can apply
  * it outside the ascending/descending flip.
  */
-export function compareBlanks(a: unknown, b: unknown): number | null {
+function compareBlanks(a: unknown, b: unknown): number | null {
   const aBlank = isBlank(a);
   const bBlank = isBlank(b);
   if (!aBlank && !bBlank) return null;
@@ -342,11 +335,8 @@ export function compareBlanks(a: unknown, b: unknown): number | null {
   return aBlank ? 1 : -1;
 }
 
-/** Ordering for values with no comparator. Blanks last. */
+/** Ordering for values with no comparator, neither of them blank. */
 export function compareValues(a: unknown, b: unknown): number {
-  const blanks = compareBlanks(a, b);
-  if (blanks !== null) return blanks;
-
   if (typeof a === 'number' && typeof b === 'number') {
     if (Number.isNaN(a) && Number.isNaN(b)) return 0;
     if (Number.isNaN(a)) return 1;

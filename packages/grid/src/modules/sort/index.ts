@@ -25,7 +25,13 @@ export interface SortApi {
   refresh(): void;
 }
 
-/** Column options this module adds. They exist only when it is imported. */
+/** The detail of `ls-grid-sort-changed`. */
+export interface SortChangedDetail {
+  /** The active sort, in priority order. Empty when nothing is sorted. */
+  model: readonly SortModelEntry[];
+}
+
+/** What importing this module adds. Without the import it does not exist, and does not type-check. */
 declare module '../../index.js' {
   interface ColumnDef<TData, TValue> {
     /** Set false to make a column unsortable. */
@@ -39,9 +45,7 @@ declare module '../../index.js' {
     /** Sorts by this column to begin with. */
     initialSort?: SortDirection;
   }
-}
 
-declare module '../../index.js' {
   interface GridState {
     /** The active sort, in priority order. */
     sort?: SortModelEntry[];
@@ -51,22 +55,12 @@ declare module '../../index.js' {
     /** Sorting from code. */
     readonly sort: SortApi;
   }
-}
 
-/** The detail of `ls-grid-sort-changed`. */
-export interface SortChangedDetail {
-  /** The active sort, in priority order. Empty when nothing is sorted. */
-  model: readonly SortModelEntry[];
-}
-
-declare module '../../index.js' {
   interface GridOptions<TData> {
-    /** How sorting behaves. What is sorted is set with `setSortModel`. */
+    /** How sorting behaves. What is sorted is set with `api.sort.setModel`. */
     sort?: SortModuleOptions;
   }
-}
 
-declare module '../../index.js' {
   interface GridEventMap {
     'ls-grid-sort-changed': CustomEvent<SortChangedDetail>;
   }

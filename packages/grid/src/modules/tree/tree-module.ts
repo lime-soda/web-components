@@ -153,9 +153,7 @@ export class TreeModule<TData = unknown> implements GridModule<TData, string[]> 
    * The column carrying the expander and indentation.
    *
    * Defaults to the first column the *application* declared, skipping any a
-   * module contributed. Taking `columns[0]` blindly put the expander in the
-   * selection module's 36px checkbox column, where the indent and spacer pushed
-   * the checkbox out of the cell entirely.
+   * module contributed, or the expander would be in with selection's checkbox.
    */
   private treeColumnId(): string | null | undefined {
     if (this.options.treeColumn !== undefined) return this.options.treeColumn;
@@ -252,8 +250,6 @@ export class TreeModule<TData = unknown> implements GridModule<TData, string[]> 
     const { expand = 'Expand', collapse = 'Collapse' } = this.options.labels ?? {};
 
     return {
-      classes: ['ls-grid-tree-cell'],
-      attributes: { 'data-ls-grid-depth': String(depth) },
       // Depth drives the indent width through CSS rather than a computed pixel
       // value, so a consumer can change --grid-tree-indent and every level follows.
       customProperties: {

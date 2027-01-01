@@ -5,15 +5,31 @@ import {
   signal,
   Version,
 } from '../reactive/index.js';
+import { isRecord } from './is-record.js';
 import type { GridStore, RowNode, RowTransaction, TransactionResult } from './types.js';
 
 export interface RowStoreOptions<TData> {
   getRowId: (data: TData) => string;
 }
 
-type Listener<TData> = (result: TransactionResult, store: RowStore<TData>) => void;
+type Listener = (result: TransactionResult) => void;
 
-const EMPTY_FIELDS: ReadonlySet<string> = new Set();
+/** What has changed so far, for a {@link TransactionResult} in the making. */
+interface Changes extends TransactionResult {
+  readonly added: string[];
+  readonly updated: string[];
+  readonly removed: string[];
+  structural: boolean;
+  readonly fieldsChanged: Set<string>;
+}
+
+const noChanges = (): Changes => ({
+  added: [],
+  updated: [],
+  removed: [],
+  structural: false,
+  fieldsChanged: new Set(),
+});
 
 /**
  * Holds every row client-side and applies changes transactionally.
@@ -27,7 +43,7 @@ const EMPTY_FIELDS: ReadonlySet<string> = new Set();
 export class RowStore<TData = unknown> implements GridStore<TData> {
   private readonly nodes = new Map<string, RowNode<TData>>();
   private readonly signals = new Map<string, WritableSignal<RowNode<TData> | undefined>>();
-  private readonly listeners = new Set<Listener<TData>>();
+  private readonly listeners = new Set<Listener>();
   private getRowId: (data: TData) => string;
 
   /** Invalidated only by structural change. Read by the projection pipeline. */
@@ -40,13 +56,8 @@ export class RowStore<TData = unknown> implements GridStore<TData> {
    */
   readonly rows: ReadableSignal<readonly RowNode<TData>[]>;
 
-  private pending: {
-    added: string[];
-    updated: string[];
-    removed: string[];
-    structural: boolean;
-    fieldsChanged: Set<string>;
-  } | null = null;
+  /** What listeners are to be told, once for all the changes made together. */
+  private pending: Changes | undefined;
 
   /** Whether any rows have been given, an empty list included. */
   loaded = false;
@@ -110,112 +121,76 @@ export class RowStore<TData = unknown> implements GridStore<TData> {
   }
 
   applyTransaction(transaction: RowTransaction<TData>): TransactionResult {
-    const added: string[] = [];
-    const updated: string[] = [];
-    const removed: string[] = [];
-    const fieldsChanged = new Set<string>();
+    const changes = noChanges();
 
     for (const id of transaction.remove ?? []) {
-      if (!this.nodes.delete(id)) continue;
-      removed.push(id);
-      this.signals.get(id)?.set(undefined);
+      if (this.nodes.delete(id)) this.forget(id, changes);
     }
 
     for (const data of transaction.add ?? []) {
       const id = this.getRowId(data);
-      const node: RowNode<TData> = { id, data };
-      const replaced = this.nodes.get(id);
-      this.nodes.set(id, node);
-      this.writableRowSignal(id).set(node);
-      if (replaced) {
-        updated.push(id);
-        for (const field of changedFields(replaced.data, data)) fieldsChanged.add(field);
-      } else added.push(id);
+      this.put(id, data, this.nodes.get(id), changes);
     }
 
     for (const data of transaction.update ?? []) {
       const id = this.getRowId(data);
-      const existing = this.nodes.get(id);
+      const before = this.nodes.get(id);
       // Unknown ids are ignored rather than upserted: a stale tick for a row that
       // has been removed must not resurrect it.
-      if (!existing) continue;
-
-      for (const field of changedFields(existing.data, data)) fieldsChanged.add(field);
-
-      const node: RowNode<TData> = { id, data };
-      this.nodes.set(id, node);
-      this.writableRowSignal(id).set(node);
-      updated.push(id);
+      if (before) this.put(id, data, before, changes);
     }
 
-    if (added.length > 0) this.loaded = true;
-    const structural = added.length > 0 || removed.length > 0;
-    if (structural) this.structuralVersion.bump();
-
-    const result: TransactionResult & { fieldsChanged: ReadonlySet<string> } = {
-      added,
-      updated,
-      removed,
-      structural,
-      fieldsChanged: fieldsChanged.size > 0 ? fieldsChanged : EMPTY_FIELDS,
-    };
-
-    this.enqueue(result);
-    return result;
+    if (changes.added.length > 0) this.loaded = true;
+    changes.structural = changes.added.length > 0 || changes.removed.length > 0;
+    return this.commit(changes);
   }
 
   /** Replaces the entire row set, reporting the difference against what was there. */
   setRowData(data: readonly TData[]): TransactionResult {
+    const changes = noChanges();
     const previous = new Map(this.nodes);
-    const nextIds = new Set(data.map((d) => this.getRowId(d)));
+    const nextIds = new Set(data.map((row) => this.getRowId(row)));
 
-    const added: string[] = [];
-    const updated: string[] = [];
-    const removed: string[] = [];
-    const fieldsChanged = new Set<string>();
-
-    for (const id of previous.keys()) {
-      if (nextIds.has(id)) continue;
-      removed.push(id);
-      this.signals.get(id)?.set(undefined);
-    }
+    for (const id of previous.keys()) if (!nextIds.has(id)) this.forget(id, changes);
 
     // Rebuilt rather than patched so insertion order matches `data` exactly.
     this.nodes.clear();
-
-    for (const item of data) {
-      const id = this.getRowId(item);
-      const node: RowNode<TData> = { id, data: item };
-      this.nodes.set(id, node);
-      this.writableRowSignal(id).set(node);
-
-      const before = previous.get(id);
-      if (before) {
-        updated.push(id);
-        for (const field of changedFields(before.data, item)) fieldsChanged.add(field);
-      } else {
-        added.push(id);
-      }
+    for (const row of data) {
+      const id = this.getRowId(row);
+      this.put(id, row, previous.get(id), changes);
     }
 
     this.loaded = true;
     // A wholesale replace can reorder rows even when membership is unchanged, so
     // it always counts as structural.
-    this.structuralVersion.bump();
-
-    const result: TransactionResult = {
-      added,
-      updated,
-      removed,
-      structural: true,
-      fieldsChanged: fieldsChanged.size > 0 ? fieldsChanged : EMPTY_FIELDS,
-    };
-
-    this.enqueue(result);
-    return result;
+    changes.structural = true;
+    return this.commit(changes);
   }
 
-  subscribe(listener: Listener<TData>): () => void {
+  private put(id: string, data: TData, before: RowNode<TData> | undefined, changes: Changes): void {
+    const node: RowNode<TData> = { id, data };
+    this.nodes.set(id, node);
+    this.writableRowSignal(id).set(node);
+    if (!before) {
+      changes.added.push(id);
+      return;
+    }
+    changes.updated.push(id);
+    for (const field of changedFields(before.data, data)) changes.fieldsChanged.add(field);
+  }
+
+  private forget(id: string, changes: Changes): void {
+    changes.removed.push(id);
+    this.signals.get(id)?.set(undefined);
+  }
+
+  private commit(changes: Changes): TransactionResult {
+    if (changes.structural) this.structuralVersion.bump();
+    this.enqueue(changes);
+    return changes;
+  }
+
+  subscribe(listener: Listener): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
   }
@@ -225,44 +200,31 @@ export class RowStore<TData = unknown> implements GridStore<TData> {
     this.deliver();
   }
 
-  private enqueue(result: TransactionResult & { fieldsChanged: ReadonlySet<string> }): void {
+  private enqueue(changes: Changes): void {
     if (this.listeners.size === 0) return;
 
-    if (this.pending === null) {
-      this.pending = {
-        added: [],
-        updated: [],
-        removed: [],
-        structural: false,
-        fieldsChanged: new Set(),
-      };
+    if (!this.pending) {
+      this.pending = noChanges();
       queueMicrotask(() => this.deliver());
     }
 
+    const { pending } = this;
     // One at a time: there can be more rows than a call can be given arguments.
-    for (const id of result.added) this.pending.added.push(id);
-    for (const id of result.updated) this.pending.updated.push(id);
-    for (const id of result.removed) this.pending.removed.push(id);
-    this.pending.structural ||= result.structural;
-    for (const field of result.fieldsChanged) this.pending.fieldsChanged.add(field);
+    for (const id of changes.added) pending.added.push(id);
+    for (const id of changes.updated) pending.updated.push(id);
+    for (const id of changes.removed) pending.removed.push(id);
+    for (const field of changes.fieldsChanged) pending.fieldsChanged.add(field);
+    pending.structural ||= changes.structural;
   }
 
   private deliver(): void {
-    const pending = this.pending;
-    if (pending === null) return;
-    this.pending = null;
-
-    const result: TransactionResult = {
-      added: pending.added,
-      updated: pending.updated,
-      removed: pending.removed,
-      structural: pending.structural,
-      fieldsChanged: pending.fieldsChanged,
-    };
+    const { pending } = this;
+    if (!pending) return;
+    this.pending = undefined;
 
     // Copied: a listener that unsubscribes while being called would otherwise
     // shift the set under the iteration and skip its neighbour.
-    for (const listener of [...this.listeners]) listener(result, this);
+    for (const listener of [...this.listeners]) listener(pending);
   }
 }
 
@@ -280,8 +242,4 @@ function changedFields(before: unknown, after: unknown): readonly string[] {
     if (!Object.is(before[key], after[key])) changed.push(key);
   }
   return changed;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
 }

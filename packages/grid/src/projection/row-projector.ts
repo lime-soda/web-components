@@ -21,7 +21,6 @@ export class RowProjector<TData = unknown> {
   private readonly stages: ProjectionStage<TData>[] = [];
   private readonly configVersion = new Version();
   private readonly dataVersion = new Version();
-  private readonly listeners = new Set<() => void>();
   private readonly context: StageContext<TData>;
 
   readonly rows: ReadableSignal<readonly DisplayRow[]>;
@@ -49,14 +48,9 @@ export class RowProjector<TData = unknown> {
     });
 
     store.subscribe((result) => {
-      // Both checks always run. Notifications are coalesced, so one delivery can
-      // report a structural change *and* a value change at once — common on a
-      // live feed, where a tick lands in the same batch as an add. Returning
-      // early on `structural` would drop the value invalidation and leave a sort
-      // stale against data that had already moved.
-      const valuesMatter = this.someStageDependsOn(result.fieldsChanged);
-      if (valuesMatter) this.dataVersion.bump();
-      if (result.structural || valuesMatter) this.notify();
+      // Whatever else changed with it: a live feed adds a row and moves a price at
+      // once, and a sort by that price would be left stale.
+      if (this.someStageDependsOn(result.fieldsChanged)) this.dataVersion.bump();
     });
   }
 
@@ -76,12 +70,6 @@ export class RowProjector<TData = unknown> {
   /** Forces a re-projection. Modules call this when their own config changes. */
   invalidate(): void {
     this.configVersion.bump();
-    this.notify();
-  }
-
-  subscribe(listener: () => void): () => void {
-    this.listeners.add(listener);
-    return () => this.listeners.delete(listener);
   }
 
   private project(): readonly DisplayRow[] {
@@ -117,11 +105,5 @@ export class RowProjector<TData = unknown> {
       }
       return false;
     });
-  }
-
-  private notify(): void {
-    // Copied: a listener that unsubscribes while being called would otherwise
-    // shift the set under the iteration and skip its neighbour.
-    for (const listener of [...this.listeners]) listener();
   }
 }

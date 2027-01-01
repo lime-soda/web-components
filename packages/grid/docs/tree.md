@@ -59,14 +59,14 @@ Set under `tree` in the grid options, or with [`api.setOption('tree', …)`](./m
 
 <!-- api type TreeModuleOptions modules/tree -->
 
-| Name               | Type                                              | Description                                                                                                                                |
-| ------------------ | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `getParentId?`     | `(data: TData) => string \| null \| undefined`    | Self-referential form: the id of a row's parent, or null/undefined at root.                                                                |
-| `getHierarchy?`    | `(data: TData) => readonly string[] \| undefined` | Path form: ancestor ids from root down to (but excluding) the row itself.                                                                  |
-| `treeColumn?`      | `string \| null`                                  | colId of the column carrying the indent and expander. Defaults to the first column. `null` draws neither, for a module that draws its own. |
-| `defaultExpanded?` | `boolean \| ((data: TData) => boolean)`           | Which rows start expanded. `true` for all of them, or a test. None by default.                                                             |
-| `retainAncestors?` | `boolean`                                         | Keep ancestors of surviving rows even when a filter dropped them, so a match deep in the tree stays reachable. On by default.              |
-| `labels?`          | `{ expand?: string; collapse?: string }`          | What the expander is called, for another language.                                                                                         |
+| Name               | Type                                                          | Description                                                                                                                                |
+| ------------------ | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `getParentId?`     | `(data: TData, rowId: string) => string \| null \| undefined` | The id of a row's parent, or null or undefined for one at the root.                                                                        |
+| `getHierarchy?`    | `(data: TData) => readonly string[] \| undefined`             | Path form: ancestor ids from root down to (but excluding) the row itself.                                                                  |
+| `treeColumn?`      | `string \| null`                                              | colId of the column carrying the indent and expander. Defaults to the first column. `null` draws neither, for a module that draws its own. |
+| `defaultExpanded?` | `boolean \| ((data: TData) => boolean)`                       | Which rows start expanded. `true` for all of them, or a test. None by default.                                                             |
+| `retainAncestors?` | `boolean`                                                     | Keep ancestors of surviving rows even when a filter dropped them, so a match deep in the tree stays reachable. On by default.              |
+| `labels?`          | `{ expand?: string; collapse?: string }`                      | What the expander is called, for another language.                                                                                         |
 
 <!-- /api -->
 

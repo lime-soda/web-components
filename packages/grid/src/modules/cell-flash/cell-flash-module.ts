@@ -1,8 +1,7 @@
 import * as tokens from '@lime-soda/tokens/grid';
 import type { CSSResult } from 'lit';
 import { propertyOf } from '../../theme/read-token.js';
-import { getCellValue } from '../../columns/resolve-columns.js';
-import type { CellContext, CellDecoration, GridModule, ModuleContext } from '../types.js';
+import type { CellContext, CellDecoration, GridModule } from '../types.js';
 
 export type FlashDirection = 'up' | 'down' | 'neutral';
 
@@ -33,7 +32,6 @@ export class CellFlashModule<TData = unknown> implements GridModule<TData> {
   readonly id = 'cellFlash';
 
   private options: CellFlashModuleOptions = {};
-  private context?: ModuleContext<TData>;
   /**
    * What each cell on the page last showed.
    *
@@ -46,11 +44,6 @@ export class CellFlashModule<TData = unknown> implements GridModule<TData> {
 
   configure(options: CellFlashModuleOptions | undefined): void {
     this.options = options ?? {};
-    this.context?.invalidate();
-  }
-
-  init(context: ModuleContext<TData>): void {
-    this.context = context;
   }
 
   destroy(): void {
@@ -63,8 +56,7 @@ export class CellFlashModule<TData = unknown> implements GridModule<TData> {
     if (ctx.column.enableCellFlash === false) return null;
     if (!ctx.node) return null;
 
-    const value = getCellValue(ctx.column, ctx.node);
-    return { onRendered: (cell) => this.show(cell, value) };
+    return { onRendered: (cell) => this.show(cell, ctx.value) };
   }
 
   private show(cell: HTMLElement, value: unknown): void {
@@ -115,9 +107,7 @@ export class CellFlashModule<TData = unknown> implements GridModule<TData> {
    *
    * Undefined when the token is missing, which means the application has not
    * loaded `@lime-soda/tokens/variables.css` — a setup error the design system
-   * already documents. This used to fall back to a hard-coded green, red and
-   * grey: three colours from no palette in particular, shipped in a package
-   * whose whole claim is that a component's appearance comes from its tokens.
+   * already documents.
    */
   private colourFor(cell: HTMLElement, direction: FlashDirection): string | undefined {
     const token =

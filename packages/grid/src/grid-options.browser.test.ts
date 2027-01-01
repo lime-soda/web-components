@@ -81,7 +81,6 @@ it('takes what sorting put on a heading off again', async () => {
 
   await set({ columns: [{ field: 'name', width: 120, sortable: false }] });
   expect(heading!.hasAttribute('aria-sort')).toBe(false);
-  expect(heading!.classList.contains('ls-grid-sortable')).toBe(false);
 
   // Its arrow is drawn, so a screen reader is told as well.
   grid.api.sort.setModel([{ colId: 'name', direction: 'asc' }]);

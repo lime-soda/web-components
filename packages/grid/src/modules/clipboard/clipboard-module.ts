@@ -206,10 +206,9 @@ export class ClipboardModule<TData = unknown> implements GridModule<TData> {
     if (options.rows === 'filtered') return filtered;
 
     const selected = this.selectedRowIds();
-    if (options.rows === 'selected') return ordered(filtered, selected, everything());
-
     // Unspecified: whatever is selected, or the filtered set if nothing is.
-    return selected.length > 0 ? ordered(filtered, selected, everything()) : filtered;
+    if (options.rows === undefined && selected.length === 0) return filtered;
+    return ordered(filtered, selected, everything());
   }
 
   /**

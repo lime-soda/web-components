@@ -282,7 +282,7 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
 
     const position = this.ctx?.focus.focused.get();
     if (!position || position.section !== 'body') return false;
-    const rowId = this.rowIdOf(position.rowKey);
+    const rowId = this.ctx?.focus.rowAt(position)?.rowId;
     if (rowId === undefined) return false;
 
     if (event.key === 'Enter' || event.key === 'F2') {
@@ -484,7 +484,7 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
   private focusCurrentCell(): void {
     const position = this.ctx?.focus.focused.get();
     if (!position || position.section !== 'body') return;
-    const rowId = this.rowIdOf(position.rowKey);
+    const rowId = this.ctx?.focus.rowAt(position)?.rowId;
     if (rowId === undefined) return;
     this.restoreFocusTo = { rowId, colId: position.colId };
     this.ctx?.requestRender();
@@ -524,11 +524,6 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
 
   private columnById(colId: string): ResolvedColumn<TData> | undefined {
     return this.ctx?.getColumns().find((column) => column.colId === colId);
-  }
-
-  /** A focus position names a display row; the store knows store rows. */
-  private rowIdOf(rowKey: string): string | undefined {
-    return this.ctx?.rows.get().find((row) => row.id === rowKey)?.rowId;
   }
 }
 

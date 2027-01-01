@@ -16,8 +16,8 @@ import type {
   ModuleContext,
   RowContextInfo,
   RowDecoration,
+  GridRole,
 } from './types.js';
-import type { GridRole } from './types.js';
 
 export interface ModuleRegistryOptions<TData> {
   pipeline: GridPipeline<TData>;
@@ -40,7 +40,8 @@ export class ModuleRegistry<TData = unknown> {
 
   private readonly modules = new Map<string, GridModule<TData>>();
   private readonly teardowns = new Map<string, (() => void)[]>();
-  private order: string[] = [];
+  /** The modules, each after those it depends on. Empty until they have started once. */
+  private ordered: readonly GridModule<TData>[] = [];
   private started = false;
 
   /**
@@ -94,15 +95,6 @@ export class ModuleRegistry<TData = unknown> {
       throw new Error(`Module "${module.id}" is already registered.`);
     }
     this.modules.set(module.id, module);
-    this.cachedModuleParts = undefined;
-
-    // Registering after start is legitimate — a desk may enable a feature at
-    // runtime — so the module is initialised immediately rather than waiting.
-    if (this.started) {
-      this.assertDependenciesPresent(module);
-      this.order.push(module.id);
-      this.initModule(module);
-    }
   }
 
   get<T extends GridModule<TData>>(id: string): T | undefined {
@@ -150,18 +142,18 @@ export class ModuleRegistry<TData = unknown> {
   start(): void {
     if (this.started) return;
     for (const module of this.modules.values()) this.assertDependenciesPresent(module);
-    this.order = this.topologicalOrder();
+    this.ordered = this.topologicalOrder();
     this.started = true;
-    for (const id of this.order) this.initModule(this.modules.get(id)!);
+    for (const module of this.ordered) this.initModule(module);
   }
 
   /** Destroys every module. They are kept, and {@link start} begins them again. */
   destroy(): void {
     if (!this.started) return;
-    for (const id of [...this.order].reverse()) {
-      for (const teardown of this.teardowns.get(id) ?? []) teardown();
-      this.teardowns.delete(id);
-      this.modules.get(id)?.destroy?.();
+    for (const module of [...this.ordered].reverse()) {
+      for (const teardown of this.teardowns.get(module.id) ?? []) teardown();
+      this.teardowns.delete(module.id);
+      module.destroy?.();
     }
     this.started = false;
   }
@@ -217,12 +209,6 @@ export class ModuleRegistry<TData = unknown> {
   }
 
   /**
-   * Every installed module's stylesheets, flattened.
-   *
-   * Components adopt these into their shadow roots so module-contributed markup
-   * is styled by CSS rather than inline declarations.
-   */
-  /**
    * Every `part` name modules contribute, for the elements that forward them.
    *
    * Cached, and deliberately identity-stable: this is read once per row, per
@@ -237,6 +223,7 @@ export class ModuleRegistry<TData = unknown> {
 
   private cachedModuleParts: readonly string[] | undefined;
 
+  /** Every module's stylesheets, for the shadow roots that module markup is drawn in. */
   moduleStyles(): readonly CSSResultOrNative[] {
     return this.orderedModules().flatMap((module) =>
       module.styles === undefined ? [] : flattenStyles(module.styles),
@@ -334,34 +321,30 @@ export class ModuleRegistry<TData = unknown> {
   }
 
   /** Depth-first topological sort, so a module is always initialised after its dependencies. */
-  private topologicalOrder(): string[] {
-    const sorted: string[] = [];
-    const settled = new Set<string>();
+  private topologicalOrder(): readonly GridModule<TData>[] {
+    const sorted = new Set<GridModule<TData>>();
     const visiting = new Set<string>();
 
     const visit = (id: string, trail: readonly string[]): void => {
-      if (settled.has(id)) return;
+      const module = this.modules.get(id)!;
+      if (sorted.has(module)) return;
       if (visiting.has(id)) {
         throw new Error(`Module dependency cycle: ${[...trail, id].join(' -> ')}`);
       }
       visiting.add(id);
-      for (const dependency of this.modules.get(id)?.dependsOn ?? []) {
+      for (const dependency of module.dependsOn ?? []) {
         visit(dependency, [...trail, id]);
       }
       visiting.delete(id);
-      settled.add(id);
-      sorted.push(id);
+      sorted.add(module);
     };
 
     for (const id of this.modules.keys()) visit(id, []);
-    return sorted;
+    return [...sorted];
   }
 
   private orderedModules(): readonly GridModule<TData>[] {
-    const ids = this.order.length > 0 ? this.order : [...this.modules.keys()];
-    return ids
-      .map((id) => this.modules.get(id))
-      .filter((m): m is GridModule<TData> => m !== undefined);
+    return this.ordered.length > 0 ? this.ordered : [...this.modules.values()];
   }
 
   private collect<T>(fn: (module: GridModule<TData>) => T | null | undefined): T[] {

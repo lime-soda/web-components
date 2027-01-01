@@ -246,6 +246,7 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
         );
         const { focus } = this.controller;
         focus.onMove = () => queueMicrotask(this.revealFocus);
+        this.controller.onScrollToRow = (id) => this.scrollToRow(id);
         focus.onArrive = this.releaseFocus;
         focus.onRemove = this.holdFocus;
       }
@@ -738,10 +739,6 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
   }
 
   private emit(type: string, detail: unknown): void {
-    if (type === 'ls-grid-scroll-to-row') {
-      this.scrollToRow((detail as { id: string }).id);
-      return;
-    }
     // Hidden from the manifest analyser, which reads the variable as the name
     // and documents an event called `type`. The names are in `@fires` above.
     /** @ignore */
