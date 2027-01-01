@@ -48,7 +48,7 @@ type Story = StoryObj;
 const shadow = (canvas: HTMLElement) => canvas.querySelector('ls-grid')!.shadowRoot!;
 const viewport = (canvas: HTMLElement) => shadow(canvas).querySelector('.viewport') as HTMLElement;
 const header = (canvas: HTMLElement) =>
-  shadow(canvas).querySelector('.stack-chrome-header') as HTMLElement;
+  shadow(canvas).querySelector('[part="instance-header"]') as HTMLElement;
 const scroller = (canvas: HTMLElement) => shadow(canvas).querySelector('.scroller') as HTMLElement;
 const stickyBand = (canvas: HTMLElement) => shadow(canvas).querySelector('.stack-sticky');
 

@@ -104,20 +104,17 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
       }
 
       /*
-     * Static header. Clipped rather than scrolling, and nudged sideways to follow
-     * the body — a scroll container of its own would need its position driven
-     * anyway, and would add a second scrollbar.
+     * Static header, which is scrolled sideways to where the body is.
+     *
+     * Hidden overflow still scrolls, without a scrollbar of its own. Scrolled and
+     * not moved by a transform, so that a module can pin a heading as it pins a
+     * cell, with position: sticky.
      */
       .stack-chrome {
         flex: 0 0 auto;
         overflow: hidden;
-        /* Matches the width the body's scrollbar takes, so columns stay in line. */
-        padding-right: var(--_grid-scrollbar-width, 0px);
-        box-sizing: border-box;
-      }
-
-      .stack-chrome-header {
-        transform: translateX(calc(-1 * var(--_grid-scroll-left, 0px)));
+        /* The width of the body's scrollbar, so that both scroll equally far. */
+        margin-right: var(--_grid-scrollbar-width, 0px);
       }
 
       .scroller[data-layout='flow'] {
@@ -203,15 +200,6 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
   @provide({ context: gridContext })
   accessor controller: GridController<TData> | undefined;
 
-  /**
-   * Body scroll offset, so the static header can follow it sideways.
-   *
-   * Not named `scrollLeft`: that is an inherited DOM property, and shadowing it
-   * with a reactive accessor breaks the element outright.
-   */
-  @state()
-  private accessor bodyScrollLeft = 0;
-
   /** Width the body's scrollbar occupies. Zero with overlay scrollbars. */
   @state()
   private accessor scrollbarWidth = 0;
@@ -227,6 +215,8 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
   private stickyKey = '';
 
   private readonly scrollerRef = createRef<HTMLElement>();
+  /** The static headings of the stack layout. */
+  private readonly headingsRef = createRef<HTMLElement>();
   private resizeObserver: ResizeObserver | undefined;
   // Explicit `| undefined` rather than `?`: exactOptionalPropertyTypes forbids
   // assigning undefined back to an optional property, and these are cleared on
@@ -393,6 +383,8 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
     // It may be back in the page, or have been moved within it.
     this.controller?.start();
     this.scrollerRef.value?.scrollTo({ ...this.scrolledTo, behavior: 'instant' });
+    // The headings are back at the start too, which is not the reader moving them.
+    this.aligned = { left: 0 };
     // The rows are one list however they are arranged, so the element holding
     // all of them is the grid. Instances are groups of rows within it.
     this.setAttribute('role', 'grid');
@@ -521,7 +513,6 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
       '--_grid-row-height': `${viewport.rowHeight}px`,
       '--_grid-header-height': `${viewport.headerHeight}px`,
       '--_grid-instance-gap': `${viewport.instanceGap}px`,
-      '--_grid-scroll-left': `${this.bodyScrollLeft}px`,
       '--_grid-scrollbar-width': `${this.scrollbarWidth}px`,
     };
   }
@@ -653,8 +644,8 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
    * very box it is meant to be independent of. Here it simply does not move, and
    * only the body scrolls.
    *
-   * The two costs of taking it out are handled explicitly: it is nudged
-   * horizontally to follow the body, and the chrome reserves the width of the
+   * The two costs of taking it out are handled explicitly: it is scrolled
+   * sideways to follow the body, and the chrome leaves out the width of the
    * body's scrollbar so the columns stay in line.
    */
   private renderStackChrome(layout: ReturnType<GridController<TData>['layout']['get']>): unknown {
@@ -662,9 +653,13 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
     if (!instance) return nothing;
 
     return html`
-      <div class="stack-chrome" role="presentation">
+      <div
+        class="stack-chrome"
+        role="presentation"
+        ${ref(this.headingsRef)}
+        @scroll=${this.alignHeadings}
+      >
         <ls-grid-instance
-          class="stack-chrome-header"
           part="instance-header"
           parts="header"
           exportparts=${forwardedParts(INSTANCE_PARTS, this.moduleParts())}
@@ -706,12 +701,35 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
         this.scrolledTo = { left: scroller.scrollLeft, top: scroller.scrollTop };
         // Less than nothing in a page that reads from right to left.
         controller.pipeline.setScroll(Math.abs(scroller.scrollLeft), scroller.scrollTop);
-        // The static header follows sideways.
-        if (controller.options.layout === 'stack') this.bodyScrollLeft = scroller.scrollLeft;
+        this.alignHeadings();
       };
       scroller.addEventListener('scroll', this.scrollHandler, { passive: true });
     }
+    this.alignHeadings();
   }
+
+  /**
+   * Keeps the static headings of the stack layout over their columns.
+   *
+   * They go where the rows are scrolled to. Unless it is the headings that have
+   * moved, which is the browser showing one that was given focus, and then the
+   * rows go with them.
+   */
+  private readonly alignHeadings = (): void => {
+    const { value: headings } = this.headingsRef;
+    const { value: scroller } = this.scrollerRef;
+    if (!headings || !scroller) return;
+    const { element, left } = this.aligned;
+    if (element === headings && left !== headings.scrollLeft) {
+      scroller.scrollLeft = headings.scrollLeft;
+    } else {
+      headings.scrollLeft = scroller.scrollLeft;
+    }
+    this.aligned = { element: headings, left: headings.scrollLeft };
+  };
+
+  /** Where the headings were last put. */
+  private aligned: { element?: HTMLElement; left: number } = { left: 0 };
 
   private dispatchReady(): void {
     if (this.readyDispatched || !this.controller) return;

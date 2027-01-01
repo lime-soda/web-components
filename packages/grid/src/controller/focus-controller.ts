@@ -214,7 +214,9 @@ export class FocusController implements GridFocus {
    */
   give(cell: HTMLElement): void {
     this.onArrive?.();
-    cell.focus({ preventScroll: !this.revealing });
+    cell.focus({ preventScroll: true });
+    // Not left to `focus`, which does nothing for a cell that is partly in view.
+    if (this.revealing) cell.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     this.revealing = false;
   }
 

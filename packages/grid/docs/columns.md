@@ -23,6 +23,8 @@ To add, remove, reorder or resize columns, give the grid the new list:
 grid.api.setColumnDefs(columns.filter((column) => column.field !== 'price'));
 ```
 
+For the reader to resize or pin them, [add a module](./writing-a-module.md#resizing-and-pinning-columns).
+
 ## What a column holds
 
 `valueType` sets which edge the values sit against, how they read, and which editor they

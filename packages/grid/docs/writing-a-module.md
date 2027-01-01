@@ -128,6 +128,130 @@ class RowMenuModule implements GridModule<Quote> {
 The built-in modules use it to edit on a double-click and to select on a click. See
 [Clicks and other mouse events](./api.md#clicks-and-other-mouse-events) for what a cell has.
 
+## Resizing and pinning columns
+
+The grid has neither, and a module can add both with `transformColumns`. This one puts a
+handle in each heading:
+
+```ts
+class ColumnWidthsModule implements GridModule<Quote> {
+  readonly id = 'columnWidths';
+  private widths: Readonly<Record<string, number>> = {};
+  private context?: ModuleContext<Quote>;
+
+  readonly styles = css`
+    .resize-handle {
+      align-self: stretch;
+      width: var(--ls-size-space-4);
+      cursor: col-resize;
+      touch-action: none;
+    }
+  `;
+
+  init(context: ModuleContext<Quote>) {
+    this.context = context;
+  }
+
+  transformColumns(columns: readonly ResolvedColumn<Quote>[]): readonly ResolvedColumn<Quote>[] {
+    return columns.map((column) => {
+      const width = this.widths[column.colId];
+      return width === undefined ? column : { ...column, width, sizing: 'fixed' };
+    });
+  }
+
+  headerSlot({ column }: HeaderSlotContext<Quote>) {
+    return html`<span
+      class="resize-handle"
+      @pointerdown=${(event: PointerEvent) => this.drag(event, column.colId)}
+    ></span>`;
+  }
+
+  private drag(event: PointerEvent, colId: string) {
+    const handle = event.currentTarget as HTMLElement;
+    const heading = (handle.getRootNode() as ShadowRoot).host;
+    const start = heading.getBoundingClientRect().width - event.clientX;
+    const stop = new AbortController();
+    const { signal } = stop;
+    event.preventDefault();
+    addEventListener('pointermove', (at) => this.resize(colId, start + at.clientX), { signal });
+    addEventListener('pointerup', () => stop.abort(), { signal });
+    addEventListener('pointercancel', () => stop.abort(), { signal });
+  }
+
+  private resize(colId: string, width: number) {
+    this.widths = { ...this.widths, [colId]: Math.max(40, width) };
+    this.context?.requestRender();
+  }
+}
+```
+
+`sizing: 'fixed'` stops a column with `flex` from filling the space. Give the module
+`getState` and `setState` to save the widths. For the keyboard, resize from `onKeyDown` when
+`context.focus.focused.get()` has the `section` `header`.
+
+This one keeps columns in place as the `stack` layout scrolls sideways. A cell and a heading
+are both inside what scrolls, so `position: sticky` holds them:
+
+```ts
+class PinnedColumnsModule implements GridModule<Quote> {
+  readonly id = 'pinnedColumns';
+  private context?: ModuleContext<Quote>;
+
+  constructor(private readonly pinned: readonly string[]) {}
+
+  readonly styles = css`
+    :host(.pinned) {
+      position: sticky;
+      left: var(--pinned-left);
+      z-index: 2;
+    }
+
+    :host([role='gridcell'].pinned:not(.ls-grid-cell-selected, .ls-grid-row-hover)) {
+      background: var(--grid-instance-background);
+    }
+
+    :host(:not(.pinned)) {
+      scroll-margin-left: var(--pinned-left);
+    }
+  `;
+
+  init(context: ModuleContext<Quote>) {
+    this.context = context;
+  }
+
+  transformColumns(columns: readonly ResolvedColumn<Quote>[]): readonly ResolvedColumn<Quote>[] {
+    const isPinned = (column: ResolvedColumn<Quote>) => this.pinned.includes(column.colId);
+    return [
+      ...columns.filter(isPinned).map((column) => ({ ...column, sizing: 'fixed' as const })),
+      ...columns.filter((column) => !isPinned(column)),
+    ];
+  }
+
+  headerDecorator({ column }: HeaderSlotContext<Quote>) {
+    return this.place(column);
+  }
+
+  cellDecorator({ column }: CellContext<Quote>) {
+    return this.place(column);
+  }
+
+  /** How far from the left the pinned columns before this one reach. */
+  private place(column: ResolvedColumn<Quote>) {
+    const left = this.context!.getColumns()
+      .slice(0, Math.min(column.index, this.pinned.length))
+      .reduce((total, { width }) => total + width, 0);
+    return {
+      classes: this.pinned.includes(column.colId) ? ['pinned'] : [],
+      customProperties: { '--pinned-left': `${left}px` },
+    };
+  }
+}
+```
+
+`scroll-margin-left` is for the keyboard, so that a cell given focus is not left under the
+pinned ones. List this module after one that changes widths. In the `flow` layout the pinned columns come first in each block, and
+there is nothing to hold.
+
 ## Changing which rows are shown
 
 Add a stage in `init`. Stages run in the order `filter`, `sort`, `expand`, `decorate`,
