@@ -22,6 +22,8 @@ export interface ModuleRegistryOptions<TData> {
   pipeline: GridPipeline<TData>;
   getColumns: () => readonly ResolvedColumn<TData>[];
   dispatch: (type: string, detail: unknown) => void;
+  /** What modules listen on. Unset for a grid that is not in a page. */
+  host?: EventTarget;
 }
 
 /**
@@ -307,6 +309,11 @@ export class ModuleRegistry<TData = unknown> {
       getColumns: () => this.options.getColumns(),
       getModule: (id) => this.get(id),
       getModules: () => [...this.modules.values()],
+      listen: (type, listener) => {
+        const { host } = this.options;
+        host?.addEventListener(type, listener as EventListener);
+        teardowns.push(() => host?.removeEventListener(type, listener as EventListener));
+      },
       dispatch: (type, detail) => this.options.dispatch(type, detail),
       addTeardown: (fn) => void teardowns.push(fn),
     };

@@ -39,9 +39,7 @@ const shiftClick = (selection: SelectionModule<Row>, rowId: string) => {
 };
 
 const shiftClickRow = (selection: SelectionModule<Row>, rowId: string) => {
-  selection
-    .rowDecorator({ row: { id: rowId, rowId }, node: undefined } as never)
-    ?.onActivate?.({ shiftKey: true, ctrlKey: false, metaKey: false } as unknown as Event);
+  selection.handleClick(rowId, { shiftKey: true, ctrlKey: false, metaKey: false } as MouseEvent);
 };
 
 describe('shift-click spans', () => {

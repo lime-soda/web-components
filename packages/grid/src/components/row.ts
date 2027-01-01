@@ -85,28 +85,19 @@ export class GridRow extends SignalWatcher(LitElement) {
   accessor rowValue: RowContextValue | undefined;
 
   private readonly applied = new AppliedDecorations(this);
-  private activators: ((event: Event) => void)[] = [];
 
   override connectedCallback(): void {
     super.connectedCallback();
     this.setAttribute('role', 'row');
-    // Cells live in this element's shadow root, so their events reach the host.
-    // A `display: contents` element receives none of its own.
-    this.addEventListener('click', this.handleActivate);
     this.addEventListener('mouseenter', this.handleHover);
     this.addEventListener('mouseleave', this.handleHover);
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
-    this.removeEventListener('click', this.handleActivate);
     this.removeEventListener('mouseenter', this.handleHover);
     this.removeEventListener('mouseleave', this.handleHover);
   }
-
-  private readonly handleActivate = (event: Event): void => {
-    for (const activate of this.activators) activate(event);
-  };
 
   /**
    * Highlights the whole row on hover.
@@ -153,9 +144,6 @@ export class GridRow extends SignalWatcher(LitElement) {
     const node = this.rowValue.node;
     const decorations = grid.registry.rowDecorations({ row: this.row, node });
     this.applied.apply(decorations);
-    this.activators = decorations
-      .map((decoration) => decoration.onActivate)
-      .filter((fn): fn is (event: Event) => void => fn !== undefined);
 
     // Row-level decoration reaches the cells as classes and custom properties.
     // A row is `display: contents` and paints nothing itself.

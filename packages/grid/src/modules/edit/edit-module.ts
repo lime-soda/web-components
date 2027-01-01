@@ -149,10 +149,10 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
    */
   private restoreFocusTo: EditingCell | null = null;
   /**
-   * Elements already carrying a listener, so each attaches once.
+   * Editors already carrying listeners, so each gets them once.
    *
-   * Both `onRendered` and a `ref` run on every update, and an element that
-   * accumulates a listener per render commits once per render too.
+   * A `ref` runs on every update, and an editor that accumulates a listener per
+   * render commits once per render too.
    */
   private readonly wired = new WeakSet<Element>();
 
@@ -167,6 +167,12 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
   init(ctx: ModuleContext<TData>): void {
     this.ctx = ctx;
     defineEditors();
+    ctx.listen('dblclick', (event) => {
+      if (!(this.options.editOnDoubleClick ?? true)) return;
+      const cell = ctx.api.getCellFromEvent(event);
+      // An edit opens in the row itself and not in a copy of it.
+      if (cell && !isRepeat(cell.row)) this.startEditing(cell.row.rowId, cell.column.colId);
+    });
   }
 
   destroy(): void {
@@ -261,10 +267,7 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
     if (!node || !this.isEditable(ctx.column, node)) return null;
 
     return {
-      onRendered: (cell) => {
-        this.wireDoubleClick(cell, ctx.row.rowId, ctx.column.colId);
-        this.restoreFocus(cell, ctx.row.rowId, ctx.column.colId);
-      },
+      onRendered: (cell) => this.restoreFocus(cell, ctx.row.rowId, ctx.column.colId),
     };
   }
 
@@ -489,14 +492,6 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
     if (pending === null || pending.rowId !== rowId || pending.colId !== colId) return;
     this.restoreFocusTo = null;
     cell.focus();
-  }
-
-  private wireDoubleClick(cell: HTMLElement, rowId: string, colId: string): void {
-    if (this.wired.has(cell)) return;
-    this.wired.add(cell);
-    cell.addEventListener('dblclick', () => {
-      if (this.options.editOnDoubleClick ?? true) this.startEditing(rowId, colId);
-    });
   }
 
   /**

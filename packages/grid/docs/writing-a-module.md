@@ -101,6 +101,33 @@ before it.
 An event is sent with `context.dispatch(type, detail)`. Declare it in `GridEventMap` in the
 same way.
 
+## Following the mouse
+
+`context.listen` listens on the grid for as long as the module is in use. It takes the
+browser's events and the grid's own, and `api.getCellFromEvent` says which cell one is from:
+
+```ts
+import type { GridModule, ModuleContext } from '@lime-soda/grid';
+
+class RowMenuModule implements GridModule<Quote> {
+  readonly id = 'rowMenu';
+
+  constructor(private readonly open: (quote: Quote, event: MouseEvent) => void) {}
+
+  init(context: ModuleContext<Quote>) {
+    context.listen('contextmenu', (event) => {
+      const cell = context.api.getCellFromEvent(event);
+      if (!cell?.node) return;
+      event.preventDefault();
+      this.open(cell.node.data, event);
+    });
+  }
+}
+```
+
+The built-in modules use it to edit on a double-click and to select on a click. See
+[Clicks and other mouse events](./api.md#clicks-and-other-mouse-events) for what a cell has.
+
 ## Changing which rows are shown
 
 Add a stage in `init`. Stages run in the order `filter`, `sort`, `expand`, `decorate`,
@@ -194,7 +221,7 @@ Only `id` is needed.
 | `headerDecorator?(ctx: HeaderSlotContext<TData>): HeaderDecoration \| null`                         | Classes and attributes for a heading, and what pressing it does.                                                                       |
 | `cellDecorator?(ctx: CellContext<TData>): CellDecoration \| null`                                   | Classes and attributes for a cell, and what to draw around its content.                                                                |
 | `cellContent?(ctx: CellContext<TData>): TemplateResult \| null`                                     | Takes over a cell's content, for the one cell being edited.                                                                            |
-| `rowDecorator?(ctx: RowContextInfo<TData>): RowDecoration \| null`                                  | Classes and attributes for a row, and what clicking it does.                                                                           |
+| `rowDecorator?(ctx: RowContextInfo<TData>): RowDecoration \| null`                                  | Classes and attributes for a row.                                                                                                      |
 | `onKeyDown?(event: KeyboardEvent): boolean`                                                         | Handles a key pressed inside the grid. Return true when handled, which stops later modules seeing it and prevents the browser default. |
 | `provideGridRole?(): GridRole`                                                                      | How the grid is announced. At most one installed module may say.                                                                       |
 | `provideMultiSelection?(): boolean`                                                                 | Whether more than one thing can be selected at a time.                                                                                 |
@@ -218,16 +245,17 @@ Only `id` is needed.
 | `rows`  | `ReadableSignal<readonly DisplayRow[]>` | The rows the grid shows, in order: filtered, sorted and grouped by the modules.   |
 | `focus` | `GridFocus`                             | Focus position and traversal. Core owns the mechanics; modules bind keys to them. |
 
-| Method                                                               | Description                                                                                                                                        |
-| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `addStage(stage: ProjectionStage<TData>): void`                      | Registers a projection stage. Removed automatically when the module is destroyed.                                                                  |
-| `invalidate(): void`                                                 | Re-runs the projection, and repaints. Call after the module's own config changes.                                                                  |
-| `requestRender(): void`                                              | Repaints module-contributed headers, cells and rows without re-running the projection. For presentation-only state such as an open filter popover. |
-| `getColumns(): readonly ResolvedColumn<TData>[]`                     | Resolved columns, including any contributed by modules.                                                                                            |
-| `getModule<T extends GridModule<TData>>(id: string): T \| undefined` | Another module, by its id.                                                                                                                         |
-| `getModules(): readonly GridModule<TData>[]`                         | Every registered module, for finding the ones that provide a capability rather than the one with a known id.                                       |
-| `dispatch(type: string, detail: unknown): void`                      | Sends an event from the grid.                                                                                                                      |
-| `addTeardown(fn: () => void): void`                                  | Something to do when the module is destroyed.                                                                                                      |
+| Method                                                                                                            | Description                                                                                                                                        |
+| ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `addStage(stage: ProjectionStage<TData>): void`                                                                   | Registers a projection stage. Removed automatically when the module is destroyed.                                                                  |
+| `invalidate(): void`                                                                                              | Re-runs the projection, and repaints. Call after the module's own config changes.                                                                  |
+| `requestRender(): void`                                                                                           | Repaints module-contributed headers, cells and rows without re-running the projection. For presentation-only state such as an open filter popover. |
+| `getColumns(): readonly ResolvedColumn<TData>[]`                                                                  | Resolved columns, including any contributed by modules.                                                                                            |
+| `getModule<T extends GridModule<TData>>(id: string): T \| undefined`                                              | Another module, by its id.                                                                                                                         |
+| `getModules(): readonly GridModule<TData>[]`                                                                      | Every registered module, for finding the ones that provide a capability rather than the one with a known id.                                       |
+| `listen<K extends keyof HTMLElementEventMap>( type: K, listener: (event: HTMLElementEventMap[K]) => void ): void` | Listens on the grid, until the module is destroyed.                                                                                                |
+| `dispatch(type: string, detail: unknown): void`                                                                   | Sends an event from the grid.                                                                                                                      |
+| `addTeardown(fn: () => void): void`                                                                               | Something to do when the module is destroyed.                                                                                                      |
 
 <!-- /api -->
 

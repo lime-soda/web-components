@@ -198,6 +198,21 @@ class CounterCell extends CellRendererElement<Quote, number> {
   }
 }
 
+/** A menu on a right-click, which changes the row it was opened on. */
+class RowMenuModule implements GridModule<Quote> {
+  readonly id = 'row-menu';
+  readonly opened: string[] = [];
+
+  init(context: ModuleContext<Quote>): void {
+    context.listen('contextmenu', (event) => {
+      const cell = context.api.getCellFromEvent(event);
+      if (!cell) return;
+      event.preventDefault();
+      this.opened.push(`${cell.node?.data.name} ${cell.column.colId} ${String(cell.value)}`);
+    });
+  }
+}
+
 let grid: Grid<Quote> | undefined;
 
 afterEach(() => {
@@ -350,4 +365,85 @@ it('draws a cell from a module, and again when the module changes', async () => 
   module.add();
   await settle();
   expect(text()).toEqual(['a 2 1', 'b 2 1']);
+});
+
+const rightClick = (on: HTMLElement) => {
+  const event = new MouseEvent('contextmenu', { bubbles: true, composed: true, cancelable: true });
+  on.dispatchEvent(event);
+  return event;
+};
+
+it('opens a menu on the cell that was right-clicked, and not on a heading', async () => {
+  const module = new RowMenuModule();
+  await mount([module]);
+  await settle();
+
+  const onCell = rightClick(findAll('.content')[3]!);
+  const onHeading = rightClick(findAll('ls-grid-header-cell')[0]!);
+
+  expect(module.opened).toEqual(['Cola price 99']);
+  expect([onCell.defaultPrevented, onHeading.defaultPrevented]).toEqual([true, false]);
+});
+
+it('stops listening while the grid is out of the page', async () => {
+  const module = new RowMenuModule();
+  const mounted = await mount([module]);
+  await settle();
+  mounted.remove();
+  await settle();
+  rightClick(findAll('ls-grid-cell')[0]!);
+  expect(module.opened).toEqual([]);
+
+  document.body.append(mounted);
+  await settle();
+  rightClick(findAll('ls-grid-cell')[0]!);
+  expect(module.opened).toEqual(['Lime name Lime']);
+});
+
+it('tells an application which cell and column an event is from', async () => {
+  const mounted = await mount([]);
+  await settle();
+  const seen: unknown[] = [];
+  let late: Event | undefined;
+  mounted.addEventListener('click', (event) => {
+    late = event;
+    const cell = mounted.api.getCellFromEvent(event);
+    seen.push([cell?.row.rowId, mounted.api.getColumnFromEvent(event)?.colId, cell?.element]);
+  });
+  const cell = findAll('ls-grid-cell')[1]!;
+
+  cell.click();
+  findAll('ls-grid-header-cell')[0]!.click();
+  mounted.click();
+
+  expect(seen).toEqual([
+    ['a', 'price', cell],
+    [undefined, 'name', undefined],
+    [undefined, undefined, undefined],
+  ]);
+  expect(mounted.api.getCellFromEvent(late!)).toBeUndefined();
+});
+
+it('leaves the cells of a grid inside a cell to that grid', async () => {
+  const inner = document.createElement('ls-grid') as unknown as Grid<Quote>;
+  inner.style.cssText = 'display:block;width:200px;height:100px';
+  inner.gridOptions = { columns: [{ field: 'name' }], layout: 'stack' };
+  inner.rowData = [{ id: 'z', name: 'Inner', price: 1 }];
+  const mounted = await mount(
+    [],
+    { columns: [{ field: 'name', cellRenderer: () => html`${inner}` }], rowHeight: 100 },
+    [{ id: 'a', name: 'Lime', price: 100 }],
+  );
+  await settle();
+  const seen: unknown[] = [];
+  mounted.addEventListener('click', (event) => {
+    seen.push(
+      inner.api.getCellFromEvent(event)?.row.rowId,
+      mounted.api.getCellFromEvent(event)?.row.rowId,
+    );
+  });
+
+  findAll('ls-grid-cell', inner.shadowRoot!)[0]!.click();
+
+  expect(seen).toEqual(['z', 'a']);
 });

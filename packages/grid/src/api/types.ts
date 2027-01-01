@@ -2,7 +2,7 @@ import type { GridApi, GridOptions, GridState } from '../index.js';
 import type { CoreGridOptions } from '../controller/grid-controller.js';
 import type { ColumnDefs, ResolvedColumn } from '../columns/types.js';
 import type { LayoutResult } from '../layout/types.js';
-import type { GridModule } from '../modules/types.js';
+import type { EventCell, GridModule } from '../modules/types.js';
 import type { RowTransaction, TransactionResult } from '../store/types.js';
 
 export type { GridApi, GridState };
@@ -42,6 +42,16 @@ export interface CoreGridApi<TData = unknown> {
   setColumnDefs(defs: ColumnDefs<TData>): void;
   /** The columns with their defaults filled in, including any a module added. */
   getColumns(): readonly ResolvedColumn<TData>[];
+
+  /**
+   * The cell an event happened in, such as a `click`, a `dblclick` or a `contextmenu`.
+   *
+   * Undefined for one outside the cells, and once the event has been handled: ask for
+   * it in the listener and not after an `await`.
+   */
+  getCellFromEvent(event: Event): EventCell<TData> | undefined;
+  /** The column an event happened in, whether in a cell or on a heading. */
+  getColumnFromEvent(event: Event): ResolvedColumn<TData> | undefined;
 
   /** Which rows are in which block. Mainly for tests. */
   getLayout(): LayoutResult;

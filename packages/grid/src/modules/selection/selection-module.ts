@@ -136,6 +136,11 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
       this.forgetRemoved(this.selected);
     }
 
+    context.listen('click', (event) => {
+      const cell = context.api.getCellFromEvent(event);
+      if (cell) this.handleClick(cell.row.rowId, event);
+    });
+
     context.addTeardown(
       context.store.subscribe((result) => {
         if (result.structural) this.forgetRemoved(result.removed);
@@ -491,7 +496,7 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
    * Shift selects everything from the last row acted on to this one. With no
    * such row, or in single mode, it is a plain click.
    */
-  private activate(rowId: string, event: MouseEvent): void {
+  handleClick(rowId: string, event: MouseEvent): void {
     if (this.extendSpan(rowId, event.shiftKey)) return;
 
     const modified = event.ctrlKey || event.metaKey;
@@ -528,25 +533,11 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
     const state = this.getRowState(ctx.row.rowId);
     const selected = state === 'checked';
 
-    // Attached whatever the state. Putting it only on selected rows meant
-    // clicking could deselect but never select — the option looked broken
-    // because the rows that needed the handler most were the ones without it.
-    // Always attached. Whether an unmodified click means anything is decided in
-    // `activate`, because a modified one means selection either way — leaving
-    // the handler off entirely was what made a grid with no checkbox column
-    // selectable by keyboard and inert to a mouse.
-    const activation = {
-      onActivate: (event: Event) => this.activate(ctx.row.rowId, event as MouseEvent),
-    };
-
     if (!selected) {
       // Still returns a decoration so the previous one is withdrawn and the
       // aria state stays truthful for unselected rows. A partly selected group
       // is one: only its checkbox can be `mixed`, not a row.
-      return {
-        attributes: { 'aria-selected': 'false' },
-        ...activation,
-      };
+      return { attributes: { 'aria-selected': 'false' } };
     }
 
     return {
@@ -555,7 +546,6 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
       // A row is `display: contents` and has no box to paint, so the highlight
       // travels to the cells as a class the cell stylesheet styles.
       cellClasses: ['ls-grid-cell-selected'],
-      ...activation,
     };
   }
 

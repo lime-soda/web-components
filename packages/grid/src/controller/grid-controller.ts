@@ -3,6 +3,7 @@ import type { CoreGridApi, FeatureOption, GridApi, GridState } from '../api/type
 import { resolveColumns } from '../columns/resolve-columns.js';
 import type { ColumnDefs, ColumnResolutionOptions, ResolvedColumn } from '../columns/types.js';
 import type { FocusController } from './focus-controller.js';
+import { cellFromEvent, columnFromEvent } from './cell-from-event.js';
 import { createLayoutEngine } from '../layout/engine-registry.js';
 import { DEFAULT_LABELS, type GridLabels } from '../labels.js';
 import type { LayoutResult, ViewportMetrics } from '../layout/types.js';
@@ -84,7 +85,11 @@ export class GridController<TData = unknown> {
   private givenColumns: ColumnDefs<TData>;
   private readonly dispatcher: (type: string, detail: unknown) => void;
 
-  constructor(options: GridOptions<TData>, dispatch: (type: string, detail: unknown) => void) {
+  constructor(
+    options: GridOptions<TData>,
+    dispatch: (type: string, detail: unknown) => void,
+    host?: EventTarget,
+  ) {
     this.dispatcher = dispatch;
     this.optionsSignal = signal(options);
     this.givenColumns = options.columns;
@@ -104,6 +109,7 @@ export class GridController<TData = unknown> {
       pipeline: this.pipeline,
       getColumns: () => this.columns.get(),
       dispatch,
+      ...(host ? { host } : {}),
     });
 
     this.columns = computed(() => {
@@ -282,6 +288,8 @@ export class GridController<TData = unknown> {
       },
       setColumnDefs: (columns) => this.optionsSignal.set({ ...this.options, columns }),
       getColumns: () => this.columns.get(),
+      getCellFromEvent: (event) => cellFromEvent(event, this),
+      getColumnFromEvent: (event) => columnFromEvent(event, this),
       getLayout: () => this.pipeline.layout.get(),
       scrollToRow: (id) => this.dispatcher('ls-grid-scroll-to-row', { id }),
       refresh: () => this.pipeline.projector.invalidate(),

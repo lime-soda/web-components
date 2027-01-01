@@ -70,6 +70,8 @@ Column settings are in [Columns](./columns.md#every-setting).
 | `setOption<K extends FeatureOption>(name: K, value: GridOptions<TData>[K] \| undefined): void` | Replaces the settings of a feature, as the same key in the grid options does.               |
 | `setColumnDefs(defs: ColumnDefs<TData>): void`                                                 | Replaces the columns, which is how to reorder, resize or hide them.                         |
 | `getColumns(): readonly ResolvedColumn<TData>[]`                                               | The columns with their defaults filled in, including any a module added.                    |
+| `getCellFromEvent(event: Event): EventCell<TData> \| undefined`                                | The cell an event happened in, such as a `click`, a `dblclick` or a `contextmenu`.          |
+| `getColumnFromEvent(event: Event): ResolvedColumn<TData> \| undefined`                         | The column an event happened in, whether in a cell or on a heading.                         |
 | `getLayout(): LayoutResult`                                                                    | Which rows are in which block. Mainly for tests.                                            |
 | `scrollToRow(id: string): void`                                                                | Scrolls until the row is in view.                                                           |
 | `refresh(): void`                                                                              | Filters, sorts and draws again. For when something they read from outside the rows changed. |
@@ -81,7 +83,7 @@ Column settings are in [Columns](./columns.md#every-setting).
 
 ## Events
 
-Sent from the element. They bubble.
+Sent from the element. They bubble. Those of the mouse are [below](#clicks-and-other-mouse-events).
 
 <!-- api element ls-grid events -->
 
@@ -106,3 +108,36 @@ which does. `ls-grid-data-changed` has `{ result }`, the
 [result of the transaction](./rows.md#a-transaction-and-its-result). It is sent just
 after the rows change, whether through the api, by setting `rowData` or by a module, and once
 for changes made together. The page of each module has the `detail` of its events.
+
+## Clicks and other mouse events
+
+Listen for the browser's own events on the grid, and ask which cell one is from:
+
+```ts
+grid.addEventListener('contextmenu', (event) => {
+  const cell = grid.api.getCellFromEvent(event);
+  if (!cell) return; // a heading, or the space after the rows
+
+  event.preventDefault();
+  openMenu({ x: event.clientX, y: event.clientY, quote: cell.node?.data });
+});
+```
+
+It works for any event: `click`, `dblclick`, `contextmenu`, `pointerover`, `drop`. Ask in the
+listener and not after an `await`, as the browser then no longer says where it happened.
+
+`getColumnFromEvent` gives the column, and works on a heading too.
+
+<!-- api type EventCell -->
+
+| Name      | Type                          | Description                                                                                  |
+| --------- | ----------------------------- | -------------------------------------------------------------------------------------------- |
+| `row`     | `DisplayRow`                  | The row as the grid shows it. Its `rowId` is the id for the api.                             |
+| `node`    | `RowNode<TData> \| undefined` | The row's id and data.                                                                       |
+| `column`  | `ResolvedColumn<TData>`       | The column it is in.                                                                         |
+| `value`   | `unknown`                     | What the cell holds, before it is formatted.                                                 |
+| `element` | `HTMLElement`                 | The cell's element, to put a menu or a tooltip beside. Scrolling may give it to another row. |
+
+<!-- /api -->
+
+A click in an open editor or on a checkbox does not reach the grid.

@@ -268,24 +268,6 @@ describe('SelectionModule', () => {
       expect(decoration.attributes?.['aria-selected']).toBe('false');
       expect(decoration.cellClasses).toBeUndefined();
     });
-
-    it('adds the click handler whatever clickToSelect says', () => {
-      // It used to be attached only when the option was on, which left a grid
-      // with no checkbox column unreachable by pointer. The handler is always
-      // there now; the option decides what an *unmodified* click does, and a
-      // Ctrl-click selects either way. See modes.test.ts for the behaviour.
-      const { selection } = setup(rows(1));
-      selection.setRowSelected('r0', true);
-
-      expect(selection.rowDecorator(info('r0'))!.onActivate).toBeTypeOf('function');
-    });
-
-    it('adds one when clickToSelect is on', () => {
-      const { selection } = setup(rows(1), { clickToSelect: true });
-      selection.setRowSelected('r0', true);
-
-      expect(selection.rowDecorator(info('r0'))!.onActivate).toBeTypeOf('function');
-    });
   });
 
   describe('state and events', () => {
@@ -387,16 +369,13 @@ describe('SelectionModule', () => {
   });
 
   it('keeps the selection when a row that cannot be selected is clicked', () => {
-    const { selection, pipeline } = setup(rows(2), {
+    const { selection } = setup(rows(2), {
       clickToSelect: true,
       isSelectable: (rowId) => rowId !== 'r1',
     });
     selection.setRowSelected('r0', true);
-    const row = pipeline.projector.rows.get()[1]!;
 
-    selection
-      .rowDecorator({ row, node: pipeline.store.getRowNode('r1') })
-      ?.onActivate?.({ shiftKey: false, ctrlKey: false, metaKey: false } as MouseEvent);
+    selection.handleClick('r1', { shiftKey: false, ctrlKey: false, metaKey: false } as MouseEvent);
 
     expect(selection.getSelectedRows()).toEqual(['r0']);
   });

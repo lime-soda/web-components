@@ -45,24 +45,18 @@ const headerSlot = (selection: SelectionModule<Row>) =>
 const hasCheckboxColumn = (selection: SelectionModule<Row>) =>
   selection.provideColumns().some((column) => column.colId === 'ls-grid-selection');
 
-const activation = (selection: SelectionModule<Row>, rowId = 'a') =>
-  selection.rowDecorator({ row: { id: rowId, rowId }, node: undefined } as never)?.onActivate;
-
 /** A row click carrying the given modifiers. */
 const clickRow = (
   selection: SelectionModule<Row>,
   rowId: string,
   modifiers: { ctrlKey?: boolean; metaKey?: boolean; shiftKey?: boolean } = {},
 ) => {
-  activation(
-    selection,
-    rowId,
-  )?.({
+  selection.handleClick(rowId, {
     ctrlKey: false,
     metaKey: false,
     shiftKey: false,
     ...modifiers,
-  } as unknown as Event);
+  } as MouseEvent);
 };
 
 describe('selection modes', () => {
@@ -105,28 +99,24 @@ describe('selection modes', () => {
 
   describe('click to select', () => {
     it('works in multi mode', () => {
-      expect(activation(setup({ mode: 'multi', clickToSelect: true }).selection)).toBeTypeOf(
-        'function',
-      );
+      const { selection } = setup({ mode: 'multi', clickToSelect: true });
+
+      clickRow(selection, 'a');
+
+      expect(selection.getSelectedRows()).toEqual(['a']);
     });
 
     it('works in single mode', () => {
-      expect(activation(setup({ mode: 'single', clickToSelect: true }).selection)).toBeTypeOf(
-        'function',
-      );
-    });
+      const { selection } = setup({ mode: 'single', clickToSelect: true });
 
-    it('is attached to unselected rows, which is the only way to select one', () => {
-      const { selection } = setup({ clickToSelect: true });
+      clickRow(selection, 'a');
 
-      expect(selection.getRowState('a')).toBe('unchecked');
-      expect(activation(selection)).toBeTypeOf('function');
+      expect(selection.getSelectedRows()).toEqual(['a']);
     });
 
     it('leaves a plain click alone when the option is off', () => {
-      // The handler is attached whatever the option says, because a modified
-      // click selects either way. What the option decides is whether an
-      // unmodified one does.
+      // A modified click selects whatever the option says. What it decides is
+      // whether an unmodified one does.
       const { selection } = setup({ clickToSelect: false });
 
       clickRow(selection, 'a');
@@ -265,7 +255,8 @@ describe('selection modes', () => {
 
     const clickOnly = setup({ checkboxColumn: false, clickToSelect: true }).selection;
     expect(hasCheckboxColumn(clickOnly)).toBe(false);
-    expect(activation(clickOnly)).toBeTypeOf('function');
+    clickRow(clickOnly, 'a');
+    expect(clickOnly.getSelectedRows()).toEqual(['a']);
   });
 });
 

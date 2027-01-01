@@ -65,6 +65,7 @@ export type { ProjectionStage, StageContext, StagePhase } from './projection/typ
 export type {
   GridModule,
   ModuleContext,
+  EventCell,
   CellContext,
   CellDecoration,
   RowContextInfo,

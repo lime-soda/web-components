@@ -52,6 +52,16 @@ export interface ModuleContext<TData = unknown> {
    * single place to notice two modules claiming the same job.
    */
   getModules(): readonly GridModule<TData>[];
+  /**
+   * Listens on the grid, until the module is destroyed.
+   *
+   * To any event that reaches it: those of the mouse and the keyboard, and the
+   * grid's own. `api.getCellFromEvent` says which cell one happened in.
+   */
+  listen<K extends keyof HTMLElementEventMap>(
+    type: K,
+    listener: (event: HTMLElementEventMap[K]) => void,
+  ): void;
   /** Sends an event from the grid. */
   dispatch(type: string, detail: unknown): void;
   /** Something to do when the module is destroyed. */
@@ -63,6 +73,20 @@ export interface CellContext<TData = unknown> {
   readonly node: RowNode<TData> | undefined;
   readonly column: ResolvedColumn<TData>;
   readonly value: unknown;
+}
+
+/** The cell that an event happened in. */
+export interface EventCell<TData = unknown> {
+  /** The row as the grid shows it. Its `rowId` is the id for the api. */
+  readonly row: DisplayRow;
+  /** The row's id and data. */
+  readonly node: RowNode<TData> | undefined;
+  /** The column it is in. */
+  readonly column: ResolvedColumn<TData>;
+  /** What the cell holds, before it is formatted. */
+  readonly value: unknown;
+  /** The cell's element, to put a menu or a tooltip beside. Scrolling may give it to another row. */
+  readonly element: HTMLElement;
 }
 
 export interface RowContextInfo<TData = unknown> {
@@ -122,8 +146,6 @@ export interface RowDecoration {
    * are the grid items. Anything visual therefore has to reach them.
    */
   readonly cellClasses?: readonly string[];
-  /** Called when the row is clicked or activated from the keyboard. */
-  readonly onActivate?: (event: Event) => void;
 }
 
 /**
@@ -245,7 +267,7 @@ export interface GridModule<TData = unknown, TState = unknown> {
    * nothing else.
    */
   cellContent?(ctx: CellContext<TData>): TemplateResult | null;
-  /** Classes and attributes for a row, and what clicking it does. */
+  /** Classes and attributes for a row. */
   rowDecorator?(ctx: RowContextInfo<TData>): RowDecoration | null;
   /**
    * Handles a key pressed inside the grid. Return true when handled, which

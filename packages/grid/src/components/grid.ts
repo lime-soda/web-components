@@ -248,8 +248,10 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
       if (this.controller) {
         this.controller.setOptions(this.gridOptions);
       } else {
-        this.controller = new GridController<TData>(this.gridOptions, (type, detail) =>
-          this.emit(type, detail),
+        this.controller = new GridController<TData>(
+          this.gridOptions,
+          (type, detail) => this.emit(type, detail),
+          this,
         );
         const { focus } = this.controller;
         focus.onMove = () => queueMicrotask(this.revealFocus);
