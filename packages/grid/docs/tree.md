@@ -28,7 +28,7 @@ Say how rows relate with `getParentId`, or with `getHierarchy` if a row knows th
 the rows above it. One of them is needed.
 
 The grid does not add up a group's values. Put a total in the heading's own row, and send an
-update when it changes.
+update when it changes. For one total of everything, [add a row](./writing-a-module.md#adding-rows-of-your-own).
 
 Every column and function is given the headings as well as the rows under them. If the two are
 different types, say so, and test for which one you have:

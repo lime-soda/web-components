@@ -1,3 +1,4 @@
+import { nodeOf } from '../layout/node-of.js';
 import type { GridPipeline } from '../pipeline/grid-pipeline.js';
 import type { RowNode } from '../store/types.js';
 import type { CellPosition, FocusController } from './focus-controller.js';
@@ -196,7 +197,7 @@ export class KeyboardNavigation<TData = unknown> {
     return skip({
       rowId: row.rowId,
       meta: row.meta ?? {},
-      node: this.pipeline.store.getRowNode(row.rowId),
+      node: nodeOf(row, this.pipeline.store.getRowNode(row.rowId)),
     });
   }
 }

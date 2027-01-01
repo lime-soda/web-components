@@ -32,6 +32,8 @@ export class GridSelectionCheckbox extends CellRendererElement {
     const rowId = this.row?.rowId;
     const selection = this.getModule<SelectionModule>('selection');
     if (rowId === undefined || !selection) return nothing;
+    // A row that a module added, such as a total, cannot be selected.
+    if (this.api?.getRow(rowId) === undefined) return nothing;
 
     return selectionCheckboxTemplate(
       selection.getRowState(rowId),

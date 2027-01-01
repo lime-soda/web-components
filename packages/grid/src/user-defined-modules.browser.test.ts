@@ -11,10 +11,14 @@ import type {
   HeaderSlotContext,
   ModuleContext,
   ResolvedColumn,
+  RowContextInfo,
+  RowDecoration,
 } from '@lime-soda/grid';
 import { ClipboardModule } from '@lime-soda/grid/clipboard';
+import { EditModule } from '@lime-soda/grid/edit';
 import { FilterModule } from '@lime-soda/grid/filter';
 import { SelectionModule, type SelectionApi } from '@lime-soda/grid/selection';
+import { TreeSelectionModule } from '@lime-soda/grid/selection/tree';
 import { TreeModule } from '@lime-soda/grid/tree';
 
 /**
@@ -225,6 +229,28 @@ class PriceFeedModule implements GridModule<Quote> {
       for (const id of detail.entered) this.followed.add(id);
       for (const id of detail.left) this.followed.delete(id);
     });
+  }
+}
+
+/** A last row with the total of the prices shown. */
+class TotalModule implements GridModule<Quote> {
+  readonly id = 'total';
+
+  init(context: ModuleContext<Quote>): void {
+    context.addStage({
+      id: 'total',
+      phase: 'decorate',
+      dependsOn: new Set(['price']),
+      run: (rows, { store }) => {
+        const price = rows.reduce((sum, row) => sum + (store.getRow(row.rowId)?.price ?? 0), 0);
+        const data: Quote = { id: 'total', name: 'Total', price };
+        return [...rows, { id: 'total', rowId: 'total', data, meta: { isTotal: true } }];
+      },
+    });
+  }
+
+  rowDecorator({ row }: RowContextInfo<Quote>): RowDecoration | null {
+    return row.meta?.['isTotal'] ? { attributes: { 'data-total': '' } } : null;
   }
 }
 
@@ -518,4 +544,106 @@ it('follows no rows while the grid is hidden or out of the page', async () => {
   document.body.append(mounted);
   await settle();
   expect(feed.followed.size).toBe(2);
+});
+
+const textOfRows = () =>
+  findAll('ls-grid-row').map((row) =>
+    findAll('.content, .renderer', row.shadowRoot!)
+      .map((cell) => cell.textContent.trim())
+      .join(' '),
+  );
+
+it('adds a total that follows the prices and the filter, and redraws no other row', async () => {
+  const drawn: string[] = [];
+  const mounted = await mount([new TotalModule(), new FilterModule<Quote>()], {
+    columns: [
+      { field: 'name', cellRenderer: ({ value }) => (drawn.push(String(value)), value) },
+      { field: 'price', valueFormatter: ({ value }) => `£${String(value)}` },
+    ],
+  });
+  await settle();
+  expect(textOfRows()).toEqual(['Lime £100', 'Cola £99', 'Total £199']);
+  expect(findAll('[data-total]')).toHaveLength(1);
+
+  drawn.length = 0;
+  mounted.api.applyTransaction({ update: [{ id: 'a', name: 'Lime', price: 1 }] });
+  await settle();
+  expect(textOfRows()).toEqual(['Lime £1', 'Cola £99', 'Total £100']);
+  expect([...new Set(drawn)].sort()).toEqual(['Lime', 'Total']);
+
+  mounted.api.setOption('filter', (row) => row.name === 'Cola');
+  await settle();
+  expect(textOfRows()).toEqual(['Cola £99', 'Total £99']);
+  expect(mounted.api.getRowIdsInView()).toEqual(['b']);
+  expect(mounted.api.getRowCount()).toBe(2);
+});
+
+it.each([
+  ['alone', []],
+  ['with groups', [new TreeSelectionModule<Quote>()]],
+])('does not select, edit or export a total, %s', async (_, extra) => {
+  const tree = extra.length > 0;
+  const mounted = await mount(
+    [
+      ...(tree ? [new TreeModule<Quote>()] : []),
+      new TotalModule(),
+      new SelectionModule<Quote>(),
+      new ClipboardModule<Quote>(),
+      new EditModule<Quote>(),
+      ...extra,
+    ],
+    {
+      selection: { clickToSelect: true },
+      edit: { editable: true },
+      ...(tree ? { tree: { getParentId: () => null } } : {}),
+      ...(tree ? { treeSelection: { getParentId: () => null } } : {}),
+    },
+  );
+  await settle();
+  const total = findAll('ls-grid-row')[2]!;
+  expect(findAll('ls-checkbox', total.shadowRoot!)).toEqual([]);
+  expect(total.hasAttribute('aria-selected')).toBe(false);
+  expect(findAll('ls-checkbox')).toHaveLength(3); // the heading's and two rows'
+
+  const cell = total.shadowRoot!.querySelectorAll<HTMLElement>('ls-grid-cell')[2]!;
+  cell.click();
+  cell.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, composed: true }));
+  expect(mounted.api.selection.getRowIds()).toEqual([]);
+  expect(mounted.api.edit.getCell()).toBeNull();
+
+  mounted.api.selection.selectAll();
+  expect(mounted.api.selection.getRowIds()).toEqual(['a', 'b']);
+  expect(mounted.api.clipboard.toCsv({ includeHeaders: false })).toBe('Lime,100\nCola,99');
+});
+
+it('repeats nothing of a total, and lets the keyboard reach it', async () => {
+  const mounted = await mount([new TotalModule()], { layout: 'flow' }, many.slice(0, 30));
+  await settle();
+  const totals = () => findAll('[data-total]');
+  expect(totals()).toHaveLength(1);
+
+  const last = mounted.api.getLayout().instances.at(-1)!.rows.at(-2)!;
+  findAll('ls-grid-row')
+    .find((row) => (row as unknown as { row: { id: string } }).row.id === last.id)!
+    .shadowRoot!.querySelector<HTMLElement>('ls-grid-cell')!
+    .focus();
+  document.activeElement!.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, composed: true }),
+  );
+  await settle();
+  expect(totals()[0]!.shadowRoot!.querySelector('ls-grid-cell')!.matches(':focus')).toBe(true);
+});
+
+it('draws every cell again on refresh, for what it reads from outside the rows', async () => {
+  let rate = 1;
+  const mounted = await mount([], {
+    columns: [{ colId: 'converted', valueGetter: ({ data }) => data.price * rate }],
+  });
+  await settle();
+  expect(textOfRows()).toEqual(['100', '99']);
+
+  rate = 2;
+  mounted.api.refresh();
+  await settle();
+  expect(textOfRows()).toEqual(['200', '198']);
 });

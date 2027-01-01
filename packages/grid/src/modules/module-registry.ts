@@ -5,6 +5,7 @@ import type { ColumnDefs, ResolvedColumn } from '../columns/types.js';
 import type { GridPipeline } from '../pipeline/grid-pipeline.js';
 import { FocusController } from '../controller/focus-controller.js';
 import { sameSettings } from '../controller/same-settings.js';
+import { nodeOf } from '../layout/node-of.js';
 import { Version } from '../reactive/index.js';
 import type {
   CellContext,
@@ -68,9 +69,11 @@ export class ModuleRegistry<TData = unknown> {
       // the same function the row uses, so the two cannot drift into disagreeing
       // about which cells exist.
       (row) =>
-        spannedColumns(options.getColumns(), row, options.pipeline.store.getRowNode(row.rowId)).map(
-          ({ column, span }) => ({ colId: column.colId, span }),
-        ),
+        spannedColumns(
+          options.getColumns(),
+          row,
+          nodeOf(row, options.pipeline.store.getRowNode(row.rowId)),
+        ).map(({ column, span }) => ({ colId: column.colId, span })),
       {
         isDrawn: (index) => {
           const { first, last } = options.pipeline.drawn.get();

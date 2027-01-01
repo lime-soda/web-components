@@ -140,7 +140,7 @@ describe('SelectionModule', () => {
     });
 
     it('reports selectability for renderers', () => {
-      const { selection } = setup(rows(1), { isSelectable: (id) => id !== 'r0' });
+      const { selection } = setup(rows(2), { isSelectable: (id) => id !== 'r0' });
 
       expect(selection.canSelect('r0')).toBe(false);
       expect(selection.canSelect('r1')).toBe(true);

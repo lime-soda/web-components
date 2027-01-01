@@ -1,3 +1,4 @@
+import { nodeOf } from '../../layout/node-of.js';
 import type { ClipboardApi } from './index.js';
 import { formatCellValue } from '../../columns/resolve-columns.js';
 import type { ResolvedColumn } from '../../columns/types.js';
@@ -120,8 +121,8 @@ export class ClipboardModule<TData = unknown> implements GridModule<TData> {
     if (!context || !position || position.section !== 'body') return undefined;
 
     const column = this.columnsFor({}).find(({ colId }) => colId === position.colId);
-    const rowId = context.focus.rowAt(position)?.rowId;
-    const node = rowId === undefined ? undefined : context.store.getRowNode(rowId);
+    const row = context.focus.rowAt(position);
+    const node = row && nodeOf(row, context.store.getRowNode(row.rowId));
     return column && node && escape(formatCellValue(column, node), '\t');
   }
 

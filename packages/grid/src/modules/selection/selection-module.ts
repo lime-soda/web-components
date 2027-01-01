@@ -530,6 +530,8 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
   }
 
   rowDecorator(ctx: RowContextInfo<TData>): RowDecoration | null {
+    // Neither selected nor not: a module added it, and the store does not have it.
+    if (this.context?.store.has(ctx.row.rowId) === false) return null;
     const state = this.getRowState(ctx.row.rowId);
     const selected = state === 'checked';
 
@@ -608,6 +610,8 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
   }
 
   canSelect(rowId: string, meta: Readonly<Record<string, unknown>> = {}): boolean {
+    // A row that a module added, such as a total, is not one to send anywhere.
+    if (this.context?.store.has(rowId) === false) return false;
     return this.options.isSelectable?.(rowId, meta) ?? true;
   }
 

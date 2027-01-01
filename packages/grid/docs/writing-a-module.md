@@ -154,6 +154,49 @@ class WatchlistModule implements GridModule<Quote> {
 on `invalidate()`. To run it when values change as well, give it `dependsOn`, a `Set` of the
 fields it reads, or `'*'` for any.
 
+## Adding rows of your own
+
+A stage can add a row that is not in the grid's data. Give it an `id`, a `rowId` and its
+`data`, and its columns show it as they do any other. This one puts a total after the rows:
+
+```ts
+class TotalModule implements GridModule<Quote> {
+  readonly id = 'total';
+
+  init(context: ModuleContext<Quote>) {
+    context.addStage({
+      id: 'total',
+      phase: 'decorate',
+      dependsOn: new Set(['size']),
+      run: (rows, { store }) => {
+        const size = rows.reduce((sum, row) => sum + (store.getRow(row.rowId)?.size ?? 0), 0);
+        const data = { id: 'total', instrument: 'Total', size };
+        return [...rows, { id: 'total', rowId: 'total', data, meta: { isTotal: true } }];
+      },
+    });
+  }
+
+  readonly styles = css`
+    :host(.total) {
+      font-weight: var(--ls-font-weight-bold);
+    }
+  `;
+
+  rowDecorator({ row }: RowContextInfo<Quote>): RowDecoration | null {
+    return row.meta?.['isTotal'] ? { cellClasses: ['total'] } : null;
+  }
+}
+```
+
+`:host(.total)` is the cell, as a module's `styles` go inside each one. The row is in the
+`decorate` phase, so it stays last however the rows are sorted, and adds up only
+those that a filter leaves. `dependsOn` works it out again when a `size` changes, and then only
+the total and the row that changed are drawn. With the tree module, `rows` has only the groups
+that are open, so add up `store.rows.get()` instead.
+
+The row is there to be read. It can be given focus and its cells copied, but it is not
+selected, edited or exported, and `api.getRow` does not find it.
+
 ## Using elements of your own
 
 Register the elements your module draws in `init`, so that importing it does nothing by

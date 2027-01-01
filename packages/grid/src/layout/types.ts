@@ -17,6 +17,13 @@ export interface DisplayRow {
   readonly rowId: string;
   /** Rows to re-emit at the top of the next instance when a break splits this block. */
   readonly repeatOnBreak?: readonly DisplayRow[];
+  /**
+   * The row's data, for one that a module adds and the store does not have, such as a
+   * total. Its columns read it as they do any other row's.
+   *
+   * It is not read for a row of the store's. Make a new row when it changes.
+   */
+  readonly data?: unknown;
   /** Module-owned annotations: depth, isGroup, isRepeat, groupKey, … */
   readonly meta?: Readonly<Record<string, unknown>>;
 }

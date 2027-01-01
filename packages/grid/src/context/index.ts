@@ -1,6 +1,7 @@
 import { createContext } from '@lit/context';
 import type { ResolvedColumn } from '../columns/types.js';
 import type { GridController } from '../controller/grid-controller.js';
+import { nodeOf } from '../layout/node-of.js';
 import type { DisplayRow, LayoutInstance } from '../layout/types.js';
 import type { RowStore } from '../store/row-store.js';
 import type { RowNode } from '../store/types.js';
@@ -25,7 +26,7 @@ export class RowContextValue<TData = unknown> {
   }
 
   get node(): RowNode<TData> | undefined {
-    return this.store.rowSignal(this.displayRow.rowId).get();
+    return nodeOf(this.displayRow, this.store.rowSignal(this.displayRow.rowId).get());
   }
 
   get data(): TData | undefined {
