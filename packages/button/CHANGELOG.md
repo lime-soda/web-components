@@ -1,5 +1,37 @@
 # @lime-soda/button
 
+## 0.4.0
+
+### Minor Changes
+
+- cf9271f: **Breaking:** importing the package no longer registers its element. Import `/define` for that:
+
+  ```diff
+  -import '@lime-soda/button';
+  +import '@lime-soda/button/define';
+  ```
+
+  The main entry has the class, and a function such as `defineButton()` to register it when you
+  choose. A name that is already registered is left as it is, so two copies of a package on one
+  page no longer throw.
+
+- e7d99ea: Submit a form from `ls-button` and `ls-input`.
+
+  - `ls-button` has a `type`: `button`, the default, `submit` or `reset`. One that submits adds
+    its `name` and `value` to the form's data. A `<fieldset disabled>` disables it.
+  - Enter in an `ls-input` presses the form's first submit button, or submits a form that has
+    no other field. Before, it did nothing. Prevent the `keydown` to keep it that way.
+  - `click()` on an `ls-button` presses the button inside, so it does nothing while disabled.
+  - The space inside `ls-button`, which showed beside text and did nothing when clicked, is gone.
+
+### Patch Changes
+
+- Updated dependencies [0c7973c]
+- Updated dependencies [0c7973c]
+- Updated dependencies [62ee05e]
+- Updated dependencies [f809173]
+  - @lime-soda/tokens@0.5.0
+
 ## 0.3.0
 
 ### Minor Changes

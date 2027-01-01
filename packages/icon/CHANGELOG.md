@@ -1,5 +1,28 @@
 # @lime-soda/icon
 
+## 0.2.0
+
+### Minor Changes
+
+- cf9271f: **Breaking:** importing the package no longer registers its element. Import `/define` for that:
+
+  ```diff
+  -import '@lime-soda/button';
+  +import '@lime-soda/button/define';
+  ```
+
+  The main entry has the class, and a function such as `defineButton()` to register it when you
+  choose. A name that is already registered is left as it is, so two copies of a package on one
+  page no longer throw.
+
+### Patch Changes
+
+- Updated dependencies [0c7973c]
+- Updated dependencies [0c7973c]
+- Updated dependencies [62ee05e]
+- Updated dependencies [f809173]
+  - @lime-soda/tokens@0.5.0
+
 ## 0.1.0
 
 ### Minor Changes

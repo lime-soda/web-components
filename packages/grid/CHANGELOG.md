@@ -1,5 +1,253 @@
 # @lime-soda/grid
 
+## 0.11.0
+
+### Minor Changes
+
+- 47a09b5: A module can add rows with data of their own, such as a total. They were drawn blank.
+
+  **Added**
+
+  - A row that a stage adds can have `data`, which its columns show. It can be given focus and
+    copied from, but is not selected, edited or exported.
+
+- bdfe42b: A module goes by one name, for its option, its methods and its saved state. Two modules can no
+  longer replace each other's methods by accident.
+
+  **Changed**
+
+  - The methods of each module are in a group: `api.sort`, `api.tree`, `api.selection`, `api.edit`
+    and `api.clipboard`. As before, a group is a type error unless its module is imported.
+
+    | Was                                               | Now                                        |
+    | ------------------------------------------------- | ------------------------------------------ |
+    | `getSortModel` `setSortModel`                     | `sort.getModel` `sort.setModel`            |
+    | `clearSort` `refreshSort`                         | `sort.clear` `sort.refresh`                |
+    | `isExpanded` `setExpanded` `toggleExpanded`       | `tree.isExpanded` `.setExpanded` `.toggle` |
+    | `expandAll` `collapseAll` `getPath`               | `tree.expandAll` `.collapseAll` `.getPath` |
+    | `getSelectedRows` `getSelectedCount`              | `selection.getRowIds` `.getCount`          |
+    | `isRowSelected` `getRowSelectionState`            | `selection.isSelected` `.getRowState`      |
+    | `setRowSelected` `setRowsSelected`                | `selection.setSelected`, for one or many   |
+    | `toggleRowSelected` `selectAll` `clearSelection`  | `selection.toggle` `.selectAll` `.clear`   |
+    | `startEditingCell` `stopEditing` `getEditingCell` | `edit.start` `.stop` `.getCell`            |
+    | `copyToClipboard`                                 | `clipboard.copy`                           |
+    | `getDataAsCsv` `getDataAsTsv`                     | `clipboard.toCsv` `.toTsv`                 |
+
+  - `api.getOption(name)` and `api.setOption(name, value)` replace the pair of methods each feature
+    had for its settings, such as `getSort` and `setSort`, and `getFilter`, `setFilter`,
+    `getKeyboard` and `setKeyboard`.
+  - A module's option is under its `id`, and `optionKey` is gone. `provideApi` replaces
+    `apiExtension`, and what it returns is `api.<id>`.
+  - The ids `cell-flash` and `selection-tree` are now `cellFlash` and `treeSelection`.
+  - A module that has the name of a grid option or of one of the grid's own methods is refused.
+
+  **Added**
+
+  - `context.api`, for a module to use the grid and the other modules as an application does.
+  - The types `FeatureOption`, `SortApi`, `TreeApi`, `SelectionApi`, `EditApi` and `ClipboardApi`.
+
+- 68c31f1: An application or a module can tell which cell an event of the mouse is from.
+
+  **Added**
+
+  - `api.getCellFromEvent(event)` gives the cell, with its row, column, value and element, for any
+    event the browser sends. `api.getColumnFromEvent(event)` works on headings as well.
+  - `context.listen(type, listener)`, for a module to listen on the grid until it is destroyed.
+  - The type `EventCell`.
+
+  **Changed**
+
+  - `onActivate` is gone from what `rowDecorator` returns. Use `context.listen('click', …)`.
+
+- 7299e9c: The grid exports what an application, a module or a cell renderer needs, and keeps its internals
+  to itself.
+
+  **Changed**
+
+  - A module is given `context.store` and `context.rows` in place of `context.pipeline`: the rows
+    the grid was given, and the rows it shows. `context.focus` reads and moves focus, and no more.
+  - `CellRendererElement` has `row`, as modules are given it, and a new `getModule()`, which draws
+    the renderer again when a module changes. `grid` and `contextColumn` are gone: use `api` and
+    `column`.
+  - `controller` on `ls-grid` is no longer in the types. Use `grid.api`.
+
+  **Removed**
+
+  - From `@lime-soda/grid`: `GridController`, `GridPipeline`, `ModuleRegistry`, `RowProjector`,
+    `RowStore`, `FocusController`, `resolveColumns`, `PHASE_ORDER`, `GRID_EVENTS`, `GridInstance`,
+    `GridRow`, `GridCell`, `GridHeaderCell`, `ELEMENTS`, `defineElements`, the four contexts and
+    `RowContextValue`, and the types `LayoutEngine`, `ViewportMetrics` and
+    `ColumnResolutionOptions`. Import a layout, such as `@lime-soda/grid/flow`, to register the
+    elements.
+  - From the modules: `TreeIndex`, `TreeIndexOptions`, `FlatMembership`, `GridSelectionCheckbox`,
+    `compareValues`, `EDIT_EVENTS`, and the text, number, date and boolean editor classes.
+
+- dc9e9e0: The keyboard keeps working when the focused cell is not on the page:
+
+  - Focus stays in the grid when the focused row is scrolled away, sorted, filtered out or
+    removed. It used to go to the page, and Tab could not always get back in.
+  - Ctrl-End goes to the last row, and Ctrl-Home to the first, whether or not they are drawn.
+  - Page Up and Page Down move by a screenful in the `stack` layout.
+  - Enter and Space on a heading sort by it, and on the heading of the checkboxes select every row.
+  - A grid with no rows can be tabbed into, at its headings.
+
+  `scrollToRow` works in the `stack` layout, for rows that are not drawn as well.
+
+- 916d64c: **Removed:** the `registerLayoutEngine`, `createLayoutEngine`, `FlowLayoutEngine` and
+  `StackLayoutEngine` exports. A grid only takes the `flow` and `stack` layouts, so there was
+  nothing to add with them.
+- cf9271f: A module registers the elements it draws when a grid first uses it, and no longer when it is
+  imported. An application that registers its own `ls-checkbox`, `ls-input` or `ls-icon` before
+  then keeps it. One that used those elements itself without importing them now has to, from
+  `@lime-soda/icon/define` and the like.
+- 0c7973c: Keep the headings when there are no rows to show, with a message under them.
+
+  It says "No rows to show" when `rowData` is empty or a filter matches nothing. Put your own in
+  the `empty` slot. It has the `--grid-empty-text` and `--grid-empty-padding` tokens and an
+  `empty` part. `api.getLayout()` now has one instance, with no rows, where it had none.
+
+- 83186e5: - What a `colSpan` function is given is the type `ColSpanContext`, which is now exported. It was
+  called `CellContext`, as is the different type that a module is given.
+  - The classes `ls-grid-sortable` and `ls-grid-tree-cell` and the attribute `data-ls-grid-depth`,
+    which styled nothing, are gone from headings and cells.
+  - `treeSelection` reads the hierarchy as `tree` does, and `getParentId` in `tree` is given the
+    row's id as well as its data.
+- 0c7973c: Keep working after being taken out of the page and put back, and draw when the options come late.
+
+  - A grid that is put back has the rows, the settings, the scroll position and the `api` it had.
+    Before, it was empty for good.
+  - A module's `init` is called again when the grid is put back, after the `destroy` that is
+    called when it is taken out.
+  - Rows set before `gridOptions` are no longer lost, and a grid that was in the page before it had
+    `gridOptions` is no longer blank.
+
+- 0c7973c: Tell people when an edit is refused.
+
+  - After Enter or Tab, an editor whose value is refused stays open and is outlined, in
+    `--grid-focus-color-invalid`. Before, it closed and the old value came back. Clicking
+    somewhere else still closes it.
+  - `ls-grid-cell-edit-refused` says which cell, what the value was and why.
+  - `ls-grid-cell-edit-stopped` has `committed: false` when the value was refused.
+  - A cell editor of your own has an `invalid` property.
+  - `ls-input` passes `aria-invalid` on to its field.
+
+- bf2b6b6: - Ctrl-C with no rows selected copies the focused cell, and no longer every row shown.
+  `clipboard.copy()` still copies them all.
+  - `ls-grid-selection-changed` is sent when a selected row is removed. It is not sent for
+    selecting what is selected already, and its `count` is always the length of `selected`.
+  - Clicking a row that cannot be selected, with `clickToSelect`, keeps the selection.
+  - An update that gives a row another parent moves it there, in the tree and for selecting groups.
+  - A row replaced through `add` is filtered and sorted as an updated one is.
+  - A cell that changed while it was scrolled away does not flash when it comes back, and every
+    copy of a repeated heading flashes.
+  - Editing a value inside a list, such as `legs.0.price`, keeps the list a list.
+- 7f466ea: A hovered or selected row is painted on the row and not on each of its cells, so a module that
+  pins a cell can give it `background: inherit`. The classes `ls-grid-row-hover` and
+  `ls-grid-cell-selected` are gone from the cells.
+- adf3424: A price feed can follow only the rows in view.
+
+  **Added**
+
+  - `ls-grid-rows-in-view-changed` is sent when rows come into view or leave it, with their ids in
+    `entered` and `left`. All of them leave when the grid is hidden or out of the page.
+  - `api.getRowIdsInView()` gives those in view now.
+  - The type `RowsInViewChangedDetail`.
+
+- cc08e0a: The grid says so when it is given something it cannot do, and keeps what it was told.
+
+  **Changed**
+
+  - Adding or removing a module after the grid is made throws. It did nothing.
+  - A `getRowId` that gives the rows other ids throws. One that agrees with the last is used from
+    then on. Neither had any effect before.
+  - `ls-grid-data-changed` is sent however the rows change, so also when a module changes them, when
+    an edit is saved and when `rowData` is set. It is sent just after the change, and once for
+    changes made together.
+  - A row has no `height` of its own. It moved the rows after it, but was not drawn. `rowHeight` in
+    the grid options is the height of every row.
+
+  **Fixed**
+
+  - Columns set with `api.setColumnDefs` stay when `gridOptions` changes something else.
+  - Columns that a module has moved have the right `aria-colindex`.
+  - `structural` is true for rows that `setRowData` only put in another order, as it says.
+  - A module that follows the rows no longer breaks when it is given more than about 100,000 at once.
+
+- 62ee05e: The `flow` layout puts only the blocks near the view in the page. Each of the others used to be
+  an empty box there, so the more rows there were the longer the grid took to draw.
+
+  **Changed:** the heights of rows and headings and the space between blocks are set only by the
+  `rowHeight`, `headerHeight` and `instanceGap` options. The `--grid-row-height`,
+  `--grid-header-height` and `--grid-instance-gap` tokens are gone. So are
+  `--grid-instance-placeholder-background`, the `placeholder` part and the `InstanceVirtualizer`
+  export, as there are no empty boxes.
+
+  **Fixed:**
+
+  - `scrollToRow` in the `flow` layout goes to the row. It stopped 2px short for every block on the
+    way, which for a row far along left it out of view.
+  - The border of a block is drawn over its edge, so it can be any width. A full block used to
+    be 2px too tall, and its bottom border was cut off.
+  - The `stack` layout keeps showing the rows it is scrolled to when a setting changes.
+  - The `flow` layout works in a page that reads from right to left.
+
+- f809173: - The grid's words can be put in another language, with `labels` in the grid options, and under
+  `tree` and `selection` for those modules.
+  - When `maxInstances` leaves rows out, the grid says how many after the last block. Style it with
+    `::part(not-shown)`, `--grid-not-shown-text` and `--grid-not-shown-padding`.
+  - `ls-grid-copy-failed` is sent when the clipboard refuses a copy.
+  - An `aria-label` on the element is kept.
+  - Shift-clicking a sorted heading turns it round where it is among the sorted columns, and no
+    longer moves it to the end.
+  - What a module puts on a heading is taken off when it no longer applies, so a column that stops
+    being sortable stops saying that it is.
+  - Blocks in the `flow` layout close up when the checkbox column is hidden.
+  - Sorting text is about ten times faster.
+
+### Patch Changes
+
+- c50e785: Only the cells that changed are drawn again when a price moves a row. Every cell on screen was,
+  as each of them had read something that the new layout might have changed.
+
+  The same goes for elements made with `SignalWatcher`: one that reads a `computed` is drawn again
+  only when its answer is different.
+
+- 752ca77: Scrolling the `stack` layout draws only the rows that come into view, and moving focus draws
+  only the cell it left and the one it went to. Both drew every cell on screen.
+- af0166b: A group heading repeated at the top of a block answers the mouse, as the first one does: its
+  expander, its checkbox, and a click on the row. Focus goes to the first. An editor opens only in
+  the first, where before one was drawn in every copy.
+- 2a5f52d: Going to a heading with the keyboard in the `stack` layout scrolls the rows with it. The
+  headings moved alone, and were then over the wrong columns.
+
+  A cell that is partly out of view is scrolled wholly into view when the keyboard goes to it.
+
+  A module can pin a heading with `position: sticky`, as it can a cell. "Writing a module" now
+  shows how to resize and pin columns.
+
+- 3dfdde8: Tab goes into the grid at a cell that is in view. After scrolling it could be one off to the
+  side, or above, and the grid scrolled back to it.
+
+  In Firefox, one press of Tab reaches a cell. The first used to stop at the scrolling area, where
+  the arrow keys did nothing.
+
+  The `stack` layout stays where the reader scrolled to while a feed changes the order of the
+  rows. It used to scroll after one of them.
+
+- 0aed9f2: The examples in the docs trade soda.
+- Updated dependencies [af0166b]
+- Updated dependencies [cf9271f]
+- Updated dependencies [e7d99ea]
+- Updated dependencies [0c7973c]
+- Updated dependencies [0c7973c]
+- Updated dependencies [62ee05e]
+- Updated dependencies [f809173]
+- Updated dependencies [0aed9f2]
+  - @lime-soda/checkbox@0.2.0
+  - @lime-soda/input@0.4.0
+  - @lime-soda/icon@0.2.0
+  - @lime-soda/tokens@0.5.0
+
 ## 0.10.0
 
 ### Minor Changes
