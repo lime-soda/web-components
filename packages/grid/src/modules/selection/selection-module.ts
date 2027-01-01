@@ -545,9 +545,6 @@ export class SelectionModule<TData = unknown> implements GridModule<TData, strin
     return {
       classes: ['ls-grid-row-selected'],
       attributes: { 'aria-selected': 'true' },
-      // A row is `display: contents` and has no box to paint, so the highlight
-      // travels to the cells as a class the cell stylesheet styles.
-      cellClasses: ['ls-grid-cell-selected'],
     };
   }
 

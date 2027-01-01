@@ -1,14 +1,7 @@
-import { AppliedDecorations } from './applied-decorations.js';
 import * as tokens from '@lime-soda/tokens/grid';
-import { consume, provide } from '@lit/context';
-import { LitElement, css, html, nothing } from 'lit';
-import { adoptModuleStyles } from '../theme/adopt-module-styles.js';
-import { property } from 'lit/decorators.js';
-import type { ResolvedColumn } from '../columns/types.js';
-import type { InstanceIdentity } from '../context/index.js';
-import { columnContext, gridContext, instanceContext } from '../context/index.js';
-import type { GridController } from '../controller/grid-controller.js';
-import { type ReadableSignal, SignalWatcher, computed } from '../reactive/index.js';
+import { css, html, nothing } from 'lit';
+import type { CellPosition } from '../controller/focus-controller.js';
+import { FocusableCell } from './focusable-cell.js';
 
 /**
  * One column header.
@@ -22,108 +15,82 @@ import { type ReadableSignal, SignalWatcher, computed } from '../reactive/index.
  *
  * @customElement ls-grid-header-cell
  */
-export class GridHeaderCell extends SignalWatcher(LitElement) {
-  static override styles = css`
-    :host {
-      display: flex;
-      align-items: center;
-      gap: ${tokens.header.gap};
-      box-sizing: border-box;
-      padding: ${tokens.header.padding};
-      height: 100%;
-      background: ${tokens.header.background};
-      border-bottom: ${tokens.header.divider};
-      border-right: ${tokens.header.border};
-      color: ${tokens.header.text};
-      font-weight: ${tokens.header.fontWeight};
-      font-size: ${tokens.header.fontSize};
-      overflow: hidden;
-    }
+export class GridHeaderCell extends FocusableCell {
+  static override styles = [
+    FocusableCell.focusStyles,
+    css`
+      :host {
+        display: flex;
+        align-items: center;
+        gap: ${tokens.header.gap};
+        box-sizing: border-box;
+        padding: ${tokens.header.padding};
+        height: 100%;
+        background: ${tokens.header.background};
+        border-bottom: ${tokens.header.divider};
+        border-right: ${tokens.header.border};
+        color: ${tokens.header.text};
+        font-weight: ${tokens.header.fontWeight};
+        font-size: ${tokens.header.fontSize};
+        overflow: hidden;
+      }
 
-    :host(:last-of-type) {
-      border-right: none;
-    }
+      :host(:last-of-type) {
+        border-right: none;
+      }
 
-    /* A heading sits over its column, so it takes the same edge. */
-    :host([data-align='end']) .label {
-      justify-content: flex-end;
-      text-align: right;
-    }
+      /* A heading sits over its column, so it takes the same edge. */
+      :host([data-align='end']) .label {
+        justify-content: flex-end;
+        text-align: right;
+      }
 
-    :host([data-align='center']) .label {
-      justify-content: center;
-      text-align: center;
-    }
+      :host([data-align='center']) .label {
+        justify-content: center;
+        text-align: center;
+      }
 
-    /*
-     * The grid's own focus, for the same reason as the body cell: a header
-     * reached with the mouse never matches :focus-visible and would show
-     * nothing at all.
-     */
-    :host([data-focused]) {
-      outline: ${tokens.focus.width} ${tokens.focus.style} ${tokens.focus.color};
-      outline-offset: calc(-1 * ${tokens.focus.width});
-      /* Above the border of the block, which is drawn over its edge. */
-      position: relative;
-      z-index: 1;
-    }
+      /* No label to sit beside, so whatever a module contributed is centred. */
+      :host([data-ls-grid-unnamed]) {
+        justify-content: center;
+        padding: 0;
+      }
 
-    /* No label to sit beside, so whatever a module contributed is centred. */
-    :host([data-ls-grid-unnamed]) {
-      justify-content: center;
-      padding: 0;
-    }
+      .label {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        flex: 1;
+        min-width: 0;
+        align-self: stretch;
+        display: flex;
+        align-items: center;
+      }
 
-    .label {
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-      flex: 1;
-      min-width: 0;
-      align-self: stretch;
-      display: flex;
-      align-items: center;
-    }
+      /* Only when a module made the header do something. */
+      .label.activatable {
+        cursor: pointer;
+        user-select: none;
+      }
 
-    /* Only when a module made the header do something. */
-    .label.activatable {
-      cursor: pointer;
-      user-select: none;
-    }
+      .label.activatable:focus-visible {
+        outline: ${tokens.focus.width} ${tokens.focus.style} ${tokens.focus.color};
+        outline-offset: calc(-1 * ${tokens.focus.width});
+      }
 
-    .label.activatable:focus-visible {
-      outline: ${tokens.focus.width} ${tokens.focus.style} ${tokens.focus.color};
-      outline-offset: calc(-1 * ${tokens.focus.width});
-    }
+      .slots {
+        display: flex;
+        align-items: center;
+        gap: ${tokens.header.labelGap};
+        flex: 0 0 auto;
+      }
+    `,
+  ];
 
-    .slots {
-      display: flex;
-      align-items: center;
-      gap: ${tokens.header.labelGap};
-      flex: 0 0 auto;
-    }
-  `;
-
-  @property({ attribute: false })
-  accessor column!: ResolvedColumn;
-
-  @consume({ context: gridContext, subscribe: true })
-  accessor grid: GridController | undefined;
-
-  @consume({ context: instanceContext, subscribe: true })
-  accessor instance: InstanceIdentity | undefined;
-
-  @provide({ context: columnContext })
-  accessor providedColumn: ResolvedColumn | undefined;
-
-  /** As in the body cell: answers of its own, so that it is drawn only when one changes. */
-  private isTabStop!: ReadableSignal<boolean>;
-  private hasFocus!: ReadableSignal<boolean>;
-
-  override willUpdate(): void {
-    this.providedColumn = this.column;
-    this.isTabStop = computed(() => this.isTabbableHeader());
-    this.hasFocus = computed(() => this.isFocusedHeader() && this.gridHasFocus());
+  protected get position(): CellPosition | undefined {
+    const instanceId = this.instance?.id;
+    if (instanceId === undefined || !this.column) return undefined;
+    return { instanceId, rowKey: '', colId: this.column.colId, section: 'header' };
   }
 
   override connectedCallback(): void {
@@ -132,15 +99,8 @@ export class GridHeaderCell extends SignalWatcher(LitElement) {
   }
 
   override firstUpdated(): void {
-    // Module controls render here; their styles come with them.
-    adoptModuleStyles(this.shadowRoot, this.grid?.registry.moduleStyles() ?? []);
-    this.addEventListener('focus', this.handleFocus);
+    super.firstUpdated();
     this.addEventListener('keydown', this.handleKeyDown);
-  }
-
-  override disconnectedCallback(): void {
-    super.disconnectedCallback();
-    this.grid?.focus.onRemove?.();
   }
 
   /** Enter and Space on the heading itself do what a click on its label does. */
@@ -153,39 +113,6 @@ export class GridHeaderCell extends SignalWatcher(LitElement) {
   };
 
   private activators: ((event: Event) => void)[] = [];
-  private readonly applied = new AppliedDecorations(this);
-
-  private readonly handleFocus = (): void => {
-    const instanceId = this.instance?.id;
-    if (instanceId === undefined || !this.grid) return;
-    if (this.grid.focus.isHeaderFocused(instanceId, this.column.colId)) return;
-    this.grid.focus.focusHeader(instanceId, this.column.colId);
-  };
-
-  override updated(): void {
-    // Follows the grid's focus into the DOM, so the browser scrolls the header
-    // into view and a screen reader announces it.
-    if (this.hasFocus.get() && this.isConnected) {
-      if (!this.matches(':focus')) this.grid?.focus.give(this);
-    }
-  }
-
-  private gridHasFocus(): boolean {
-    return this.grid?.focus.withinGrid.get() ?? false;
-  }
-
-  private isTabbableHeader(): boolean {
-    const instanceId = this.instance?.id;
-    if (instanceId === undefined || !this.grid || !this.column) return false;
-    return this.grid.focus.isHeaderTabbable(instanceId, this.column.colId);
-  }
-
-  private isFocusedHeader(): boolean {
-    const instanceId = this.instance?.id;
-    if (instanceId === undefined || !this.grid || !this.column) return false;
-    return this.grid.focus.isHeaderFocused(instanceId, this.column.colId);
-  }
-
   override render(): unknown {
     if (!this.column) return nothing;
 
@@ -197,9 +124,6 @@ export class GridHeaderCell extends SignalWatcher(LitElement) {
 
     this.setAttribute('aria-colindex', String(this.column.index + 1));
 
-    if (this.column.align === 'start') this.removeAttribute('data-align');
-    else this.setAttribute('data-align', this.column.align);
-
     // The column's name, and only that.
     //
     // A columnheader takes its name from its contents, so every control a
@@ -209,10 +133,10 @@ export class GridHeaderCell extends SignalWatcher(LitElement) {
     if (this.column.headerName) this.setAttribute('aria-label', this.column.headerName);
     else this.removeAttribute('aria-label');
 
-    this.toggleAttribute('data-focused', this.hasFocus.get());
     // Reached by arrowing up into it, so it is the grid's tab stop only while it
     // has focus, or when there are no rows. -1 keeps it focusable otherwise.
-    this.tabIndex = this.isTabStop.get() ? 0 : -1;
+    this.reflect();
+
     const slots = registry?.headerSlots({ column: this.column }) ?? [];
     const decorations = registry?.headerDecorations({ column: this.column }) ?? [];
 

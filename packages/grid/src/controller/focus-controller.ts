@@ -225,32 +225,16 @@ export class FocusController implements GridFocus {
   }
 
   /**
-   * Whether this cell is the grid's tab stop.
+   * Whether this is the grid's tab stop.
    *
    * Exactly one cell is tabbable at a time. Before anything has focus that is
    * the first body cell, which is how a user reaches the grid at all — without
    * it the grid had no tab stop, so no key press ever arrived and navigation
-   * appeared not to exist.
+   * appeared not to exist. It is a heading while that has focus, and when there
+   * are no rows to be the way in.
    */
-  isTabbable(instanceId: string, rowKey: string, colId: string): boolean {
-    const stop = this.stop.get();
-    return (
-      stop !== null &&
-      stop.section === 'body' &&
-      stop.instanceId === instanceId &&
-      stop.rowKey === rowKey &&
-      stop.colId === colId
-    );
-  }
-
-  /**
-   * Whether this heading is the grid's tab stop.
-   *
-   * It is while it has focus, and when there are no rows to be the way in.
-   */
-  isHeaderTabbable(instanceId: string, colId: string): boolean {
-    const stop = this.stop.get();
-    return stop?.section === 'header' && stop.instanceId === instanceId && stop.colId === colId;
+  isTabStop(position: CellPosition): boolean {
+    return samePlace(this.stop.get(), position);
   }
 
   /**
@@ -289,26 +273,9 @@ export class FocusController implements GridFocus {
     return section === 'header' || indexOfRow(instance.rows, rowKey) !== -1;
   }
 
-  isFocused(instanceId: string, rowKey: string, colId: string): boolean {
-    const current = this.focused.get();
-    return (
-      current !== null &&
-      current.section === 'body' &&
-      current.instanceId === instanceId &&
-      current.rowKey === rowKey &&
-      current.colId === colId
-    );
-  }
-
-  /** Whether the header cell of this column, in this instance, has focus. */
-  isHeaderFocused(instanceId: string, colId: string): boolean {
-    const current = this.focused.get();
-    return (
-      current !== null &&
-      current.section === 'header' &&
-      current.instanceId === instanceId &&
-      current.colId === colId
-    );
+  /** Whether focus is here, or was last. */
+  isFocused(position: CellPosition): boolean {
+    return samePlace(this.focused.get(), position);
   }
 
   /** Puts focus on a cell. On a repeated heading, that is the heading it repeats. */
@@ -331,11 +298,6 @@ export class FocusController implements GridFocus {
     this.position.set(position);
     this.revealing = true;
     this.onMove?.();
-  }
-
-  /** Focuses a header cell, the way clicking one would. */
-  focusHeader(instanceId: string, colId: string): void {
-    this.position.set({ instanceId, rowKey: '', colId, section: 'header' });
   }
 
   /** Puts focus on the tab stop, as Tab does. */
@@ -428,10 +390,7 @@ export class FocusController implements GridFocus {
     const next = row ? this.stepAcrossSpans(row, colIndex, delta) : colIndex + delta;
 
     if (next >= 0 && next < columns.length) {
-      const colId = columns[next]!.colId;
-      return section === 'header'
-        ? this.commitHeader(instanceIndex, colId)
-        : this.commit(instanceIndex, rowIndex, colId);
+      return this.commitAlong(located, columns[next]!.colId);
     }
 
     // Off the edge: carry into the neighbouring instance at the opposite edge,
@@ -473,10 +432,7 @@ export class FocusController implements GridFocus {
 
     // Still within the row.
     if (next >= 0 && next < columns.length) {
-      const colId = columns[next]!.colId;
-      return section === 'header'
-        ? this.commitHeader(instanceIndex, colId)
-        : this.commit(instanceIndex, rowIndex, colId);
+      return this.commitAlong(located, columns[next]!.colId);
     }
 
     const first = columns[0]?.colId;
@@ -547,21 +503,13 @@ export class FocusController implements GridFocus {
     if (!located) return false;
 
     const columns = this.getColumns();
-    const { instances, instanceIndex, rowIndex, colId, section } = located;
+    const { instances, colId } = located;
 
     switch (edge) {
-      case 'rowStart': {
-        const target = columns[0]?.colId ?? colId;
-        return section === 'header'
-          ? this.commitHeader(instanceIndex, target)
-          : this.commit(instanceIndex, rowIndex, target);
-      }
-      case 'rowEnd': {
-        const target = columns[columns.length - 1]?.colId ?? colId;
-        return section === 'header'
-          ? this.commitHeader(instanceIndex, target)
-          : this.commit(instanceIndex, rowIndex, target);
-      }
+      case 'rowStart':
+        return this.commitAlong(located, columns[0]?.colId ?? colId);
+      case 'rowEnd':
+        return this.commitAlong(located, columns[columns.length - 1]?.colId ?? colId);
       // Jumping to either end of the grid lands on data, like every other
       // forward movement.
       case 'instanceStart':
@@ -583,6 +531,13 @@ export class FocusController implements GridFocus {
     const rows = this.navigable()[instanceIndex]?.rows ?? [];
     const index = rows.findIndex((row) => !isRepeat(row));
     return index === -1 ? 0 : index;
+  }
+
+  /** Moves along the row or the headings that focus is in. */
+  private commitAlong({ section, instanceIndex, rowIndex }: Located, colId: string): boolean {
+    return section === 'header'
+      ? this.commitHeader(instanceIndex, colId)
+      : this.commit(instanceIndex, rowIndex, colId);
   }
 
   private commit(instanceIndex: number, rowIndex: number, colId: string): boolean {
@@ -655,16 +610,7 @@ export class FocusController implements GridFocus {
     return true;
   }
 
-  private locate():
-    | {
-        instances: LayoutResult['instances'];
-        instanceIndex: number;
-        rowIndex: number;
-        colIndex: number;
-        colId: string;
-        section: FocusSection;
-      }
-    | undefined {
+  private locate(): Located | undefined {
     const current = this.focused.get();
     const instances = this.navigable();
     if (current === null) return undefined;
@@ -693,6 +639,16 @@ export class FocusController implements GridFocus {
 
     return { instances, instanceIndex, rowIndex, colIndex, colId: current.colId, section: 'body' };
   }
+}
+
+/** Where focus is, as places in the lists it moves through. */
+interface Located {
+  instances: LayoutResult['instances'];
+  instanceIndex: number;
+  rowIndex: number;
+  colIndex: number;
+  colId: string;
+  section: FocusSection;
 }
 
 /** The row at an index, or the first after it that is not a repeat, or else before. */

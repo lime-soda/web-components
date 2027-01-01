@@ -139,12 +139,7 @@ export interface RowDecoration {
   readonly attributes?: Readonly<Record<string, string>>;
   /** CSS custom properties set on every cell in the row. Keys must start with `--`. */
   readonly cellCustomProperties?: Readonly<Record<string, string>>;
-  /**
-   * Classes applied to every cell in the row rather than to the row element.
-   *
-   * A row is `display: contents` so it has no box of its own to paint — its cells
-   * are the grid items. Anything visual therefore has to reach them.
-   */
+  /** Classes for every cell in the row, for the module's own `styles`, which go inside each. */
   readonly cellClasses?: readonly string[];
 }
 

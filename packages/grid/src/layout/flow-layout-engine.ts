@@ -1,3 +1,4 @@
+import { isRepeat } from './is-repeat.js';
 import type {
   DisplayRow,
   LayoutEngine,
@@ -48,7 +49,7 @@ export class FlowLayoutEngine implements LayoutEngine {
       });
       // Repeats are the same row appearing again, so they do not advance the
       // position in the data.
-      consumed += current.filter((row) => row.meta?.['isRepeat'] !== true).length;
+      consumed += current.filter((row) => !isRepeat(row)).length;
       return true;
     };
 

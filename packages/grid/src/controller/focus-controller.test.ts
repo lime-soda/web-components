@@ -4,6 +4,20 @@ import { FlowLayoutEngine } from '../layout/flow-layout-engine.js';
 import { StackLayoutEngine } from '../layout/stack-layout-engine.js';
 import { signal } from '../reactive/index.js';
 import { FocusController } from './focus-controller.js';
+import type { CellPosition } from './focus-controller.js';
+
+const heading = (instanceId: string, colId: string): CellPosition => ({
+  instanceId,
+  rowKey: '',
+  colId,
+  section: 'header',
+});
+const cell = (instanceId: string, rowKey: string, colId: string): CellPosition => ({
+  instanceId,
+  rowKey,
+  colId,
+  section: 'body',
+});
 
 const columns = [{ colId: 'a' }, { colId: 'b' }, { colId: 'c' }];
 
@@ -71,7 +85,7 @@ describe('FocusController headers', () => {
 
   it('comes back down out of the header into the first row', () => {
     const { focus } = setup();
-    focus.focusHeader('instance-0', 'b');
+    focus.focus(heading('instance-0', 'b'));
 
     expect(focus.moveRow(1)).toBe(true);
 
@@ -90,7 +104,7 @@ describe('FocusController headers', () => {
 
   it('leaves a header upwards into the previous instance last row', () => {
     const { focus } = setup();
-    focus.focusHeader('instance-1', 'a');
+    focus.focus(heading('instance-1', 'a'));
 
     expect(focus.moveRow(-1)).toBe(true);
 
@@ -99,14 +113,14 @@ describe('FocusController headers', () => {
 
   it('stops at the first instance header, with nothing above it', () => {
     const { focus } = setup();
-    focus.focusHeader('instance-0', 'a');
+    focus.focus(heading('instance-0', 'a'));
 
     expect(focus.moveRow(-1)).toBe(false);
   });
 
   it('moves across columns within the header', () => {
     const { focus } = setup();
-    focus.focusHeader('instance-0', 'a');
+    focus.focus(heading('instance-0', 'a'));
 
     expect(focus.moveColumn(1)).toBe(true);
 
@@ -115,7 +129,7 @@ describe('FocusController headers', () => {
 
   it('stays in the header when columns wrap to the next instance', () => {
     const { focus } = setup();
-    focus.focusHeader('instance-0', 'c');
+    focus.focus(heading('instance-0', 'c'));
 
     expect(focus.moveColumn(1)).toBe(true);
 
@@ -128,7 +142,7 @@ describe('FocusController headers', () => {
 
   it('stays in the header when jumping instances', () => {
     const { focus } = setup();
-    focus.focusHeader('instance-0', 'a');
+    focus.focus(heading('instance-0', 'a'));
 
     expect(focus.moveInstance(1)).toBe(true);
 
@@ -137,7 +151,7 @@ describe('FocusController headers', () => {
 
   it('lands on data when jumping to either end of the grid', () => {
     const { focus } = setup();
-    focus.focusHeader('instance-1', 'a');
+    focus.focus(heading('instance-1', 'a'));
 
     expect(focus.moveToEdge('instanceStart')).toBe(true);
 
@@ -148,8 +162,8 @@ describe('FocusController headers', () => {
     const { focus, layout } = setup();
     const firstRow = layout.instances[0]!.rows[0]!;
 
-    expect(focus.isTabbable('instance-0', firstRow.id, 'a')).toBe(true);
-    expect(focus.isHeaderFocused('instance-0', 'a')).toBe(false);
+    expect(focus.isTabStop(cell('instance-0', firstRow.id, 'a'))).toBe(true);
+    expect(focus.isFocused(heading('instance-0', 'a'))).toBe(false);
   });
 });
 
@@ -373,7 +387,7 @@ describe('FocusController', () => {
       setRows([]);
 
       expect(focus.focused.get()).toMatchObject({ section: 'header', colId: 'b' });
-      expect(focus.isHeaderTabbable('instance-0', 'b')).toBe(true);
+      expect(focus.isTabStop(heading('instance-0', 'b'))).toBe(true);
     });
 
     it('is on a column that is still there', () => {
@@ -400,8 +414,8 @@ describe('FocusController', () => {
       focus.movePage(-50);
       expect(at(focus)).toBe('instance-0/r149/a');
       // It has no cell, so the way in is one that has.
-      expect(focus.isTabbable('instance-0', 'r149', 'a')).toBe(false);
-      expect(focus.isTabbable('instance-0', 'r0', 'a')).toBe(true);
+      expect(focus.isTabStop(cell('instance-0', 'r149', 'a'))).toBe(false);
+      expect(focus.isTabStop(cell('instance-0', 'r0', 'a'))).toBe(true);
     });
   });
 
@@ -409,9 +423,9 @@ describe('FocusController', () => {
     const { focus } = setup();
     focus.focusFirst();
 
-    expect(focus.isFocused('instance-0', 'r0', 'a')).toBe(true);
-    expect(focus.isFocused('instance-0', 'r0', 'b')).toBe(false);
-    expect(focus.isFocused('instance-1', 'r0', 'a')).toBe(false);
+    expect(focus.isFocused(cell('instance-0', 'r0', 'a'))).toBe(true);
+    expect(focus.isFocused(cell('instance-0', 'r0', 'b'))).toBe(false);
+    expect(focus.isFocused(cell('instance-1', 'r0', 'a'))).toBe(false);
   });
 
   it('clears', () => {
@@ -434,23 +448,23 @@ describe('FocusController with instances released', () => {
   it('starts at the first instance', () => {
     const { focus, layout } = setup();
 
-    expect(focus.isTabbable('instance-0', layout.instances[0]!.rows[0]!.id, 'a')).toBe(true);
+    expect(focus.isTabStop(cell('instance-0', layout.instances[0]!.rows[0]!.id, 'a'))).toBe(true);
   });
 
   it('moves the tab stop to the first instance on screen', () => {
     const { focus, layout, draw } = setup();
     draw([1, 2]);
 
-    expect(focus.isTabbable('instance-0', layout.instances[0]!.rows[0]!.id, 'a')).toBe(false);
-    expect(focus.isTabbable('instance-1', layout.instances[1]!.rows[0]!.id, 'a')).toBe(true);
+    expect(focus.isTabStop(cell('instance-0', layout.instances[0]!.rows[0]!.id, 'a'))).toBe(false);
+    expect(focus.isTabStop(cell('instance-1', layout.instances[1]!.rows[0]!.id, 'a'))).toBe(true);
   });
 
   it('prefers the instance in view to one drawn ahead of it', () => {
     const { focus, layout, draw } = setup();
     draw([0, 1, 2], 1);
 
-    expect(focus.isTabbable('instance-0', layout.instances[0]!.rows[0]!.id, 'a')).toBe(false);
-    expect(focus.isTabbable('instance-1', layout.instances[1]!.rows[0]!.id, 'a')).toBe(true);
+    expect(focus.isTabStop(cell('instance-0', layout.instances[0]!.rows[0]!.id, 'a'))).toBe(false);
+    expect(focus.isTabStop(cell('instance-1', layout.instances[1]!.rows[0]!.id, 'a'))).toBe(true);
   });
 
   it('leaves the tab stop where focus is while that instance is on screen', () => {
@@ -459,8 +473,8 @@ describe('FocusController with instances released', () => {
     focus.focus({ instanceId: 'instance-1', rowKey: row.id, colId: 'b', section: 'body' });
     draw([0, 1]);
 
-    expect(focus.isTabbable('instance-1', row.id, 'b')).toBe(true);
-    expect(focus.isTabbable('instance-0', layout.instances[0]!.rows[0]!.id, 'a')).toBe(false);
+    expect(focus.isTabStop(cell('instance-1', row.id, 'b'))).toBe(true);
+    expect(focus.isTabStop(cell('instance-0', layout.instances[0]!.rows[0]!.id, 'a'))).toBe(false);
   });
 
   it('hands the tab stop to what is on screen once focus is scrolled away from', () => {
@@ -470,8 +484,8 @@ describe('FocusController with instances released', () => {
     focus.focus({ instanceId: 'instance-0', rowKey: 'r0', colId: 'a', section: 'body' });
     draw([2]);
 
-    expect(focus.isTabbable('instance-0', 'r0', 'a')).toBe(false);
-    expect(focus.isTabbable('instance-2', layout.instances[2]!.rows[0]!.id, 'a')).toBe(true);
+    expect(focus.isTabStop(cell('instance-0', 'r0', 'a'))).toBe(false);
+    expect(focus.isTabStop(cell('instance-2', layout.instances[2]!.rows[0]!.id, 'a'))).toBe(true);
   });
 
   it('remembers where focus was, so Tab returns there when it is back', () => {
@@ -483,14 +497,14 @@ describe('FocusController with instances released', () => {
     draw([0, 1]);
 
     expect(at(focus)).toBe('instance-0/r0/a');
-    expect(focus.isTabbable('instance-0', 'r0', 'a')).toBe(true);
+    expect(focus.isTabStop(cell('instance-0', 'r0', 'a'))).toBe(true);
   });
 
   it('gives no body cell the tab stop while a header on screen has focus', () => {
     const { focus, layout, draw } = setup();
-    focus.focusHeader('instance-0', 'a');
+    focus.focus(heading('instance-0', 'a'));
     draw([0, 1]);
 
-    expect(focus.isTabbable('instance-0', layout.instances[0]!.rows[0]!.id, 'a')).toBe(false);
+    expect(focus.isTabStop(cell('instance-0', layout.instances[0]!.rows[0]!.id, 'a'))).toBe(false);
   });
 });

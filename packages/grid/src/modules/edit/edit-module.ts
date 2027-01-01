@@ -2,9 +2,10 @@ import type { EditApi } from './index.js';
 import * as tokens from '@lime-soda/tokens/grid';
 import { type TemplateResult, css } from 'lit';
 import { ref } from 'lit/directives/ref.js';
-import { literal, html as staticHtml, unsafeStatic } from 'lit/static-html.js';
+import { html as staticHtml } from 'lit/static-html.js';
 import { getCellValue } from '../../columns/resolve-columns.js';
 import type { ColumnValueType, ResolvedColumn } from '../../columns/types.js';
+import { elementTag } from '../../components/element-tag.js';
 import { isRepeat } from '../../layout/is-repeat.js';
 import type { RowNode } from '../../store/types.js';
 import type { CellContext, CellDecoration, GridModule, ModuleContext } from '../types.js';
@@ -234,7 +235,10 @@ export class EditModule<TData = unknown> implements GridModule<TData> {
     if (isRepeat(ctx.row)) return null;
     if (!this.isOpen(ctx)) return null;
 
-    const tag = tagFor(ctx.column.cellEditor ?? DEFAULT_EDITORS[ctx.column.valueType]);
+    const tag = elementTag(
+      ctx.column.cellEditor ?? DEFAULT_EDITORS[ctx.column.valueType],
+      'cellEditor',
+    );
     // The value the edit starts from is the resolved one, before formatting: a
     // formatter exists to make a value readable, and parsing its output back is
     // something no formatter promises is possible.
@@ -561,18 +565,4 @@ function writePath<TData>(
   const child = typeof nested === 'object' && nested !== null ? nested : {};
   copy[head] = rest.length === 0 ? value : writePath(child, rest.join('.'), value);
   return copy as TData;
-}
-
-const tagCache = new Map<string, ReturnType<typeof literal>>();
-
-function tagFor(tag: string) {
-  let cached = tagCache.get(tag);
-  if (!cached) {
-    if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)+$/.test(tag)) {
-      throw new Error(`"${tag}" is not a valid custom element name for cellEditor.`);
-    }
-    cached = unsafeStatic(tag) as unknown as ReturnType<typeof literal>;
-    tagCache.set(tag, cached);
-  }
-  return cached;
 }

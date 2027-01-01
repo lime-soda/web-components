@@ -8,6 +8,7 @@ import { styleMap } from 'lit/directives/style-map.js';
 import { adoptModuleStyles } from '../theme/adopt-module-styles.js';
 import { type InstanceIdentity, gridContext, instanceContext } from '../context/index.js';
 import type { GridController } from '../controller/grid-controller.js';
+import { isRepeat } from '../layout/is-repeat.js';
 import type { DisplayRow, LayoutInstance } from '../layout/types.js';
 import { SignalWatcher } from '../reactive/index.js';
 
@@ -182,7 +183,7 @@ export class GridInstance extends SignalWatcher(LitElement) {
    * again at the top of a continuation, not another row of data.
    */
   private describeContents(): string {
-    const own = this.instance?.rows.filter((row) => row.meta?.['isRepeat'] !== true) ?? [];
+    const own = this.instance?.rows.filter((row) => !isRepeat(row)) ?? [];
     const labels = this.grid!.labels;
     if (own.length === 0) return labels.noRows;
 
@@ -206,7 +207,7 @@ export class GridInstance extends SignalWatcher(LitElement) {
     for (const row of rows) {
       // A repeat has no place of its own: it is a row already counted, drawn
       // again atop a continuation.
-      if (row.meta?.['isRepeat'] === true) continue;
+      if (isRepeat(row)) continue;
       // 1 is the header row, so data starts at 2.
       indices.set(row, (this.instance?.firstRowIndex ?? 0) + position + 2);
       position += 1;

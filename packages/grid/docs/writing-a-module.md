@@ -206,8 +206,8 @@ class PinnedColumnsModule implements GridModule<Quote> {
       z-index: 2;
     }
 
-    :host([role='gridcell'].pinned:not(.ls-grid-cell-selected, .ls-grid-row-hover)) {
-      background: var(--grid-instance-background);
+    :host([role='gridcell'].pinned) {
+      background: inherit;
     }
 
     :host(:not(.pinned)) {

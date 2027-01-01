@@ -1,5 +1,6 @@
 import { css, html } from 'lit';
 import { afterEach, expect, it } from 'vite-plus/test';
+import { userEvent } from 'vite-plus/test/browser';
 import '@lime-soda/grid/layouts';
 import type {
   CellContext,
@@ -12,6 +13,7 @@ import type {
   ModuleContext,
   ResolvedColumn,
 } from '@lime-soda/grid';
+import { SelectionModule } from '@lime-soda/grid/selection';
 
 /**
  * Resizing and pinning columns, which the grid leaves to modules like these.
@@ -122,8 +124,8 @@ class PinnedColumnsModule implements GridModule<Soda> {
       z-index: 2;
     }
 
-    :host([role='gridcell'].pinned:not(.ls-grid-cell-selected, .ls-grid-row-hover)) {
-      background: var(--grid-instance-background);
+    :host([role='gridcell'].pinned) {
+      background: inherit;
     }
 
     :host(:not(.pinned)) {
@@ -312,4 +314,26 @@ it('brings a focused cell out from under the pinned ones', async () => {
 
   expect(firstRow()[2]!.matches(':focus')).toBe(true);
   expect(lefts(firstRow())[2]).toBeGreaterThanOrEqual(100);
+});
+
+it('paints a pinned cell as its row is painted', async () => {
+  const mounted = await mount({
+    modules: [new PinnedColumnsModule(), new SelectionModule<Soda>()],
+    pinnedColumns: ['name'],
+    selection: { checkboxColumn: false },
+  });
+  mounted.style.setProperty('--grid-instance-background', 'rgb(1, 1, 1)');
+  mounted.style.setProperty('--grid-row-background-hover', 'rgb(2, 2, 2)');
+  mounted.style.setProperty('--grid-row-background-selected', 'rgb(3, 3, 3)');
+  const colour = (index: number) => getComputedStyle(firstRow()[index]!).backgroundColor;
+  const ofRow = () => getComputedStyle(findAll('ls-grid-row')[0]!).backgroundColor;
+  await userEvent.hover(headings()[0]!);
+  expect([colour(0), ofRow()]).toEqual(['rgb(1, 1, 1)', 'rgb(1, 1, 1)']);
+
+  await userEvent.hover(firstRow()[1]!);
+  expect([colour(0), ofRow()]).toEqual(['rgb(2, 2, 2)', 'rgb(2, 2, 2)']);
+
+  mounted.api.selection.toggle('r0');
+  await settle();
+  expect([colour(0), ofRow()]).toEqual(['rgb(3, 3, 3)', 'rgb(3, 3, 3)']);
 });

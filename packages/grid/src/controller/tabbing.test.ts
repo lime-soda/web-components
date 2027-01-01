@@ -7,6 +7,14 @@ import {
   type KeyboardOptions,
   type SkipRowParams,
 } from './keyboard-navigation.js';
+import type { CellPosition } from './focus-controller.js';
+
+const heading = (instanceId: string, colId: string): CellPosition => ({
+  instanceId,
+  rowKey: '',
+  colId,
+  section: 'header',
+});
 
 /**
  * Tab through the grid.
@@ -104,7 +112,7 @@ describe('tabbing', () => {
 
   it('comes out of a header into the rows it heads', () => {
     const { keyboard, focus } = setup();
-    focus.focusHeader('instance-0', 'c');
+    focus.focus(heading('instance-0', 'c'));
 
     expect(tab(keyboard)).toBe(true);
 
@@ -144,14 +152,14 @@ describe('tabbing', () => {
 
     it('gives up at the very start', () => {
       const { keyboard, focus } = setup();
-      focus.focusHeader('instance-0', 'id');
+      focus.focus(heading('instance-0', 'id'));
 
       expect(tab(keyboard, true)).toBe(false);
     });
 
     it('leaves focus where it was when it gives up', () => {
       const { keyboard, focus } = setup();
-      focus.focusHeader('instance-0', 'id');
+      focus.focus(heading('instance-0', 'id'));
       const before = focus.focused.get();
 
       tab(keyboard, true);

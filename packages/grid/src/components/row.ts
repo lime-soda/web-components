@@ -1,3 +1,4 @@
+import * as tokens from '@lime-soda/tokens/grid';
 import { AppliedDecorations } from './applied-decorations.js';
 import { spannedColumns } from '../columns/col-span.js';
 import { CELL_PARTS, forwardedParts } from './part-forwarding.js';
@@ -14,14 +15,12 @@ import { SignalWatcher } from '../reactive/index.js';
 /**
  * One display row.
  *
- * `display: contents` so the cells become items of the instance's CSS grid
- * directly — that is what keeps columns aligned across every row without any
- * measurement. It also means the row has no box to paint, so a module's visual
- * decoration is forwarded to the cells instead.
+ * A subgrid across the whole instance, which is what keeps columns aligned across
+ * every row without any measurement. Its background shows through the cells, so that
+ * is where a row is painted.
  *
- * The element holds no subscriptions. The prototype's row managed three by hand
- * (node, selection, store) with matching teardown in `disconnectedCallback`; here
- * the row context reads a signal and Lit handles the rest.
+ * The element holds no subscriptions: the row context reads a signal and Lit handles
+ * the rest.
  *
  * @csspart cell - One cell
  *
@@ -30,19 +29,21 @@ import { SignalWatcher } from '../reactive/index.js';
 export class GridRow extends SignalWatcher(LitElement) {
   static override styles = css`
     :host {
-      /*
-       * A row spans every column and lines its cells up with the instance's
-       * tracks, rather than dissolving into them.
-       *
-       * It was display:contents, which made the cells grid items directly. That
-       * works, but it puts role=row, aria-rowindex and aria-level on an element
-       * with no box — a combination browsers have handled inconsistently, and
-       * one there is no reason to rely on. Subgrid gives the same alignment
-       * with the row still a real element.
-       */
       display: grid;
       grid-column: 1 / -1;
       grid-template-columns: subgrid;
+      /* Not see-through, so that a cell a module pins over others can inherit it. */
+      background: ${tokens.instance.background};
+    }
+
+    /* Tracking a row across a monitor-wide grid is the whole reason this exists. */
+    :host(:hover) {
+      background: ${tokens.row.backgroundHover};
+    }
+
+    /* Set by the selection module. */
+    :host(.ls-grid-row-selected) {
+      background: ${tokens.row.backgroundSelected};
     }
 
     /*
@@ -89,29 +90,7 @@ export class GridRow extends SignalWatcher(LitElement) {
   override connectedCallback(): void {
     super.connectedCallback();
     this.setAttribute('role', 'row');
-    this.addEventListener('mouseenter', this.handleHover);
-    this.addEventListener('mouseleave', this.handleHover);
   }
-
-  override disconnectedCallback(): void {
-    super.disconnectedCallback();
-    this.removeEventListener('mouseenter', this.handleHover);
-    this.removeEventListener('mouseleave', this.handleHover);
-  }
-
-  /**
-   * Highlights the whole row on hover.
-   *
-   * Done in script rather than `:hover` because the row is `display: contents`:
-   * its cells are the grid items and CSS has no way to say "my sibling is
-   * hovered". Tracking a row across a monitor-wide grid is the whole point.
-   */
-  private readonly handleHover = (event: Event): void => {
-    const hovered = event.type === 'mouseenter';
-    for (const cell of this.shadowRoot?.querySelectorAll('ls-grid-cell') ?? []) {
-      cell.classList.toggle('ls-grid-row-hover', hovered);
-    }
-  };
 
   override willUpdate(changed: Map<PropertyKey, unknown>): void {
     if (!this.grid) return;
@@ -145,8 +124,7 @@ export class GridRow extends SignalWatcher(LitElement) {
     const decorations = grid.registry.rowDecorations({ row: this.row, node });
     this.applied.apply(decorations);
 
-    // Row-level decoration reaches the cells as classes and custom properties.
-    // A row is `display: contents` and paints nothing itself.
+    // What is for the cells reaches them as classes and custom properties.
     const cellClasses = decorations.flatMap((d) => d.cellClasses ?? []).join(' ');
     const cellProperties = Object.assign(
       {},

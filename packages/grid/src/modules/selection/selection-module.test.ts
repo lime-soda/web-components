@@ -257,7 +257,7 @@ describe('SelectionModule', () => {
       const decoration = selection.rowDecorator(info('r0'))!;
 
       expect(decoration.attributes?.['aria-selected']).toBe('true');
-      expect(decoration.cellClasses).toContain('ls-grid-cell-selected');
+      expect(decoration.classes).toContain('ls-grid-row-selected');
     });
 
     it('still decorates an unselected row, so the previous highlight is withdrawn', () => {
@@ -266,7 +266,7 @@ describe('SelectionModule', () => {
       const decoration = selection.rowDecorator(info('r0'))!;
 
       expect(decoration.attributes?.['aria-selected']).toBe('false');
-      expect(decoration.cellClasses).toBeUndefined();
+      expect(decoration.classes).toBeUndefined();
     });
   });
 
