@@ -8,7 +8,7 @@ import type { ResolvedColumn } from '../columns/types.js';
 import type { InstanceIdentity } from '../context/index.js';
 import { columnContext, gridContext, instanceContext } from '../context/index.js';
 import type { GridController } from '../controller/grid-controller.js';
-import { SignalWatcher } from '../reactive/index.js';
+import { type ReadableSignal, SignalWatcher, computed } from '../reactive/index.js';
 
 /**
  * One column header.
@@ -116,8 +116,14 @@ export class GridHeaderCell extends SignalWatcher(LitElement) {
   @provide({ context: columnContext })
   accessor providedColumn: ResolvedColumn | undefined;
 
+  /** As in the body cell: answers of its own, so that it is drawn only when one changes. */
+  private isTabStop!: ReadableSignal<boolean>;
+  private hasFocus!: ReadableSignal<boolean>;
+
   override willUpdate(): void {
     this.providedColumn = this.column;
+    this.isTabStop = computed(() => this.isTabbableHeader());
+    this.hasFocus = computed(() => this.isFocusedHeader() && this.gridHasFocus());
   }
 
   override connectedCallback(): void {
@@ -159,13 +165,19 @@ export class GridHeaderCell extends SignalWatcher(LitElement) {
   override updated(): void {
     // Follows the grid's focus into the DOM, so the browser scrolls the header
     // into view and a screen reader announces it.
-    if (this.isFocusedHeader() && this.gridHasFocus() && this.isConnected) {
+    if (this.hasFocus.get() && this.isConnected) {
       if (!this.matches(':focus')) this.grid?.focus.give(this);
     }
   }
 
   private gridHasFocus(): boolean {
     return this.grid?.focus.withinGrid.get() ?? false;
+  }
+
+  private isTabbableHeader(): boolean {
+    const instanceId = this.instance?.id;
+    if (instanceId === undefined || !this.grid || !this.column) return false;
+    return this.grid.focus.isHeaderTabbable(instanceId, this.column.colId);
   }
 
   private isFocusedHeader(): boolean {
@@ -197,15 +209,10 @@ export class GridHeaderCell extends SignalWatcher(LitElement) {
     if (this.column.headerName) this.setAttribute('aria-label', this.column.headerName);
     else this.removeAttribute('aria-label');
 
-    const focused = this.isFocusedHeader();
-    this.toggleAttribute('data-focused', focused && this.gridHasFocus());
+    this.toggleAttribute('data-focused', this.hasFocus.get());
     // Reached by arrowing up into it, so it is the grid's tab stop only while it
     // has focus, or when there are no rows. -1 keeps it focusable otherwise.
-    const instanceId = this.instance?.id;
-    const isTabStop =
-      instanceId !== undefined &&
-      (this.grid?.focus.isHeaderTabbable(instanceId, this.column.colId) ?? false);
-    this.tabIndex = isTabStop ? 0 : -1;
+    this.tabIndex = this.isTabStop.get() ? 0 : -1;
     const slots = registry?.headerSlots({ column: this.column }) ?? [];
     const decorations = registry?.headerDecorations({ column: this.column }) ?? [];
 

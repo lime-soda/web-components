@@ -12,7 +12,7 @@ import type { ResolvedColumn } from '../columns/types.js';
 import { RowContextValue, columnContext, gridContext, rowContext } from '../context/index.js';
 import type { GridController } from '../controller/grid-controller.js';
 import type { InstanceIdentity } from '../context/index.js';
-import { SignalWatcher } from '../reactive/index.js';
+import { type ReadableSignal, SignalWatcher, computed } from '../reactive/index.js';
 
 /**
  * One column of one row.
@@ -163,8 +163,23 @@ export class GridCell extends SignalWatcher(LitElement) {
   @provide({ context: columnContext })
   accessor providedColumn: ResolvedColumn | undefined;
 
+  /**
+   * Whether this is the tab stop, and whether it has focus.
+   *
+   * As answers of its own, so that the cell is drawn again only when one changes.
+   * Reading where focus is would draw every cell each time it moved, and the tab
+   * stop moves with every scroll.
+   */
+  private isTabStop!: ReadableSignal<boolean>;
+  private hasFocus!: ReadableSignal<boolean>;
+
   override willUpdate(): void {
     this.providedColumn = this.column;
+    // Made again, as what they compare with is not in signals.
+    this.isTabStop = computed(() => this.isTabbableCell());
+    // Only while the grid has focus: a remembered position is where Tab would
+    // return to, not somewhere that is focused now.
+    this.hasFocus = computed(() => this.isFocusedCell() && this.gridHasFocus());
   }
 
   override render(): unknown {
@@ -179,10 +194,8 @@ export class GridCell extends SignalWatcher(LitElement) {
     if (this.column.align === 'start') this.removeAttribute('data-align');
     else this.setAttribute('data-align', this.column.align);
 
-    this.tabIndex = this.isTabbableCell() ? 0 : -1;
-    // Only while the grid has focus: a remembered position is where Tab would
-    // return to, not somewhere that is focused now.
-    this.toggleAttribute('data-focused', this.isFocusedCell() && this.gridHasFocus());
+    this.tabIndex = this.isTabStop.get() ? 0 : -1;
+    this.toggleAttribute('data-focused', this.hasFocus.get());
 
     const value = getCellValue(this.column, node);
     const decorations =
@@ -293,7 +306,7 @@ export class GridCell extends SignalWatcher(LitElement) {
 
     // Roving tabindex: exactly one cell is tabbable, and it pulls DOM focus to
     // itself so the browser scrolls it into view and screen readers follow.
-    if (this.isFocusedCell() && this.gridHasFocus() && this.isConnected) {
+    if (this.hasFocus.get() && this.isConnected) {
       if (!this.matches(':focus')) this.grid?.focus.give(this);
     }
   }
@@ -303,7 +316,7 @@ export class GridCell extends SignalWatcher(LitElement) {
     // The pinned band mirrors rows that are in the body already, so it shows
     // focus but never takes a turn in the tab order — two tab stops for one row
     // would be one too many.
-    if (this.instance?.pinned) return false;
+    if (this.instance?.pinned || !this.column) return false;
     const instanceId = this.instance?.id;
     const rowKey = this.row?.displayRow.id;
     if (instanceId === undefined || rowKey === undefined || !this.grid) return false;
@@ -318,7 +331,8 @@ export class GridCell extends SignalWatcher(LitElement) {
   private isFocusedCell(): boolean {
     const instanceId = this.instance?.id;
     const rowKey = this.row?.displayRow.id;
-    if (instanceId === undefined || rowKey === undefined || !this.grid) return false;
+    if (instanceId === undefined || rowKey === undefined || !this.grid || !this.column)
+      return false;
     return this.grid.focus.isFocused(instanceId, rowKey, this.column.colId);
   }
 }
