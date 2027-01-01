@@ -43,6 +43,7 @@ import type { DisplayRow, LayoutInstance } from '../layout/types.js';
  *
  * @fires ls-grid-ready - The grid is ready and its api can be used
  * @fires ls-grid-data-changed - Rows were added, changed or removed
+ * @fires ls-grid-rows-in-view-changed - Rows came into view or left it, by scrolling or otherwise
  * @fires ls-grid-sort-changed - The sort model changed (sort module)
  * @fires ls-grid-filter-changed - A filter was set or cleared (filter module)
  * @fires ls-grid-expansion-changed - A row was expanded or collapsed (tree module)
@@ -295,6 +296,7 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
     this.observe();
     this.syncScrollBehaviour();
     this.dispatchReady();
+    if (this.isConnected) this.controller?.tellRowsInView(true);
   }
 
   /**
@@ -427,6 +429,8 @@ export class Grid<TData = unknown> extends SignalWatcher(LitElement) {
     this.resizeObserver?.disconnect();
     this.resizeObserver = undefined;
     this.controller?.focus.setWithinGrid(false);
+    // Before the modules end, so that one following the rows can let go of them.
+    this.controller?.tellRowsInView(false);
     this.controller?.stop();
   }
 

@@ -1,4 +1,5 @@
 import type { GridOptions } from '../index.js';
+import { GRID_EVENTS, type RowsInViewChangedDetail } from '../api/events.js';
 import type { CoreGridApi, FeatureOption, GridApi, GridState } from '../api/types.js';
 import { resolveColumns } from '../columns/resolve-columns.js';
 import type { ColumnDefs, ColumnResolutionOptions, ResolvedColumn } from '../columns/types.js';
@@ -234,6 +235,28 @@ export class GridController<TData = unknown> {
     return this.pipeline.layout;
   }
 
+  /** Ids of the rows that were in view when that was last told. */
+  private rowIdsInView: readonly string[] = [];
+
+  /** Tells of the rows that have come into view and left it. None are, unless the grid is shown. */
+  tellRowsInView(shown: boolean): void {
+    const was = this.rowIdsInView;
+    const now = shown ? this.pipeline.drawnRowIds.get() : [];
+    if (now === was) return;
+    this.rowIdsInView = now;
+
+    const [before, after] = [new Set(was), new Set(now)];
+    const entered = now.filter((id) => !before.has(id));
+    const left = was.filter((id) => !after.has(id));
+    // The same rows in another order are no news to anyone.
+    if (entered.length === 0 && left.length === 0) return;
+    this.dispatcher(GRID_EVENTS.ROWS_IN_VIEW_CHANGED, {
+      rowIds: now,
+      entered,
+      left,
+    } satisfies RowsInViewChangedDetail);
+  }
+
   /** Ends the modules, for a grid that has left the page. The rows and settings stay. */
   stop(): void {
     this.registry.destroy();
@@ -291,6 +314,7 @@ export class GridController<TData = unknown> {
       getCellFromEvent: (event) => cellFromEvent(event, this),
       getColumnFromEvent: (event) => columnFromEvent(event, this),
       getLayout: () => this.pipeline.layout.get(),
+      getRowIdsInView: () => this.rowIdsInView,
       scrollToRow: (id) => this.dispatcher('ls-grid-scroll-to-row', { id }),
       refresh: () => this.pipeline.projector.invalidate(),
       getModule: (id) => this.registry.get(id),

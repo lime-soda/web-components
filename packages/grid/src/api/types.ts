@@ -55,6 +55,13 @@ export interface CoreGridApi<TData = unknown> {
 
   /** Which rows are in which block. Mainly for tests. */
   getLayout(): LayoutResult;
+  /**
+   * Ids of the rows in view, and of the few close to it that are drawn ready.
+   *
+   * Rows of the grid's data only, each once. None while the grid is hidden or out
+   * of the page. `ls-grid-rows-in-view-changed` says when it changes.
+   */
+  getRowIdsInView(): readonly string[];
   /** Scrolls until the row is in view. */
   scrollToRow(id: string): void;
   /** Filters, sorts and draws again. For when something they read from outside the rows changed. */

@@ -213,6 +213,21 @@ class RowMenuModule implements GridModule<Quote> {
   }
 }
 
+/** Follows the price of each row for as long as it is in view. */
+class PriceFeedModule implements GridModule<Quote> {
+  readonly id = 'price-feed';
+  readonly followed = new Set<string>();
+  calls = 0;
+
+  init(context: ModuleContext<Quote>): void {
+    context.listen('ls-grid-rows-in-view-changed', ({ detail }) => {
+      this.calls += 1;
+      for (const id of detail.entered) this.followed.add(id);
+      for (const id of detail.left) this.followed.delete(id);
+    });
+  }
+}
+
 let grid: Grid<Quote> | undefined;
 
 afterEach(() => {
@@ -446,4 +461,61 @@ it('leaves the cells of a grid inside a cell to that grid', async () => {
   findAll('ls-grid-cell', inner.shadowRoot!)[0]!.click();
 
   expect(seen).toEqual(['z', 'a']);
+});
+
+const many = Array.from({ length: 1000 }, (_, i) => ({ id: `r${i}`, name: `R${i}`, price: i }));
+
+it.each(['stack', 'flow'] as const)('follows the rows in view in the %s layout', async (layout) => {
+  const feed = new PriceFeedModule();
+  const mounted = await mount([feed], { layout }, many);
+  await settle();
+  const first = [...feed.followed];
+  expect(first).toContain('r0');
+  expect(first).not.toContain('r900');
+  expect(first.length).toBeLessThan(200);
+  expect(feed.calls).toBe(1);
+
+  mounted.api.scrollToRow('r900');
+  await settle();
+  expect(feed.followed).toContain('r900');
+  expect(feed.followed).not.toContain('r0');
+  expect([...feed.followed].sort()).toEqual([...mounted.api.getRowIdsInView()].sort());
+});
+
+it('lets go of a row that is removed, and hears nothing of a price', async () => {
+  const feed = new PriceFeedModule();
+  const mounted = await mount([feed]);
+  await settle();
+
+  mounted.api.applyTransaction({ update: [{ id: 'a', name: 'Lime', price: 5 }] });
+  await settle();
+  expect(feed.calls).toBe(1);
+
+  mounted.api.applyTransaction({ remove: ['a'] });
+  await settle();
+  expect([...feed.followed]).toEqual(['b']);
+});
+
+it('follows no rows while the grid is hidden or out of the page', async () => {
+  const feed = new PriceFeedModule();
+  const mounted = await mount([feed]);
+  await settle();
+  expect(feed.followed.size).toBe(2);
+
+  mounted.style.display = 'none';
+  await settle();
+  expect(feed.followed.size).toBe(0);
+
+  mounted.style.display = 'block';
+  await settle();
+  expect(feed.followed.size).toBe(2);
+
+  mounted.remove();
+  await settle();
+  expect(feed.followed.size).toBe(0);
+  expect(mounted.api.getRowIdsInView()).toEqual([]);
+
+  document.body.append(mounted);
+  await settle();
+  expect(feed.followed.size).toBe(2);
 });

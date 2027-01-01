@@ -73,6 +73,7 @@ Column settings are in [Columns](./columns.md#every-setting).
 | `getCellFromEvent(event: Event): EventCell<TData> \| undefined`                                | The cell an event happened in, such as a `click`, a `dblclick` or a `contextmenu`.          |
 | `getColumnFromEvent(event: Event): ResolvedColumn<TData> \| undefined`                         | The column an event happened in, whether in a cell or on a heading.                         |
 | `getLayout(): LayoutResult`                                                                    | Which rows are in which block. Mainly for tests.                                            |
+| `getRowIdsInView(): readonly string[]`                                                         | Ids of the rows in view, and of the few close to it that are drawn ready.                   |
 | `scrollToRow(id: string): void`                                                                | Scrolls until the row is in view.                                                           |
 | `refresh(): void`                                                                              | Filters, sorts and draws again. For when something they read from outside the rows changed. |
 | `getModule<T extends GridModule<TData>>(id: string): T \| undefined`                           | An installed module, by its id.                                                             |
@@ -87,19 +88,20 @@ Sent from the element. They bubble. Those of the mouse are [below](#clicks-and-o
 
 <!-- api element ls-grid events -->
 
-| Event                        | Sent when                                                          |
-| ---------------------------- | ------------------------------------------------------------------ |
-| `ls-grid-ready`              | The grid is ready and its api can be used                          |
-| `ls-grid-data-changed`       | Rows were added, changed or removed                                |
-| `ls-grid-sort-changed`       | The sort model changed (sort module)                               |
-| `ls-grid-filter-changed`     | A filter was set or cleared (filter module)                        |
-| `ls-grid-expansion-changed`  | A row was expanded or collapsed (tree module)                      |
-| `ls-grid-selection-changed`  | The selection changed (selection module)                           |
-| `ls-grid-copy-failed`        | The clipboard refused a copy (clipboard module)                    |
-| `ls-grid-cell-edit-started`  | An editor was opened (edit module)                                 |
-| `ls-grid-cell-edit-stopped`  | An editor was closed, committed or not (edit module)               |
-| `ls-grid-cell-edit-refused`  | An edit was not saved, as its value was not accepted (edit module) |
-| `ls-grid-cell-value-changed` | An edit wrote a value to the row (edit module)                     |
+| Event                          | Sent when                                                          |
+| ------------------------------ | ------------------------------------------------------------------ |
+| `ls-grid-ready`                | The grid is ready and its api can be used                          |
+| `ls-grid-data-changed`         | Rows were added, changed or removed                                |
+| `ls-grid-rows-in-view-changed` | Rows came into view or left it, by scrolling or otherwise          |
+| `ls-grid-sort-changed`         | The sort model changed (sort module)                               |
+| `ls-grid-filter-changed`       | A filter was set or cleared (filter module)                        |
+| `ls-grid-expansion-changed`    | A row was expanded or collapsed (tree module)                      |
+| `ls-grid-selection-changed`    | The selection changed (selection module)                           |
+| `ls-grid-copy-failed`          | The clipboard refused a copy (clipboard module)                    |
+| `ls-grid-cell-edit-started`    | An editor was opened (edit module)                                 |
+| `ls-grid-cell-edit-stopped`    | An editor was closed, committed or not (edit module)               |
+| `ls-grid-cell-edit-refused`    | An edit was not saved, as its value was not accepted (edit module) |
+| `ls-grid-cell-value-changed`   | An edit wrote a value to the row (edit module)                     |
 
 <!-- /api -->
 
@@ -107,7 +109,8 @@ Sent from the element. They bubble. Those of the mouse are [below](#clicks-and-o
 which does. `ls-grid-data-changed` has `{ result }`, the
 [result of the transaction](./rows.md#a-transaction-and-its-result). It is sent just
 after the rows change, whether through the api, by setting `rowData` or by a module, and once
-for changes made together. The page of each module has the `detail` of its events.
+for changes made together. `ls-grid-rows-in-view-changed` is for
+[following only the rows in view](./rows.md#only-the-rows-in-view). The page of each module has the `detail` of its events.
 
 ## Clicks and other mouse events
 

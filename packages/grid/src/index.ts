@@ -8,7 +8,12 @@
 //   ls-grid/flow    the horizontal layout alone
 //   ls-grid/stack   the vertical layout alone
 import type { CoreGridApi } from './api/types.js';
-import type { DataChangedDetail, GRID_EVENTS, GridReadyDetail } from './api/events.js';
+import type {
+  DataChangedDetail,
+  GRID_EVENTS,
+  GridReadyDetail,
+  RowsInViewChangedDetail,
+} from './api/events.js';
 import type {
   CellContext,
   CellFormatContext,
@@ -77,7 +82,7 @@ export type {
 } from './modules/types.js';
 
 // Events.
-export type { GridReadyDetail, DataChangedDetail } from './api/events.js';
+export type { GridReadyDetail, DataChangedDetail, RowsInViewChangedDetail } from './api/events.js';
 
 // Reactivity — exported so modules and renderers can hold their own signals.
 export { signal, computed, SignalWatcher } from './reactive/index.js';
@@ -137,6 +142,7 @@ export interface GridState {}
 export interface GridEventMap {
   [GRID_EVENTS.READY]: CustomEvent<GridReadyDetail>;
   [GRID_EVENTS.DATA_CHANGED]: CustomEvent<DataChangedDetail>;
+  [GRID_EVENTS.ROWS_IN_VIEW_CHANGED]: CustomEvent<RowsInViewChangedDetail>;
 }
 
 /** A column, as an application describes it. */

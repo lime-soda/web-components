@@ -36,6 +36,8 @@ export class GridPipeline<TData = unknown> {
   readonly layout: ReadableSignal<LayoutResult>;
   /** Which of the layout's instances to draw. */
   readonly drawn: ReadableSignal<BlockRange>;
+  /** Ids of the store's rows that are drawn, each once. None in a grid with no width. */
+  readonly drawnRowIds: ReadableSignal<readonly string[]>;
   /** Which of them the reader is looking at. */
   readonly inView: ReadableSignal<number>;
 
@@ -76,6 +78,17 @@ export class GridPipeline<TData = unknown> {
         return blocksNearView(instances, this.scrolledAcross.get(), this.fitted.get().width);
       },
       (a, b) => a.first === b.first && a.last === b.last,
+    );
+    this.drawnRowIds = computed(
+      () => {
+        if (this.fitted.get().width === 0) return [];
+        const { instances, stickyRows = [] } = this.layout.get();
+        const { first, last } = this.drawn.get();
+        const rows = instances.slice(first, last + 1).flatMap((instance) => instance.rows);
+        const ids = new Set([...stickyRows, ...rows].map((row) => row.rowId));
+        return [...ids].filter((id) => this.store.has(id));
+      },
+      (a, b) => a.length === b.length && a.every((id, index) => id === b[index]),
     );
     this.inView = computed(() => {
       const { instances, list } = this.layout.get();

@@ -58,6 +58,38 @@ An update redraws only the cells of its row. It does not sort, filter or lay out
 unless a [filter](./filtering.md) or a [sort](./sorting.md) depends on what changed, which
 is what makes a fast feed cheap.
 
+## Only the rows in view
+
+With more rows than the feed should send, follow those on screen.
+`ls-grid-rows-in-view-changed` is sent when rows come into view or leave it, whether by
+scrolling, sorting, filtering or a change of size:
+
+```ts
+grid.addEventListener('ls-grid-rows-in-view-changed', ({ detail }) => {
+  feed.subscribe(detail.entered);
+  feed.unsubscribe(detail.left);
+});
+
+feed.onPrice = (quote) => grid.api.applyTransaction({ update: [quote] });
+```
+
+<!-- api type RowsInViewChangedDetail -->
+
+| Name      | Type                | Description                                |
+| --------- | ------------------- | ------------------------------------------ |
+| `rowIds`  | `readonly string[]` | Ids of all the rows in view now.           |
+| `entered` | `readonly string[]` | Ids of those that were not in view before. |
+| `left`    | `readonly string[]` | Ids of those that no longer are.           |
+
+<!-- /api -->
+
+Rows just outside the view are counted too, as they are drawn ready to be scrolled to. All of
+them leave when the grid is hidden or taken out of the page, and enter again when it is back,
+so a grid in a closed tab costs the feed nothing. A new price sends no event.
+
+If rows may be in view before you listen, start with `grid.api.getRowIdsInView()`. A module can
+listen in the same way, with [`context.listen`](./writing-a-module.md#following-the-mouse).
+
 ## Reading them
 
 ```ts
