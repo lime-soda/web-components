@@ -51,6 +51,15 @@ async function waitFor(
   }
 }
 
+/** The block that has a row, once the grid has scrolled there and drawn it. */
+async function blockOf(grid: Grid<Quote>, rowId: string) {
+  const find = () =>
+    [...instances(grid)].find((each) => each.instance.rows.some((row) => row.rowId === rowId));
+  await waitFor(() => find() !== undefined, { description: `the block of ${rowId}` });
+  await settle();
+  return find()!;
+}
+
 /** Mounts a grid at a fixed size so instance capacity is deterministic. */
 async function mount(
   options: Partial<GridOptions<Quote>> = {},
@@ -411,9 +420,16 @@ describe('<ls-grid>', () => {
 
       for (const share of [0.3, 0.5, 1, 0]) {
         scroller.scrollTo((width - view.width) * share, 0);
+        const places = () => [...instances(grid)].map((block) => block.getBoundingClientRect());
+        await waitFor(
+          () => places().some(({ left, right }) => left < view.right && right > view.left),
+          {
+            description: 'a block to be drawn in the view',
+          },
+        );
         await settle();
 
-        const drawn = [...instances(grid)].map((block) => block.getBoundingClientRect());
+        const drawn = places();
         expect(drawn.length).toBeLessThan(15);
         // No gap at either side of the view: a block, or the space between two.
         expect(Math.min(...drawn.map(({ left }) => left))).toBeLessThanOrEqual(view.left);
@@ -429,10 +445,8 @@ describe('<ls-grid>', () => {
 
       for (const id of ['q19000', 'q5000']) {
         grid.api.scrollToRow(id);
-        await settle();
 
-        const index = blocks(grid).findIndex(({ rows }) => rows.some((row) => row.rowId === id));
-        const block = [...instances(grid)].find((each) => each.instance.index === index)!;
+        const block = await blockOf(grid, id);
         expect(block.getBoundingClientRect().left).toBeCloseTo(view.left, 0);
       }
     });
@@ -462,11 +476,8 @@ describe('<ls-grid>', () => {
       const view = grid.getBoundingClientRect();
 
       grid.api.scrollToRow('q1000');
-      await settle();
 
-      const block = [...instances(grid)].find((each) =>
-        each.instance.rows.some((row) => row.rowId === 'q1000'),
-      )!;
+      const block = await blockOf(grid, 'q1000');
       expect(block.getBoundingClientRect().right).toBeCloseTo(view.right, 0);
     });
 
