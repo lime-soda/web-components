@@ -17,7 +17,16 @@ export default defineConfig({
           name: 'node',
           environment: 'node',
           include: ['src/**/*.bench.ts'],
-          exclude: ['src/**/*.browser.bench.ts'],
+          exclude: ['src/**/*.browser.bench.ts', 'src/**/*.built.bench.ts'],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          // Builds something in Node and then opens it in a browser of its own.
+          name: 'built',
+          environment: 'node',
+          include: ['src/**/*.built.bench.ts'],
         },
       },
       {

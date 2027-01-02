@@ -6,7 +6,7 @@
   "scripts": {
     "bench": "vp test run",
     "bench:node": "vp test run --project node",
-    "bench:browser": "vp test run --project browser",
+    "bench:browser": "vp test run --project browser --project built",
     "typecheck": "tsc --noEmit",
     "lint": "vp lint",
     "check": "vp check"

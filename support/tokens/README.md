@@ -166,14 +166,34 @@ A token cannot also be a group, so a state is part of the last key:
 
 ## Light and dark
 
-A semantic token whose value differs between `theme/light` and `theme/dark` is
-written with `light-dark()`. It follows `color-scheme`, so set that on any
-element to choose a mode:
+The theme is light until a page says which modes it supports. To follow the reader's own
+setting:
 
 ```css
 :root {
   color-scheme: light dark;
+  color: var(--ls-color-text-default);
+  background: var(--ls-color-background-default);
+  font-family: var(--ls-font-family-sans);
 }
+```
+
+Use `light` or `dark` alone to fix the mode. Set it in a stylesheet, as the stylesheet of the
+tokens wins over a `<meta name="color-scheme">`.
+
+### One part of a page
+
+`color-scheme` works on any element, so a dark panel can sit in a light page. With Vite 8 or
+later, say which browsers you build for, or only `:root` works. By default Vite rewrites
+`light-dark()`, which the theme is written with, for browsers that do not have it.
+
+```ts
+// vite.config.ts
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  build: { cssTarget: ['chrome123', 'edge123', 'firefox120', 'safari17.5'] },
+});
 ```
 
 ## Using tokens in a component

@@ -41,6 +41,17 @@ export async function combineComponentFiles(components) {
 }
 
 /**
+ * What `light-dark()` follows until an application says otherwise.
+ *
+ * Light is what a browser takes it to be anyway. It is written out for build tools
+ * that rewrite `light-dark()` for older browsers, as Vite does: what they write needs
+ * a `color-scheme` in the stylesheet, and without one the theme has no colours at all.
+ *
+ * In `:where()`, so that any rule of the application's wins, whichever is loaded first.
+ */
+const LIGHT_BY_DEFAULT = ':where(:root) {\n  color-scheme: light;\n}';
+
+/**
  * Combines light and dark CSS variables into a unified file
  */
 export async function combineVariableFiles() {
@@ -48,7 +59,10 @@ export async function combineVariableFiles() {
     const light = await readFile('dist/light/variables.css');
     const dark = await readFile('dist/dark/variables.css');
     const lightDark = combineLightDarkValues(light, dark);
-    await writeFile('dist/variables.css', createCSSProperties(lightDark));
+    await writeFile(
+      'dist/variables.css',
+      `${LIGHT_BY_DEFAULT}\n\n${createCSSProperties(lightDark)}`,
+    );
   } catch (error) {
     throw new Error(`Failed to combine variable files: ${error.message}`);
   }
