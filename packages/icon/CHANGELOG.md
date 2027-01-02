@@ -1,5 +1,13 @@
 # @lime-soda/icon
 
+## 0.2.2
+
+### Patch Changes
+
+- Updated dependencies [ee86189]
+- Updated dependencies [ee86189]
+  - @lime-soda/tokens@0.5.2
+
 ## 0.2.1
 
 ### Patch Changes

@@ -1,5 +1,16 @@
 # @lime-soda/grid
 
+## 0.11.2
+
+### Patch Changes
+
+- Updated dependencies [ee86189]
+- Updated dependencies [ee86189]
+  - @lime-soda/tokens@0.5.2
+  - @lime-soda/input@0.4.2
+  - @lime-soda/checkbox@0.2.2
+  - @lime-soda/icon@0.2.2
+
 ## 0.11.1
 
 ### Patch Changes
