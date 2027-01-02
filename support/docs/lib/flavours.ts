@@ -4,13 +4,21 @@ interface Flavour {
   name: string;
   light: string;
   dark: string;
+  /** The drink itself, which the section fills with. */
+  drink: readonly [light: string, dark: string];
 }
 
 export const flavours: readonly Flavour[] = [
-  { id: 'lime', name: 'Lime', light: '#2f7a3f', dark: '#a6e34d' },
-  { id: 'cherry', name: 'Cherryade', light: '#c2246c', dark: '#ff8fc0' },
-  { id: 'cola', name: 'Cola', light: '#7a3b1d', dark: '#e0a37e' },
-  { id: 'grape', name: 'Grape', light: '#6b3fa0', dark: '#c3a3f0' },
+  { id: 'lime', name: 'Lime', light: '#2f7a3f', dark: '#a6e34d', drink: ['#d6f3ab', '#1d3810'] },
+  {
+    id: 'cherry',
+    name: 'Cherryade',
+    light: '#c2246c',
+    dark: '#ff8fc0',
+    drink: ['#ffb8d7', '#451230'],
+  },
+  { id: 'cola', name: 'Cola', light: '#7a3b1d', dark: '#e0a37e', drink: ['#ecc8a8', '#3a1f11'] },
+  { id: 'grape', name: 'Grape', light: '#6b3fa0', dark: '#c3a3f0', drink: ['#dccaf7', '#2c1b49'] },
 ];
 
 /**

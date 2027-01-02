@@ -6,7 +6,6 @@ const OUTPUT = 'dist';
 export default function (config) {
   config.addPassthroughCopy({
     '../brand/logo-small.svg': 'assets/logo.svg',
-    '../brand/logo-sticker.svg': 'assets/logo-sticker.svg',
   });
   config.on('eleventy.before', () => buildAssets(path.resolve(import.meta.dirname, OUTPUT)));
 

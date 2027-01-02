@@ -13,19 +13,19 @@
 :root {
   --site-display: 'Bagel Fat One', var(--ls-font-family-sans);
 
-  /* The pink behind the glass, and what is written on it. */
-  --site-pink: light-dark(#ff8fc0, #4a1230);
-  --site-on-pink: light-dark(#12401f, #f6fbdd);
-  /* The sticker: a white edge, and the shadow it casts. */
-  --site-sticker: light-dark(#fff, #2f7a3f);
-  --site-sticker-text: light-dark(#14532d, #e4f8c4);
-  --site-shadow: light-dark(#ec6aa2, #2f0a1e);
-  --site-shadow-in-soda: light-dark(#bfe093, #0e1b09);
-  /* The glass, and the soda in it. */
-  --site-glass: light-dark(#3a8f4d, #6fbf5c);
-  --site-soda: light-dark(#e3f7c5, #17290f);
-  --site-bubble: light-dark(#fff, #24401a);
-  --site-bubble-edge: light-dark(#8fcf5a, #4f8a3a);
+  /* The pink above the soda, the soda, and what is written on them. */
+  --site-pink: light-dark(#ffa3cb, #2b0d1f);
+  --site-soda: light-dark(#def5bb, #15270d);
+  --site-ink: light-dark(#12401f, #f6fbdd);
+  --site-heading: light-dark(#14532d, #e0f7ba);
+  /* The light that the drink gives off. */
+  --site-glow: light-dark(rgb(255 255 255 / 50%), rgb(255 143 192 / 20%));
+  --site-shadow: light-dark(rgb(64 20 50 / 30%), rgb(0 0 0 / 60%));
+  /* Bubbles, and the straw. */
+  --site-bubble: light-dark(rgb(255 255 255 / 55%), rgb(214 243 171 / 8%));
+  --site-bubble-edge: light-dark(rgb(58 143 77 / 55%), rgb(166 227 77 / 45%));
+  --site-straw: light-dark(#ff7ab4, #c2396f);
+  --site-straw-stripe: light-dark(#fff, #ffd3e6);
 
   color-scheme: light dark;
   color: var(--ls-color-text-default);
@@ -114,7 +114,7 @@ h3 {
   height: var(--ls-size-space-12);
   padding-inline: var(--ls-spacing-layout-lg);
   background: var(--site-pink);
-  color: var(--site-on-pink);
+  color: var(--site-ink);
   font: var(--ls-typography-body-lg);
 
   a {
@@ -447,7 +447,7 @@ docs-exchange {
 
 /* ---- The first page ---- */
 
-/* What holds the sections apart is their ground: pink, soda, and the page's own. */
+/* The top of the page is a glass of soda, and the sections under it are on the page's own ground. */
 .home {
   #site-nav:not(:popover-open) {
     display: none;
@@ -461,12 +461,13 @@ docs-exchange {
   .dregs {
     --gutter: max(var(--ls-spacing-layout-lg), (100% - 78rem) / 2);
 
-    padding: var(--ls-size-space-16) var(--gutter);
+    padding: calc(1.25 * var(--ls-size-space-16)) var(--gutter);
   }
 
   h2 {
     margin: 0;
-    font: var(--ls-font-size-5xl) / 1.1 var(--site-display);
+    color: var(--site-heading);
+    font: clamp(var(--ls-font-size-5xl), 4vw, 3.25rem) / 1.05 var(--site-display);
   }
 
   h3 {
@@ -485,16 +486,23 @@ docs-exchange {
 }
 
 .hero {
-  isolation: isolate;
-  color: var(--site-on-pink);
-  /* The soda comes up to the middle of the glass. */
-  --depth: 18rem;
-  --below: var(--ls-size-space-12);
+  /* The soda comes up to the middle of the grid. */
+  --level: 18rem;
 
-  background: linear-gradient(var(--site-pink) calc(100% - var(--depth)), var(--site-soda) 0);
+  overflow-x: clip;
+  position: relative;
+  isolation: isolate;
+  color: var(--site-ink);
+  background:
+    radial-gradient(circle at 77% 23rem, var(--site-glow), transparent 22rem),
+    linear-gradient(var(--site-pink) calc(100% - var(--level)), var(--site-soda) 0);
 
   .home & {
-    padding-block: var(--ls-size-space-8) var(--below);
+    padding-block: var(--ls-size-space-10) var(--ls-size-space-12);
+  }
+
+  .foam {
+    bottom: var(--level);
   }
 
   .pitch {
@@ -504,34 +512,37 @@ docs-exchange {
     gap: var(--ls-size-space-12);
 
     > div {
-      padding-bottom: var(--ls-size-space-10);
+      padding-bottom: var(--ls-size-space-12);
     }
 
     p {
+      max-width: 46ch;
       margin-top: var(--ls-spacing-layout-lg);
       font-size: var(--ls-font-size-2xl);
-      line-height: 1.45;
+      line-height: 1.5;
     }
+  }
 
-    /* It stands on the grid. */
-    img {
-      position: relative;
-      z-index: 1;
-      flex: none;
-      width: clamp(10rem, 24vw, 20rem);
-      height: auto;
-      margin: 0 var(--ls-size-space-10) calc(-1 * var(--ls-size-space-4)) 0;
+  /* It stands on the grid. The picture has a little room under the glass. */
+  .drink {
+    --width: clamp(11rem, 29vw, 25rem);
+
+    flex: none;
+    width: var(--width);
+    margin: 0 var(--ls-size-space-8) calc(-0.115 * var(--width)) 0;
+
+    /* The empty part of the glass. */
+    path[fill='#f8fdf0'] {
+      fill: light-dark(#f8fdf0, rgb(248 253 240 / 25%));
     }
   }
 
   h1 {
-    max-width: 12ch;
+    max-width: 13ch;
     margin: 0;
-    color: var(--site-sticker-text);
-    font: clamp(2.75rem, 7vw, 5.5rem) / 1 var(--site-display);
-    paint-order: stroke fill;
-    -webkit-text-stroke: 0.2em var(--site-sticker);
-    text-shadow: 0.07em 0.1em 0 var(--site-shadow);
+    color: var(--site-heading);
+    font: clamp(3rem, 7vw, 6rem) / 0.98 var(--site-display);
+    letter-spacing: -0.01em;
   }
 
   .actions {
@@ -548,7 +559,7 @@ docs-exchange {
     .press {
       padding: var(--ls-spacing-component-lg) var(--ls-spacing-layout-lg);
       border-radius: var(--ls-radius-full);
-      background: var(--site-on-pink);
+      background: var(--site-ink);
       color: light-dark(#fff, #12401f);
       text-decoration: none;
 
@@ -562,39 +573,20 @@ docs-exchange {
     }
 
     .press:focus-visible {
-      outline-color: var(--site-on-pink);
+      outline-color: var(--site-ink);
     }
   }
 }
 
-/* The grid is in a glass of its own, drawn as the logo's is: an edge, a white border and a shadow. */
-.glass {
-  --edge: 5px;
-  --border: 7px;
-  --drop: 18px;
-
+.window {
   position: relative;
   padding: var(--ls-spacing-layout-sm);
-  border: var(--edge) solid var(--site-glass);
-  border-radius: var(--ls-size-space-5) var(--ls-size-space-5) var(--ls-size-space-10)
-    var(--ls-size-space-10);
-  outline: var(--border) solid var(--site-sticker);
+  border-radius: var(--ls-size-space-5);
   background: var(--ls-color-background-default);
   color: var(--ls-color-text-default);
-
-  /* A shadow that changes colour where the soda starts, which `box-shadow` cannot. */
-  &::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: calc(-1 * (var(--edge) + var(--border)));
-    translate: 14px var(--drop);
-    border-radius: inherit;
-    background: linear-gradient(
-      var(--site-shadow) calc(100% - (var(--depth) - var(--below) + var(--border) + var(--drop))),
-      var(--site-shadow-in-soda) 0
-    );
-  }
+  box-shadow:
+    0 0 0 1px light-dark(rgb(20 83 45 / 18%), rgb(166 227 77 / 28%)),
+    0 1.5rem 3rem -1rem var(--site-shadow);
 
   docs-exchange {
     height: 34rem;
@@ -602,16 +594,70 @@ docs-exchange {
   }
 }
 
+/* The top of the soda. */
+.foam {
+  position: absolute;
+  z-index: -1;
+  inset-inline: 0;
+  width: 100%;
+  height: 40px;
+  fill: var(--site-soda);
+}
+
+.copies {
+  position: absolute;
+}
+
+.bubble {
+  position: absolute;
+  z-index: -1;
+  width: var(--size);
+  height: var(--size);
+  fill: var(--site-bubble);
+  stroke: var(--site-bubble-edge);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+#bubble path {
+  fill: none;
+  stroke: light-dark(#fff, rgb(246 251 221 / 70%));
+}
+
+/* They rise as the page is scrolled, and the large ones faster. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .bubble {
+      animation: rise linear both;
+      animation-timeline: view();
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    translate: 0 calc(var(--size) * 1.5);
+  }
+
+  to {
+    translate: 0 calc(var(--size) * -1.5);
+  }
+}
+
+/* The soda ends as the glass does. */
 .try {
   position: relative;
+  isolation: isolate;
   overflow: clip;
+  border-radius: 0 0 var(--ls-size-space-16) var(--ls-size-space-16);
   background: var(--site-soda);
 
   ul {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
     gap: var(--ls-size-space-8) var(--ls-size-space-10);
-    max-width: 62rem;
+    max-width: 58rem;
     margin: var(--ls-size-space-8) 0 0;
     padding: 0;
     list-style: none;
@@ -622,15 +668,9 @@ docs-exchange {
   }
 }
 
-.bubbles {
-  position: absolute;
-  inset: auto 0 0 auto;
-  width: 22rem;
-  fill: var(--site-bubble);
-  stroke: var(--site-bubble-edge);
-}
-
 .set-up ol {
+  position: relative;
+  isolation: isolate;
   display: grid;
   gap: var(--ls-size-space-12);
   margin: var(--ls-size-space-10) 0 0;
@@ -653,9 +693,10 @@ docs-exchange {
     place-content: center;
     width: var(--ls-size-space-14);
     aspect-ratio: 1;
-    border: 5px solid var(--site-glass);
+    border: 3px solid light-dark(#3a8f4d, #6fbf5c);
     border-radius: var(--ls-radius-full);
     background: var(--site-soda);
+    color: var(--site-heading);
     font: var(--ls-font-size-3xl) / 1 var(--site-display);
   }
 
@@ -676,9 +717,14 @@ docs-exchange {
   align-items: center;
 }
 
+/* It fills with the flavour that is picked. */
 .flavours {
-  background: var(--site-pink);
-  color: var(--site-on-pink);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: var(--drink);
+  color: var(--site-ink);
+  transition: background-color var(--ls-motion-duration-slower) var(--ls-motion-easing-ease-out);
 
   a {
     color: inherit;
@@ -725,6 +771,8 @@ docs-exchange {
   }
 
   .order {
+    border: 0;
+    box-shadow: 0 1rem 2.5rem -1rem var(--site-shadow);
     margin: 0;
     background: var(--ls-color-background-default);
     color: var(--ls-color-text-default);
@@ -750,9 +798,16 @@ docs-exchange {
 }
 
 .dregs {
+  position: relative;
+  isolation: isolate;
+  margin-top: var(--ls-size-space-12);
   background: var(--site-soda);
 
-  p:first-child {
+  .foam {
+    bottom: calc(100% - 1px);
+  }
+
+  p:first-of-type {
     display: flex;
     flex-wrap: wrap;
     gap: var(--ls-spacing-component-md) var(--ls-spacing-layout-lg);
@@ -771,12 +826,13 @@ docs-exchange {
       padding-bottom: var(--ls-spacing-layout-sm);
     }
 
-    img {
+    .drink {
       align-self: end;
     }
   }
 
-  .bubbles {
+  /* There is no room for them beside the text. */
+  .bubble {
     display: none;
   }
 }
@@ -789,6 +845,30 @@ docs-exchange {
 
   .set-up ol pre {
     grid-column: auto;
+  }
+
+  /* A straw, from the first step to the last. */
+  .set-up ol::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-block: var(--ls-size-space-4) 0;
+    inset-inline-start: calc(var(--ls-size-space-14) / 2 - 7px);
+    width: 14px;
+    border: 2px solid light-dark(#e5458f, #7a1d47);
+    border-radius: var(--ls-radius-full);
+    background: repeating-linear-gradient(
+      -35deg,
+      var(--site-straw) 0 9px,
+      var(--site-straw-stripe) 0 18px
+    );
+  }
+
+  /* A glass on its side, set into the page. */
+  .home .flavours {
+    margin-inline: max(var(--ls-spacing-layout-lg), (100% - 84rem) / 2);
+    padding-inline: var(--ls-size-space-12);
+    border-radius: var(--ls-size-space-10);
   }
 
   .flavours,

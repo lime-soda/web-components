@@ -3,7 +3,7 @@ import path from 'node:path';
 import { flavourCss, flavours } from './flavours.ts';
 import { shell } from './layout.ts';
 import { highlight } from './markdown.ts';
-import { REPOSITORY, pages, url } from './pages.ts';
+import { REPOSITORY, ROOT, pages, url } from './pages.ts';
 
 /** Code that is type-checked with the site, so that what the page says to write compiles. */
 const sample = (name: string) =>
@@ -21,35 +21,65 @@ const TRY = [
   ['Put the mouse down', '/grid/accessibility/', 'The arrow keys reach every cell and control.'],
 ] as const;
 
-/** Bubbles as the logo draws them: across, down and radius, out of 100 by 60. */
-const BUBBLES = [
-  [8, 50, 4],
-  [17, 38, 2.2],
-  [24, 52, 1.6],
-  [30, 22, 3],
-  [41, 44, 2],
-  [52, 12, 1.6],
-  [58, 34, 4.4],
-  [70, 50, 2.4],
-  [74, 18, 2.2],
-  [86, 36, 3.2],
-  [93, 10, 1.8],
+/** The logo's glass, in the page so that it can be seen through, and with no white edge. */
+const glass = (() => {
+  const file = path.join(ROOT, 'support/brand/logo-sticker.svg');
+  const [before, after, ...rest] = readFileSync(file, 'utf8').split(
+    /(?:<path [^>]*stroke-width="(?:50|94)"[^>]*\/>|<circle [^>]*r="(?:50|41)\.0" fill="#fff"\/>){4}/,
+  );
+  if (after === undefined || rest.length > 0)
+    throw new Error(`${file} has no white edge to remove`);
+  return `${before}${after}`.replace('<svg ', '<svg class="drink" aria-hidden="true" ');
+})();
+
+/** A bubble as the logo draws them, for the others to copy. */
+const BUBBLE = `<svg class="copies" width="0" height="0" aria-hidden="true"><symbol id="bubble" viewBox="0 0 40 40">
+<circle cx="20" cy="20" r="17" /><path d="M10 20A10 10 0 0 1 20 10" />
+</symbol></svg>`;
+
+/** Bubbles in a section: how far across and up, in percent, and how wide, in rem. */
+const bubbles = (...all: readonly (readonly [across: number, up: number, size: number])[]) =>
+  all
+    .map(
+      ([across, up, size]) =>
+        `<svg class="bubble" style="--size: ${size}rem; left: ${across}%; bottom: ${up}%" aria-hidden="true"><use href="#bubble"/></svg>`,
+    )
+    .join('');
+
+/** The bubbles along the top of the soda: how far across and how wide, for 320 pixels of it. */
+const FOAM = [
+  [0, 18],
+  [26, 12],
+  [50, 20],
+  [80, 14],
+  [104, 11],
+  [126, 18],
+  [157, 24],
+  [191, 14],
+  [215, 17],
+  [243, 12],
+  [267, 20],
+  [298, 14],
+  [320, 18],
 ] as const;
 
-const bubbles = `<svg class="bubbles" viewBox="0 0 100 60" aria-hidden="true">${BUBBLES.map(
-  ([x, y, radius]) => `<circle cx="${x}" cy="${y}" r="${radius}"/>`,
-).join('')}</svg>`;
+const foam = (id: string) => `<svg class="foam" aria-hidden="true">
+<pattern id="${id}" width="320" height="40" patternUnits="userSpaceOnUse">
+${FOAM.map(([x, radius]) => `<circle cx="${x}" cy="40" r="${radius}"/>`).join('')}
+<circle cx="38" cy="13" r="4"/><circle cx="141" cy="10" r="5"/><circle cx="228" cy="15" r="3.5"/><circle cx="284" cy="9" r="4.5"/>
+</pattern><rect width="100%" height="40" fill="url(#${id})"/></svg>`;
 
 const hero = () => `<section class="hero">
+${BUBBLE}${foam('surface')}${bubbles([1.5, 22, 2.25], [4.5, 9, 1.25], [95, 27, 1.5], [96, 10, 2.75])}
 <div class="pitch">
 <div>
 <h1>A data grid that keeps its fizz</h1>
 <p>Lime Soda is a set of web components for screens full of numbers: a grid that keeps up with a live market, and the controls to go around it. They work in plain HTML and in any framework.</p>
 <p class="actions"><a class="press" href="#set-up">Get started</a>${link('Read about the grid', '/grid/')}</p>
 </div>
-<img src="${url('/assets/logo-sticker.svg')}" alt="" width="512" height="512">
+${glass}
 </div>
-<div class="glass">
+<div class="window">
 <docs-exchange features="tree sort filter selection edit clipboard layouts flash bestseller" kinds="18" drinks="360"></docs-exchange>
 </div>
 </section>`;
@@ -57,7 +87,7 @@ const hero = () => `<section class="hero">
 const tryIt = () => `<section class="try" aria-labelledby="try">
 <h2 id="try">It’s all live, so have a go</h2>
 <ul>${TRY.map(([what, to, how]) => `<li><h3>${link(what, to)}</h3><p>${how}</p></li>`).join('')}</ul>
-${bubbles}
+${bubbles([74, 12, 4], [80, 52, 2], [84, 24, 1.25], [87, 66, 3.25], [91, 14, 2.25], [95, 46, 5], [97, 84, 1.5])}
 </section>`;
 
 const setUp = () => `<section class="set-up" aria-labelledby="set-up">
@@ -71,7 +101,12 @@ const setUp = () => `<section class="set-up" aria-labelledby="set-up">
 
 const flavour = () => `<section class="flavours" aria-labelledby="flavours">
 <style>${flavours
-  .map((each) => flavourCss(each, `.flavours:has([value='${each.id}']:checked) .order`))
+  .map(
+    (
+      each,
+    ) => `.flavours:has([value='${each.id}']:checked) { --drink: light-dark(${each.drink.join(', ')}); }
+${flavourCss(each, `.flavours:has([value='${each.id}']:checked) .order`)}`,
+  )
   .join('\n')}
 ${flavours
   .map(({ id }) => `.flavours:has([value='${id}']:checked) [data-flavour='${id}']`)
@@ -101,6 +136,7 @@ ${flavours
   .map((each) => `<div data-flavour="${each.id}">${highlight(flavourCss(each), 'css')}</div>`)
   .join('')}</div>
 </docs-example>
+${bubbles([2, 6, 3], [6.5, 3, 1.25], [33, 88, 1.5], [36, 4, 2.25], [96, 90, 2])}
 </section>`;
 
 const yours = () => `<section class="yours" aria-labelledby="yours">
@@ -114,6 +150,7 @@ ${sample('bestseller')}
 </section>`;
 
 const footer = () => `<footer class="dregs">
+${foam('dregs')}
 <p>${[
   link('Getting started', '/getting-started/'),
   link('Components', pages.find(({ group }) => group === 'Components')!.url),

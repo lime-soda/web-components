@@ -191,7 +191,7 @@ export class DocsExchange extends LitElement {
 
     this.options = {
       columns: [
-        { field: 'name', headerName: 'Drink', width: wide ? 250 : 220, enableCellFlash: false },
+        { field: 'name', headerName: 'Drink', width: wide ? 256 : 220, enableCellFlash: false },
         ...(wide
           ? [{ ...number('open'), headerName: 'Open', width: 60, valueFormatter: money }]
           : []),
@@ -215,7 +215,7 @@ export class DocsExchange extends LitElement {
         {
           ...number('volume'),
           headerName: 'Cans',
-          width: wide ? 119 : 72,
+          width: wide ? 122 : 72,
           cellRenderer: 'docs-volume',
         },
       ],
