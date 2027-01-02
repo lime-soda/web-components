@@ -1,5 +1,15 @@
 # @lime-soda/input
 
+## 0.4.2
+
+### Patch Changes
+
+- ee86189: The outline of an input is as strong as muted text, where it was too faint to see on a light
+  page. Set `--input-border-color` to change it back.
+- Updated dependencies [ee86189]
+- Updated dependencies [ee86189]
+  - @lime-soda/tokens@0.5.2
+
 ## 0.4.1
 
 ### Patch Changes

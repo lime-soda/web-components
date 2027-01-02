@@ -1,5 +1,13 @@
 # @lime-soda/button
 
+## 0.4.2
+
+### Patch Changes
+
+- Updated dependencies [ee86189]
+- Updated dependencies [ee86189]
+  - @lime-soda/tokens@0.5.2
+
 ## 0.4.1
 
 ### Patch Changes

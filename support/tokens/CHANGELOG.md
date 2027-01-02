@@ -1,5 +1,13 @@
 # @lime-soda/tokens
 
+## 0.5.2
+
+### Patch Changes
+
+- ee86189: The outline of an input is as strong as muted text, where it was too faint to see on a light
+  page. Set `--input-border-color` to change it back.
+- ee86189: `--ls-font-family-mono` is the system's own code font, in place of Courier New.
+
 ## 0.5.1
 
 ### Patch Changes
