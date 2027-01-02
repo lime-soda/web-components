@@ -118,8 +118,23 @@ export function readingIn(type: BrowserType): void {
     const background = (part: string) =>
       page.locator(part).evaluate((element) => getComputedStyle(element).backgroundColor);
     expect(await background('.specimen .light')).toBe('rgb(255, 255, 255)');
-    expect(await background('.specimen .dark')).toBe('rgb(9, 9, 11)');
+    expect(await background('.specimen .dark')).toBe('rgb(12, 19, 10)');
     await page.close();
+  });
+
+  it('has a theme of its own, except where it shows what the tokens are', async () => {
+    const primary = async (address: string) => {
+      const { page } = await open(address, { colorScheme: 'light' });
+      const color = await page.evaluate(() => {
+        const probe = document.body.appendChild(document.createElement('i'));
+        probe.style.background = 'var(--ls-color-background-primary)';
+        return getComputedStyle(probe).backgroundColor;
+      });
+      await page.close();
+      return color;
+    };
+    expect(await primary('/components/button/')).toBe('rgb(47, 122, 63)');
+    expect(await primary('/tokens/')).not.toBe('rgb(47, 122, 63)');
   });
 
   it('runs the exchange, and filters it', async () => {

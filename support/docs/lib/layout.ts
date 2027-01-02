@@ -29,10 +29,19 @@ interface Shell {
   summary: string;
   current: string;
   kind: 'home' | 'page';
+  /** Leaves the tokens as they come, and not as the site's theme has them. */
+  plain?: boolean;
   main: string;
 }
 
-export async function shell({ title, summary, current, kind, main }: Shell): Promise<string> {
+export async function shell({
+  title,
+  summary,
+  current,
+  kind,
+  plain,
+  main,
+}: Shell): Promise<string> {
   const body = await serverRender(`
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
@@ -47,7 +56,7 @@ ${main}
 </div>`);
 
   return `<!doctype html>
-<html lang="en">
+<html lang="en"${plain ? ' data-theme="default"' : ''}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
@@ -90,6 +99,7 @@ export async function docPage(page: Page): Promise<string> {
     summary,
     current: page.url,
     kind: 'page',
+    plain: isTokens,
     main: `<main id="main" tabindex="-1">
 <article>
 <h1>${page.title}</h1>

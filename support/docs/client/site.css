@@ -1,7 +1,7 @@
 /*
- * Sizes and the colours of text and of surfaces are our tokens, as they should be in any
- * application. The site has a few colours and a typeface of its own on top, as an
- * application would: those of the logo. They are all named here.
+ * Colours and sizes are our tokens, as they should be in any application, with the values
+ * that `theme.css` gives them. What no token is for is named here: the logo's artwork, and
+ * the typeface of the headings.
  */
 
 @font-face {
@@ -12,7 +12,6 @@
 
 :root {
   --site-display: 'Bagel Fat One', var(--ls-font-family-sans);
-  --site-code: ui-monospace, 'SF Mono', Menlo, Consolas, var(--ls-font-family-mono);
 
   /* The pink behind the glass, and what is written on it. */
   --site-pink: light-dark(#ff8fc0, #4a1230);
@@ -260,7 +259,7 @@ article {
 /* ---- Code and tables ---- */
 
 code {
-  font-family: var(--site-code);
+  font-family: var(--ls-font-family-mono);
   font-size: 0.9em;
 }
 
@@ -450,15 +449,6 @@ docs-exchange {
 
 /* What holds the sections apart is their ground: pink, soda, and the page's own. */
 .home {
-  /* Our components take the colours of the glass. */
-  --ls-color-background-primary: light-dark(#2f7a3f, #a6e34d);
-  --ls-color-background-primary-hover: light-dark(#256535, #bdec78);
-  --ls-color-background-primary-active: light-dark(#1b4f28, #d3f3a6);
-  --ls-color-accent: var(--ls-color-background-primary);
-  --ls-color-accent-subtle: light-dark(#dff5bd, #2c4a1c);
-  --ls-color-text-primary: light-dark(#256535, #bdec78);
-  --ls-color-focus: light-dark(#a3195a, #ff8fc0);
-
   #site-nav:not(:popover-open) {
     display: none;
   }
@@ -607,12 +597,6 @@ docs-exchange {
   }
 
   docs-exchange {
-    /* The headings, and what is behind the blocks, are tinted by the soda. */
-    --ls-color-background-surface: light-dark(#f4fbe8, #10180c);
-    --ls-color-background-muted: light-dark(#e9f6d6, #1e2f16);
-    --ls-color-border-muted: light-dark(#eaf3df, #1a2615);
-    --ls-color-border-default: light-dark(#cfe3ba, #31472a);
-
     height: 34rem;
     margin: 0;
   }

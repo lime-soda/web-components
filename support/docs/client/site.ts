@@ -1,6 +1,7 @@
 // First, and before Lit: it teaches Lit to take over what the server has drawn.
 import '@lit-labs/ssr-client/lit-element-hydrate-support.js';
 import '@lime-soda/tokens/variables.css';
+import './theme.css';
 import './site.css';
 import './elements.ts';
 

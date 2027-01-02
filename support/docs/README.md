@@ -24,6 +24,12 @@ anything in `lib/`, build the component and restart the site.
 | `content/`   | Pages that are about no one package                                              |
 | `test/`      | Checks of the built site, and a reader's use of it in three browsers             |
 
+## The theme
+
+`client/theme.css` gives the semantic tokens the logo's colours, and everything follows:
+the components, the grid and the site's own stylesheet. Change a colour there. The page about
+the tokens keeps the defaults, since it shows them.
+
 ## Adding to it
 
 - **A component** has a page as soon as it has a README in `packages/`. Register it in

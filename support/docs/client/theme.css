@@ -1,0 +1,42 @@
+/*
+ * The site's theme: the design system's own tokens, with the logo's colours in them.
+ *
+ * This is all an application has to do for a look of its own. The components, the grid
+ * and the site's stylesheet all take their colours from these names, and light and dark
+ * are both here.
+ *
+ * The page about the tokens keeps the defaults, because it shows what they are.
+ */
+:root:not([data-theme='default']) {
+  /* Lime, for what can be pressed or is chosen. */
+  --ls-color-background-primary: light-dark(#2f7a3f, #a6e34d);
+  --ls-color-background-primary-hover: light-dark(#256535, #bdec78);
+  --ls-color-background-primary-active: light-dark(#1b4f28, #d3f3a6);
+  --ls-color-background-primary-subtle: light-dark(#eef9dd, #1e2f16);
+  --ls-color-text-primary: light-dark(#256535, #bdec78);
+
+  /* The pink of the straw. */
+  --ls-color-background-secondary: light-dark(#c2246c, #ff8fc0);
+  --ls-color-background-secondary-hover: light-dark(#a51c5a, #ffadd1);
+  --ls-color-background-secondary-active: light-dark(#87164a, #ffc9e1);
+  --ls-color-background-secondary-subtle: light-dark(#ffe9f3, #4a1230);
+  --ls-color-text-secondary: light-dark(#a3195a, #ffadd1);
+  --ls-color-focus: light-dark(#c2246c, #ff8fc0);
+
+  /* Surfaces and lines, with a little of the soda in them. */
+  --ls-color-background-default: light-dark(#fff, #0c130a);
+  --ls-color-background-surface: light-dark(#f6fbec, #131d0f);
+  --ls-color-background-muted: light-dark(#e9f6d6, #1e2f16);
+  --ls-color-border-muted: light-dark(#e6f0da, #1a2615);
+  --ls-color-border-default: light-dark(#bdd3a8, #38502f);
+  --ls-color-border-strong: light-dark(#86a571, #5b7a4f);
+  --ls-color-text-default: light-dark(#10240f, #f3f9e9);
+  --ls-color-text-muted: light-dark(#4a5f48, #a9bba2);
+
+  /* Rounder, as the glass is. */
+  --ls-radius-sm: 4px;
+  --ls-radius-md: 6px;
+  --ls-radius-lg: 14px;
+
+  --ls-font-family-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
