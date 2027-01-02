@@ -487,6 +487,9 @@ importers:
 
   support/docs:
     dependencies:
+      '@fontsource/bagel-fat-one':
+        specifier: ^6.0.1
+        version: 6.0.1
       '@lime-soda/button':
         specifier: workspace:*
         version: link:../../packages/button
@@ -1080,6 +1083,9 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@fontsource/bagel-fat-one@6.0.1':
+    resolution: {integrity: sha512-xCZfeAQYPfZaJkfEWliBnusmTdk5YRwzoZc55MSagQuAQDxmrDN9qaFQFL0qYiIVEHpLpr1PfuVaAtuSF5zGiQ==}
 
   '@github/catalyst@1.9.0':
     resolution: {integrity: sha512-rc9OK2+SSG4M6Oyc32JppumH/CsGq74wO3Vz0Xa01DCofJH4smbiFCq48FCXhPIZerFUc262/B1Q40JrDMDOEA==}
@@ -4917,6 +4923,8 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
+
+  '@fontsource/bagel-fat-one@6.0.1': {}
 
   '@github/catalyst@1.9.0': {}
 

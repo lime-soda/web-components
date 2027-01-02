@@ -1,6 +1,33 @@
-/* Every colour, size and font here is one of our tokens, as it should be in any application. */
+/*
+ * Sizes and the colours of text and of surfaces are our tokens, as they should be in any
+ * application. The site has a few colours and a typeface of its own on top, as an
+ * application would: those of the logo. They are all named here.
+ */
+
+@font-face {
+  font-family: 'Bagel Fat One';
+  src: url('@fontsource/bagel-fat-one/files/bagel-fat-one-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
 
 :root {
+  --site-display: 'Bagel Fat One', var(--ls-font-family-sans);
+  --site-code: ui-monospace, 'SF Mono', Menlo, Consolas, var(--ls-font-family-mono);
+
+  /* The pink behind the glass, and what is written on it. */
+  --site-pink: light-dark(#ff8fc0, #4a1230);
+  --site-on-pink: light-dark(#12401f, #f6fbdd);
+  /* The sticker: a white edge, and the shadow it casts. */
+  --site-sticker: light-dark(#fff, #2f7a3f);
+  --site-sticker-text: light-dark(#14532d, #e4f8c4);
+  --site-shadow: light-dark(#ec6aa2, #2f0a1e);
+  --site-shadow-in-soda: light-dark(#bfe093, #0e1b09);
+  /* The glass, and the soda in it. */
+  --site-glass: light-dark(#3a8f4d, #6fbf5c);
+  --site-soda: light-dark(#e3f7c5, #17290f);
+  --site-bubble: light-dark(#fff, #24401a);
+  --site-bubble-edge: light-dark(#8fcf5a, #4f8a3a);
+
   color-scheme: light dark;
   color: var(--ls-color-text-default);
   background: var(--ls-color-background-default);
@@ -87,8 +114,8 @@ h3 {
   gap: var(--ls-spacing-layout-md);
   height: var(--ls-size-space-12);
   padding-inline: var(--ls-spacing-layout-lg);
-  background: var(--ls-color-background-default);
-  border-bottom: var(--ls-size-border-width-thin) solid var(--ls-color-border-default);
+  background: var(--site-pink);
+  color: var(--site-on-pink);
   font: var(--ls-typography-body-lg);
 
   a {
@@ -96,8 +123,12 @@ h3 {
     text-decoration: none;
 
     &:hover {
-      color: var(--ls-color-text-primary);
+      text-decoration: underline;
     }
+  }
+
+  :focus-visible {
+    outline-color: currentcolor;
   }
 }
 
@@ -106,13 +137,13 @@ h3 {
   align-items: center;
   gap: var(--ls-spacing-component-md);
   margin-inline-end: auto;
-  font-weight: var(--ls-font-weight-bold);
+  font: var(--ls-font-size-2xl) / 1 var(--site-display);
 }
 
 .menu {
-  padding: var(--ls-spacing-component-sm) var(--ls-spacing-component-md);
-  border: var(--ls-size-border-width-thin) solid var(--ls-color-border-default);
-  border-radius: var(--ls-radius-md);
+  padding: var(--ls-spacing-component-sm) var(--ls-spacing-component-lg);
+  border: var(--ls-size-border-width-thin) solid currentcolor;
+  border-radius: var(--ls-radius-full);
   background: none;
   color: inherit;
   font: var(--ls-typography-body-default);
@@ -168,7 +199,7 @@ h3 {
   margin-inline: calc(-1 * var(--ls-spacing-component-md));
   padding-inline: var(--ls-spacing-component-md);
   border-radius: var(--ls-radius-md);
-  background: var(--ls-color-accent-subtle);
+  background: var(--site-soda);
   color: var(--ls-color-text-default);
   font-weight: var(--ls-font-weight-medium);
 }
@@ -190,8 +221,7 @@ article {
 
   h1 {
     margin: 0;
-    font-size: var(--ls-font-size-5xl);
-    letter-spacing: -0.02em;
+    font: calc(1.25 * var(--ls-font-size-5xl)) / 1.1 var(--site-display);
   }
 
   h2 {
@@ -230,7 +260,7 @@ article {
 /* ---- Code and tables ---- */
 
 code {
-  font-family: var(--ls-font-family-mono);
+  font-family: var(--site-code);
   font-size: 0.9em;
 }
 
@@ -418,58 +448,369 @@ docs-exchange {
 
 /* ---- The first page ---- */
 
+/* What holds the sections apart is their ground: pink, soda, and the page's own. */
 .home {
+  /* Our components take the colours of the glass. */
+  --ls-color-background-primary: light-dark(#2f7a3f, #a6e34d);
+  --ls-color-background-primary-hover: light-dark(#256535, #bdec78);
+  --ls-color-background-primary-active: light-dark(#1b4f28, #d3f3a6);
+  --ls-color-accent: var(--ls-color-background-primary);
+  --ls-color-accent-subtle: light-dark(#dff5bd, #2c4a1c);
+  --ls-color-text-primary: light-dark(#256535, #bdec78);
+  --ls-color-focus: light-dark(#a3195a, #ff8fc0);
+
   #site-nav:not(:popover-open) {
     display: none;
   }
 
   main {
-    padding-inline: 0;
+    padding: 0;
   }
 
-  main > * {
-    max-width: 72rem;
-    margin-inline: auto;
-    padding-inline: var(--ls-spacing-layout-lg);
+  section,
+  .dregs {
+    --gutter: max(var(--ls-spacing-layout-lg), (100% - 78rem) / 2);
+
+    padding: var(--ls-size-space-16) var(--gutter);
   }
 
-  .hero {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-    align-items: center;
+  h2 {
+    margin: 0;
+    font: var(--ls-font-size-5xl) / 1.1 var(--site-display);
+  }
+
+  h3 {
+    margin: 0;
+    font-size: var(--ls-font-size-2xl);
+  }
+
+  p {
+    max-width: 60ch;
+    margin: var(--ls-spacing-layout-md) 0 0;
+  }
+
+  pre {
+    margin: 0;
+  }
+}
+
+.hero {
+  isolation: isolate;
+  color: var(--site-on-pink);
+  /* The soda comes up to the middle of the glass. */
+  --depth: 18rem;
+  --below: var(--ls-size-space-12);
+
+  background: linear-gradient(var(--site-pink) calc(100% - var(--depth)), var(--site-soda) 0);
+
+  .home & {
+    padding-block: var(--ls-size-space-8) var(--below);
+  }
+
+  .pitch {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
     gap: var(--ls-size-space-12);
-    padding-block: var(--ls-size-space-12);
 
-    h1 {
-      margin: var(--ls-spacing-layout-lg) 0 0;
-      font-size: clamp(var(--ls-font-size-4xl), 5vw, calc(1.35 * var(--ls-font-size-5xl)));
-      letter-spacing: -0.03em;
-      line-height: 1.05;
+    > div {
+      padding-bottom: var(--ls-size-space-10);
     }
 
     p {
-      margin: var(--ls-spacing-layout-md) 0 0;
-      color: var(--ls-color-text-muted);
+      margin-top: var(--ls-spacing-layout-lg);
+      font-size: var(--ls-font-size-2xl);
+      line-height: 1.45;
     }
 
+    /* It stands on the grid. */
     img {
-      display: block;
+      position: relative;
+      z-index: 1;
+      flex: none;
+      width: clamp(10rem, 24vw, 20rem);
+      height: auto;
+      margin: 0 var(--ls-size-space-10) calc(-1 * var(--ls-size-space-4)) 0;
     }
+  }
+
+  h1 {
+    max-width: 12ch;
+    margin: 0;
+    color: var(--site-sticker-text);
+    font: clamp(2.75rem, 7vw, 5.5rem) / 1 var(--site-display);
+    paint-order: stroke fill;
+    -webkit-text-stroke: 0.2em var(--site-sticker);
+    text-shadow: 0.07em 0.1em 0 var(--site-shadow);
   }
 
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--ls-spacing-component-md) var(--ls-spacing-layout-lg);
+    align-items: center;
+    gap: var(--ls-spacing-layout-md) var(--ls-spacing-layout-lg);
+    font-weight: var(--ls-font-weight-medium);
+
+    a {
+      color: inherit;
+    }
+
+    .press {
+      padding: var(--ls-spacing-component-lg) var(--ls-spacing-layout-lg);
+      border-radius: var(--ls-radius-full);
+      background: var(--site-on-pink);
+      color: light-dark(#fff, #12401f);
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+
+    a:focus-visible {
+      outline-color: currentcolor;
+    }
+
+    .press:focus-visible {
+      outline-color: var(--site-on-pink);
+    }
+  }
+}
+
+/* The grid is in a glass of its own, drawn as the logo's is: an edge, a white border and a shadow. */
+.glass {
+  --edge: 5px;
+  --border: 7px;
+  --drop: 18px;
+
+  position: relative;
+  padding: var(--ls-spacing-layout-sm);
+  border: var(--edge) solid var(--site-glass);
+  border-radius: var(--ls-size-space-5) var(--ls-size-space-5) var(--ls-size-space-10)
+    var(--ls-size-space-10);
+  outline: var(--border) solid var(--site-sticker);
+  background: var(--ls-color-background-default);
+  color: var(--ls-color-text-default);
+
+  /* A shadow that changes colour where the soda starts, which `box-shadow` cannot. */
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: calc(-1 * (var(--edge) + var(--border)));
+    translate: 14px var(--drop);
+    border-radius: inherit;
+    background: linear-gradient(
+      var(--site-shadow) calc(100% - (var(--depth) - var(--below) + var(--border) + var(--drop))),
+      var(--site-shadow-in-soda) 0
+    );
   }
 
-  /* As wide as the grid's columns, with nothing left over beside them. */
   docs-exchange {
-    height: 22rem;
-    width: 100%;
-    max-width: 28.75rem;
+    /* The headings, and what is behind the blocks, are tinted by the soda. */
+    --ls-color-background-surface: light-dark(#f4fbe8, #10180c);
+    --ls-color-background-muted: light-dark(#e9f6d6, #1e2f16);
+    --ls-color-border-muted: light-dark(#eaf3df, #1a2615);
+    --ls-color-border-default: light-dark(#cfe3ba, #31472a);
+
+    height: 34rem;
     margin: 0;
-    justify-self: end;
+  }
+}
+
+.try {
+  position: relative;
+  overflow: clip;
+  background: var(--site-soda);
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: var(--ls-size-space-8) var(--ls-size-space-10);
+    max-width: 62rem;
+    margin: var(--ls-size-space-8) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  p {
+    margin-top: var(--ls-spacing-component-sm);
+  }
+}
+
+.bubbles {
+  position: absolute;
+  inset: auto 0 0 auto;
+  width: 22rem;
+  fill: var(--site-bubble);
+  stroke: var(--site-bubble-edge);
+}
+
+.set-up ol {
+  display: grid;
+  gap: var(--ls-size-space-12);
+  margin: var(--ls-size-space-10) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+
+  li {
+    display: grid;
+    grid-template-columns: var(--ls-size-space-14) minmax(0, 1fr);
+    gap: var(--ls-spacing-layout-md) var(--ls-spacing-layout-lg);
+    align-items: start;
+    counter-increment: step;
+  }
+
+  /* The numbers are bubbles too. */
+  li::before {
+    content: counter(step);
+    display: grid;
+    place-content: center;
+    width: var(--ls-size-space-14);
+    aspect-ratio: 1;
+    border: 5px solid var(--site-glass);
+    border-radius: var(--ls-radius-full);
+    background: var(--site-soda);
+    font: var(--ls-font-size-3xl) / 1 var(--site-display);
+  }
+
+  p {
+    margin-top: var(--ls-spacing-component-md);
+  }
+
+  pre {
+    grid-column: 1 / -1;
+  }
+}
+
+.flavours,
+.yours {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ls-size-space-8);
+  align-items: center;
+}
+
+.flavours {
+  background: var(--site-pink);
+  color: var(--site-on-pink);
+
+  a {
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline-color: currentcolor;
+  }
+
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ls-spacing-component-md);
+    margin: var(--ls-spacing-layout-lg) 0 0;
+    padding: 0;
+    border: 0;
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: var(--ls-spacing-component-md);
+      padding: var(--ls-spacing-component-md) var(--ls-spacing-layout-md);
+      border-radius: var(--ls-radius-full);
+      background: var(--ls-color-background-default);
+      color: var(--ls-color-text-default);
+      cursor: pointer;
+
+      &:has(:checked) {
+        box-shadow: 0 0 0 3px var(--flavour);
+      }
+    }
+
+    input {
+      width: var(--ls-size-space-4);
+      height: var(--ls-size-space-4);
+      margin: 0;
+      accent-color: var(--flavour);
+    }
+  }
+
+  legend {
+    padding: 0 0 var(--ls-spacing-component-md);
+    font-weight: var(--ls-font-weight-medium);
+  }
+
+  .order {
+    margin: 0;
+    background: var(--ls-color-background-default);
+    color: var(--ls-color-text-default);
+  }
+
+  form {
+    gap: var(--ls-spacing-layout-md);
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: var(--ls-spacing-component-md);
+  }
+
+  [name='cans'] {
+    width: var(--ls-size-space-16);
+  }
+
+  [data-flavour] {
+    display: none;
+  }
+}
+
+.dregs {
+  background: var(--site-soda);
+
+  p:first-child {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ls-spacing-component-md) var(--ls-spacing-layout-lg);
+    margin: 0;
+    max-width: none;
+  }
+}
+
+@media (width < 48rem) {
+  .hero .pitch {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+
+    > div {
+      padding-bottom: var(--ls-spacing-layout-sm);
+    }
+
+    img {
+      align-self: end;
+    }
+  }
+
+  .bubbles {
+    display: none;
+  }
+}
+
+@media (width >= 60rem) {
+  .set-up ol li {
+    grid-template-columns: var(--ls-size-space-14) minmax(0, 20rem) minmax(0, 1fr);
+    column-gap: var(--ls-size-space-10);
+  }
+
+  .set-up ol pre {
+    grid-column: auto;
+  }
+
+  .flavours,
+  .yours {
+    grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+    column-gap: var(--ls-size-space-16);
   }
 }
 

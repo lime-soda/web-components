@@ -17,6 +17,7 @@
   "author": "Phil Parsons",
   "license": "MIT",
   "dependencies": {
+    "@fontsource/bagel-fat-one": "^6.0.1",
     "@lime-soda/button": "workspace:*",
     "@lime-soda/checkbox": "workspace:*",
     "@lime-soda/grid": "workspace:*",

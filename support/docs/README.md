@@ -20,6 +20,7 @@ anything in `lib/`, build the component and restart the site.
 | `site/`      | The two Eleventy templates: the first page, and all the others                   |
 | `client/`    | What runs in the browser: the site's own elements, its stylesheet, the live grid |
 | `specimens/` | The HTML at the top of a component's page, shown in light and in dark            |
+| `samples/`   | Code shown on the first page, type-checked. The demo there runs one of them      |
 | `content/`   | Pages that are about no one package                                              |
 | `test/`      | Checks of the built site, and a reader's use of it in three browsers             |
 

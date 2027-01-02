@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { pages, sourceUrl, url, type Page } from './pages.ts';
+import { REPOSITORY, pages, sourceUrl, url, type Page } from './pages.ts';
 import { renderPage, type Heading } from './markdown.ts';
 import { palette } from './palette.ts';
 import { serverRender } from './server-render.ts';
@@ -32,13 +32,13 @@ interface Shell {
   main: string;
 }
 
-async function shell({ title, summary, current, kind, main }: Shell): Promise<string> {
+export async function shell({ title, summary, current, kind, main }: Shell): Promise<string> {
   const body = await serverRender(`
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <button class="menu" type="button" popovertarget="site-nav">Menu</button>
   <a class="brand" href="${url('/')}"><img src="${url('/assets/logo.svg')}" alt="" width="28" height="28">Lime Soda</a>
-  <a href="https://github.com/lime-soda/web-components">GitHub</a>
+  <a href="${REPOSITORY}">GitHub</a>
   <docs-scheme></docs-scheme>
 </header>
 <div class="${kind}">
@@ -56,6 +56,7 @@ ${main}
 <title>${title}</title>
 <meta name="description" content="${attribute(summary)}">
 <link rel="icon" href="${url('/assets/logo.svg')}">
+<link rel="preload" href="${url('/assets/site.woff2')}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${url('/assets/site.css')}">
 <script type="module" src="${url('/assets/site.js')}"></script>
 </head>
@@ -64,8 +65,8 @@ ${main}
 `;
 }
 
-const exchange = ({ features }: NonNullable<Page['demo']>, rest = '') =>
-  `<docs-exchange features="${features}"${rest}></docs-exchange>`;
+const exchange = ({ features }: NonNullable<Page['demo']>) =>
+  `<docs-exchange features="${features}"></docs-exchange>`;
 
 /** What a component looks like, in both modes at once. */
 const specimen = (content: string) => `<div class="specimen">
@@ -101,32 +102,6 @@ ${rest}
 <footer><a href="${sourceUrl(page)}">See the source of this page on GitHub</a></footer>
 </article>
 ${contents(headings)}
-</main>`,
-  });
-}
-
-export async function homePage(): Promise<string> {
-  const links = [
-    ['Get started', '/getting-started/'],
-    ['Components', pages.find(({ group }) => group === 'Components')!.url],
-    ['Grid', '/grid/'],
-    ['Design tokens', '/tokens/'],
-  ] as const;
-  return shell({
-    title: 'Lime Soda',
-    summary: 'Web components for dense, data-heavy screens.',
-    current: '/',
-    kind: 'home',
-    main: `<main id="main" tabindex="-1">
-<div class="hero">
-<div>
-<img src="${url('/assets/logo.svg')}" alt="" width="80" height="80">
-<h1>Web components for screens full of numbers</h1>
-<p>A data grid that keeps up with a live market, and the controls to go around it. They work in plain HTML and in any framework.</p>
-<p class="actions">${links.map(([text, to]) => `<a href="${url(to)}">${text}</a>`).join('')}</p>
-</div>
-${exchange({ features: 'filter sort selection' }, ' layout="stack" kinds="4" drinks="40"')}
-</div>
 </main>`,
   });
 }

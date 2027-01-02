@@ -131,6 +131,50 @@ export function readingIn(type: BrowserType): void {
     await page.close();
   });
 
+  it('has every feature in the grid on the first page, and one that is not built in', async () => {
+    const { page, errors } = await open('/');
+    const exchange = page.locator('docs-exchange');
+    await expect
+      .poll(() => exchange.getByRole('img', { name: 'Bestseller' }).count())
+      .toBeGreaterThan(0);
+
+    // The heading of a kind stands for every drink of it.
+    await exchange.getByRole('row', { name: /Colas/ }).first().getByRole('checkbox').click();
+    await exchange.getByText('20 selected').waitFor();
+
+    const last = exchange.getByRole('columnheader', { name: 'Last' }).first();
+    await last.click();
+    await expect.poll(() => last.getAttribute('aria-sort')).toBe('ascending');
+
+    await exchange.getByRole('searchbox', { name: 'Filter drinks' }).fill('otter');
+    await expect.poll(() => exchange.getByText(/Dizzy Goose/).count()).toBe(0);
+    expect(await exchange.getByText(/Fizzy Otter/).count()).toBeGreaterThan(5);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
+  it('shows the components in the flavour picked, with the CSS for it', async () => {
+    const { page } = await open('/', { colorScheme: 'light' });
+    await ready(page);
+    const button = page.locator('.order ls-button button');
+    const background = () => button.evaluate((each) => getComputedStyle(each).backgroundColor);
+    expect(await background()).toBe('rgb(194, 36, 108)');
+    await page.getByRole('radio', { name: 'Grape' }).check();
+    await expect.poll(background).toBe('rgb(107, 63, 160)');
+    expect(await page.locator('[data-flavour]:visible').textContent()).toContain('#6b3fa0');
+    await page.close();
+  });
+
+  it('fits the first page on a small screen', async () => {
+    const { page } = await open('/', { viewport: { width: 390, height: 800 } });
+    await ready(page);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(0);
+    await page.close();
+  });
+
   it('opens the market unless the reader has asked for less movement', async () => {
     for (const [reducedMotion, label] of [
       ['no-preference', 'Close the market'],

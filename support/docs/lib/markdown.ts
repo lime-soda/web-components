@@ -29,7 +29,7 @@ const LANGUAGES: Record<string, string> = { bash: 'sh' };
 const escape = (text: string) =>
   text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 
-function highlight(code: string, language: string): string {
+export function highlight(code: string, language: string): string {
   const lang = LANGUAGES[language] ?? language;
   return highlighter.codeToHtml(code.trimEnd(), { lang: lang || 'text', theme: 'tokens' });
 }

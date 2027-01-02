@@ -7,5 +7,5 @@
     "types": ["node", "vite/client"],
     "noEmit": true
   },
-  "include": ["lib", "client", "test", "vitest.config.ts"]
+  "include": ["lib", "client", "samples", "test", "vitest.config.ts"]
 }

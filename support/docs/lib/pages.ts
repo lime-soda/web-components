@@ -121,7 +121,7 @@ const BASE = (process.env['DOCS_BASE'] ?? '/').replace(/\/?$/, '/');
 
 export const url = (to: string) => BASE + to.replace(/^\//, '');
 
-const REPOSITORY = 'https://github.com/lime-soda/web-components';
+export const REPOSITORY = 'https://github.com/lime-soda/web-components';
 
 /**
  * Where a link in a source file goes on the site.

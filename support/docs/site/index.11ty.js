@@ -1,4 +1,4 @@
-import { homePage } from '../lib/layout.ts';
+import { homePage } from '../lib/home.ts';
 
 export default class {
   data() {

@@ -1,4 +1,10 @@
-import type { ColumnDef, Grid, GridModule, GridOptions } from '@lime-soda/grid';
+import {
+  CellRendererElement,
+  type ColumnDef,
+  type Grid,
+  type GridModule,
+  type GridOptions,
+} from '@lime-soda/grid';
 import '@lime-soda/grid/layouts';
 import { CellFlashModule } from '@lime-soda/grid/cell-flash';
 import { ClipboardModule } from '@lime-soda/grid/clipboard';
@@ -12,7 +18,13 @@ import type { Input } from '@lime-soda/input';
 import { LitElement, css, html, nothing } from 'lit';
 import { createRef, ref } from 'lit/directives/ref.js';
 // The same drinks as Storybook's stories, so there is one exchange to keep up.
-import { type Drink, generateDrinks, tick } from '../../storybook/stories/grid/drink-data.ts';
+import {
+  BUSIEST,
+  type Drink,
+  generateDrinks,
+  tick,
+} from '../../storybook/stories/grid/drink-data.ts';
+import { BestsellerModule } from '../samples/bestseller.ts';
 
 /** The share of the drinks that change at a time, and how long between, in milliseconds. */
 const SHARE = 0.05;
@@ -21,11 +33,37 @@ const INTERVAL = 250;
 const isKind = (drink: Drink) => drink.parentId === null;
 const getParentId = (drink: Drink) => drink.parentId;
 
+/** How much of a drink has been sold, as a number and as how full its cell is. */
+class DocsVolume extends CellRendererElement<Drink, number> {
+  static override styles = css`
+    :host {
+      display: flex;
+      align-items: center;
+      justify-content: end;
+      box-sizing: border-box;
+      width: 100%;
+      height: 100%;
+      padding-inline: var(--ls-spacing-component-sm);
+      background: linear-gradient(
+        to right,
+        color-mix(in srgb, var(--ls-color-accent) 24%, transparent) var(--full),
+        transparent var(--full)
+      );
+    }
+  `;
+
+  override render() {
+    if (this.value === undefined) return nothing;
+    this.style.setProperty('--full', `${Math.min(100, (this.value / BUSIEST) * 100)}%`);
+    return this.value.toLocaleString('en');
+  }
+}
+
 /**
  * The soda exchange: a live grid, with the features a page is about.
  *
  * `features` names them: `tree`, `sort`, `filter`, `selection`, `edit`, `clipboard`,
- * `flash` and `layouts`. Each adds its module, and the controls to try it with. `flash`
+ * `flash`, `layouts` and `bestseller`. Each adds its module, and the controls to try it with. `flash`
  * also opens the market, unless the reader has asked for less movement.
  */
 export class DocsExchange extends LitElement {
@@ -130,11 +168,15 @@ export class DocsExchange extends LitElement {
     const all = generateDrinks(this.kinds, this.drinks);
     this.rows = tree ? all : all.filter((drink) => !isKind(drink));
 
-    const number = (field: 'last' | 'volume'): ColumnDef<Drink> => ({
+    // Two blocks fill a wide page, with room for one more column.
+    const wide = this.clientWidth >= 1100;
+    const money = ({ value }: { value: unknown }) =>
+      value === undefined ? '' : (value as number).toFixed(2);
+    const number = (field: 'open' | 'last' | 'volume'): ColumnDef<Drink> => ({
       field,
       valueType: 'number',
       valueGetter: ({ data }) => (isKind(data) ? undefined : data[field]),
-      editable: ({ data }) => this.has('edit') && !isKind(data),
+      editable: ({ data }) => this.has('edit') && field !== 'open' && !isKind(data),
     });
     const modules: GridModule<Drink>[] = [];
     if (tree) modules.push(new TreeModule<Drink>());
@@ -145,20 +187,24 @@ export class DocsExchange extends LitElement {
     if (this.has('edit')) modules.push(new EditModule<Drink>());
     if (this.has('clipboard')) modules.push(new ClipboardModule<Drink>());
     if (this.has('flash')) modules.push(new CellFlashModule<Drink>());
+    if (this.has('bestseller')) modules.push(new BestsellerModule());
 
     this.options = {
       columns: [
-        { field: 'name', headerName: 'Drink', width: 220, enableCellFlash: false },
+        { field: 'name', headerName: 'Drink', width: wide ? 250 : 220, enableCellFlash: false },
+        ...(wide
+          ? [{ ...number('open'), headerName: 'Open', width: 60, valueFormatter: money }]
+          : []),
         {
           ...number('last'),
           headerName: 'Last',
-          width: 64,
-          valueFormatter: ({ value }) => (value === undefined ? '' : (value as number).toFixed(2)),
+          width: wide ? 60 : 52,
+          valueFormatter: money,
         },
         {
           colId: 'change',
           headerName: 'Change',
-          width: 72,
+          width: wide ? 80 : 62,
           valueType: 'number',
           valueGetter: ({ data }) => (isKind(data) ? undefined : (data.last / data.open - 1) * 100),
           valueFormatter: ({ value }) =>
@@ -166,7 +212,12 @@ export class DocsExchange extends LitElement {
               ? ''
               : `${(value as number) > 0 ? '+' : ''}${(value as number).toFixed(2)}%`,
         },
-        { ...number('volume'), headerName: 'Volume', width: 72 },
+        {
+          ...number('volume'),
+          headerName: 'Cans',
+          width: wide ? 119 : 72,
+          cellRenderer: 'docs-volume',
+        },
       ],
       modules,
       layout: this.layout,
@@ -240,4 +291,5 @@ export class DocsExchange extends LitElement {
   }
 }
 
+if (!customElements.get('docs-volume')) customElements.define('docs-volume', DocsVolume);
 if (!customElements.get('docs-exchange')) customElements.define('docs-exchange', DocsExchange);
