@@ -15,6 +15,8 @@ code in this repository.
 ### Development Commands
 
 - `pnpm dev:storybook` - Start Storybook development server on port 6006
+- `pnpm dev:docs` - Serve the documentation site on port 4000. Needs the packages
+  built first
 - `pnpm test` - Run every package's tests (`test:node` / `test:browser` to pick
   one half)
 - `pnpm test:browsers` - Install the Chromium, Firefox and WebKit that the
@@ -47,7 +49,8 @@ code in this repository.
 This is a pnpm workspace monorepo with packages organized into:
 
 - `packages/` - Web components (e.g., `@lime-soda/button`, `@lime-soda/grid`)
-- `support/` - Design tokens and shared assets (`@lime-soda/tokens`)
+- `support/` - Design tokens (`@lime-soda/tokens`), Storybook and the
+  documentation site
 - `tools/` - Build tools, generators and benchmarks (`@lime-soda/build`,
   `@lime-soda/generate`, `@lime-soda/bench`)
 
@@ -70,6 +73,10 @@ This is a pnpm workspace monorepo with packages organized into:
   `docs/` is local and not in git.
   What is between `<!-- api … -->` markers is generated: change the source comment, never
   the page
+- **The documentation site** is `support/docs`, made with Eleventy from those
+  same Markdown files. Its pages arrive with the components already drawn, by Lit's
+  server rendering, and it uses the packages as an application would: from
+  `dist`. An `html` example in a README is shown working, so it has to work
 - **Storybook** for component documentation and visual testing, with Chromatic
   for visual regression
 - **Vitest** with browser testing using Playwright

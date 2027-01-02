@@ -81,6 +81,7 @@ pnpm install
 pnpm build
 pnpm test:browsers   # the browsers the tests use, once per machine
 pnpm dev:storybook   # http://localhost:6006
+pnpm dev:docs        # http://localhost:4000
 ```
 
 | Command                 | Does                                                      |
@@ -100,6 +101,7 @@ Merging to `main` opens a pull request with the next versions, and merging that 
 | --------------------------------------------------------------------------- | ---------------------------------------------------- |
 | [`packages/`](./packages/)                                                  | The components                                       |
 | [`support/tokens`](./support/tokens/)                                       | The design tokens                                    |
+| [`support/docs`](./support/docs/)                                           | The documentation site                               |
 | [`support/storybook`](./support/storybook/)                                 | A playground, and the visual tests                   |
 | [`support/cem-plugin-css-properties`](./support/cem-plugin-css-properties/) | Lists each element's tokens in its manifest          |
 | [`tools/build`](./tools/build/)                                             | Makes the manifests, and the API tables in the docs  |

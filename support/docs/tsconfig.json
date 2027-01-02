@@ -1,0 +1,11 @@
+{
+  "extends": "@lime-soda/tsconfig/tsconfig.json",
+  "compilerOptions": {
+    // Node runs these files as they are, and wants the extension in an import.
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "types": ["node", "vite/client"],
+    "noEmit": true
+  },
+  "include": ["lib", "client", "test", "vitest.config.ts"]
+}

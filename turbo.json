@@ -74,6 +74,24 @@
       "cache": false,
       "persistent": true
     },
+    "@lime-soda/docs#build": {
+      "dependsOn": ["^build", "typecheck"],
+      // What it is made from that is in no package it depends on.
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/support/storybook/stories/grid/drink-data.ts",
+        "$TURBO_ROOT$/support/brand/**",
+        "$TURBO_ROOT$/packages/*/README.md",
+        "$TURBO_ROOT$/packages/*/docs/**",
+        "$TURBO_ROOT$/support/tokens/README.md"
+      ],
+      "env": ["DOCS_BASE"],
+      "outputs": ["dist/**"]
+    },
+    // These read the site as it was built.
+    "@lime-soda/docs#test": { "dependsOn": ["build"], "outputs": [] },
+    "@lime-soda/docs#test:node": { "dependsOn": ["build"], "outputs": [] },
+    "@lime-soda/docs#test:browser": { "dependsOn": ["build"], "outputs": [] },
     "@lime-soda/storybook#build": {
       "dependsOn": ["^build"],
       "outputs": ["storybook-static/**"]
