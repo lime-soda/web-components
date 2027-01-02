@@ -127,24 +127,24 @@ Set any of these on the element, or on a class that you give it.
 
 <!-- api tokens ls-input -->
 
-| Property                       | Default                                            | Description                                                         |
-| ------------------------------ | -------------------------------------------------- | ------------------------------------------------------------------- |
-| `--input-font-family`          | `var(--ls-font-family-sans)`                       | Typeface of the input's own text                                    |
-| `--input-font-size`            | `var(--ls-font-size-sm)`                           | Size of the input's own text                                        |
-| `--input-font-numeric-variant` | `var(--ls-font-numeric-variant)`                   | font-variant-numeric, so a column of figures aligns on the decimal  |
-| `--input-padding`              | `var(--ls-size-space-half) var(--ls-size-space-1)` | Inside the input, around its text                                   |
-| `--input-radius`               | `var(--ls-radius-sm)`                              | Corner radius                                                       |
-| `--input-background`           | `var(--ls-color-background-default)`               | The well the text sits in                                           |
-| `--input-text`                 | `var(--ls-color-text-default)`                     | The text the reader types                                           |
-| `--input-placeholder`          | `var(--ls-color-text-muted)`                       | The hint shown while the input is empty                             |
-| `--input-border-width`         | `var(--ls-size-border-width-thin)`                 | Thickness of the outline                                            |
-| `--input-border-style`         | `var(--ls-size-border-style-solid)`                | Line style of the border                                            |
-| `--input-border-color`         | `var(--ls-color-border-default)`                   | Colour of the outline at rest                                       |
-| `--input-border-color-active`  | `var(--ls-color-focus)`                            | Colour of the outline when the input holds something worth noticing |
-| `--input-focus-width`          | `var(--ls-size-border-width-medium)`               | Thickness of the focus ring                                         |
-| `--input-focus-style`          | `var(--ls-size-border-style-solid)`                | Line style of the focus ring                                        |
-| `--input-focus-offset`         | `var(--ls-size-border-width-thin)`                 | Gap between the input and its focus ring                            |
-| `--input-focus-color`          | `var(--ls-color-focus)`                            | Colour of the focus ring                                            |
-| `--input-disabled-opacity`     | `0.5`                                              | Opacity of an input that cannot be typed into                       |
+| Property                       | Default                                            | Description                                                                                                      |
+| ------------------------------ | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `--input-font-family`          | `var(--ls-font-family-sans)`                       | Typeface of the input's own text                                                                                 |
+| `--input-font-size`            | `var(--ls-font-size-sm)`                           | Size of the input's own text                                                                                     |
+| `--input-font-numeric-variant` | `var(--ls-font-numeric-variant)`                   | font-variant-numeric, so a column of figures aligns on the decimal                                               |
+| `--input-padding`              | `var(--ls-size-space-half) var(--ls-size-space-1)` | Inside the input, around its text                                                                                |
+| `--input-radius`               | `var(--ls-radius-sm)`                              | Corner radius                                                                                                    |
+| `--input-background`           | `var(--ls-color-background-default)`               | The well the text sits in                                                                                        |
+| `--input-text`                 | `var(--ls-color-text-default)`                     | The text the reader types                                                                                        |
+| `--input-placeholder`          | `var(--ls-color-text-muted)`                       | The hint shown while the input is empty                                                                          |
+| `--input-border-width`         | `var(--ls-size-border-width-thin)`                 | Thickness of the outline                                                                                         |
+| `--input-border-style`         | `var(--ls-size-border-style-solid)`                | Line style of the border                                                                                         |
+| `--input-border-color`         | `var(--ls-color-text-muted)`                       | Colour of the outline at rest. As strong as muted text, because the outline is all that shows where the field is |
+| `--input-border-color-active`  | `var(--ls-color-focus)`                            | Colour of the outline when the input holds something worth noticing                                              |
+| `--input-focus-width`          | `var(--ls-size-border-width-medium)`               | Thickness of the focus ring                                                                                      |
+| `--input-focus-style`          | `var(--ls-size-border-style-solid)`                | Line style of the focus ring                                                                                     |
+| `--input-focus-offset`         | `var(--ls-size-border-width-thin)`                 | Gap between the input and its focus ring                                                                         |
+| `--input-focus-color`          | `var(--ls-color-focus)`                            | Colour of the focus ring                                                                                         |
+| `--input-disabled-opacity`     | `0.5`                                              | Opacity of an input that cannot be typed into                                                                    |
 
 <!-- /api -->

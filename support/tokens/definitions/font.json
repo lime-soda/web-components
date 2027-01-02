@@ -12,8 +12,8 @@
       },
       "mono": {
         "$type": "string",
-        "$value": "'Courier New', Courier, monospace",
-        "$description": "Monospace font family"
+        "$value": "ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace",
+        "$description": "Code stack. The reader's own code font, so no webfont has to load"
       }
     },
     "size": {

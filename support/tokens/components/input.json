@@ -55,8 +55,8 @@
       },
       "color": {
         "$type": "color",
-        "$value": "{color.border.default}",
-        "$description": "Colour of the outline at rest"
+        "$value": "{color.text.muted}",
+        "$description": "Colour of the outline at rest. As strong as muted text, because the outline is all that shows where the field is"
       },
       "colorActive": {
         "$type": "color",
