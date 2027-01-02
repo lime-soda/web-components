@@ -20,7 +20,7 @@ import '@lime-soda/{{name}}/define';
 ```
 
 The stylesheet defines the design tokens every component is built on, and an
-application loads it once.
+application loads it once. The theme is light until you [say otherwise](../../support/tokens/#light-and-dark).
 
 `/define` registers the element. `@lime-soda/{{name}}` alone has the class and registers nothing, so
 import that to extend `{{pascalCase name}}`, or to call `define{{pascalCase name}}()` when you choose. A name that is

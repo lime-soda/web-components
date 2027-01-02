@@ -1,246 +1,112 @@
 # Lime Soda Web Components
 
-A type-safe web component library for trading and finance interfaces, built with
-Lit and TypeScript.
+Web components for dense, data-heavy screens, such as those of a trading desk. They are
+standard custom elements, built with [Lit](https://lit.dev) and TypeScript, so they work in
+plain HTML and in any framework that can render one.
 
-The design system is tuned for dense, data-heavy screens: a muted teal and taupe
-palette that stays out of the way of coloured data, a type and spacing scale a
-step below the usual, and tabular figures so columns of numbers align. Every
-colour pairing clears WCAG AA in both light and dark.
+The palette is a muted teal and taupe that stays out of the way of coloured data. Type and
+spacing are a step smaller than usual, and figures line up in columns. Every pairing of
+colours clears WCAG AA, in light and in dark.
 
-The packages are published and free to use. The repository is not open to
-contributions at the moment — issues and pull requests are not being taken.
-
-## Overview
-
-This monorepo contains a complete design system including:
-
-- **Web Components** - Reusable UI components built with Lit
-- **Design Tokens** - Consistent styling with CSS custom properties
-- **Developer Tools** - Build system, linting, testing, and component generation
-- **Documentation** - A page for each component and grid feature, and Storybook
-
-## Quick Start
-
-```bash
-# Install dependencies
-pnpm install
-
-# Start development environment
-pnpm dev
-
-# Build all packages
-pnpm build
-
-# Generate a new component
-pnpm create-component
-```
-
-To use a component in an application, see its page below: each says how to install it and set
-it up.
+The packages are free to use. The repository does not take issues or pull requests at the
+moment.
 
 ## Packages
 
-### 🧩 Components
+| Package                                             | What it is                                          |
+| --------------------------------------------------- | --------------------------------------------------- |
+| [`@lime-soda/grid`](./packages/grid/)               | A data grid that keeps up with a live feed          |
+| [`@lime-soda/button`](./packages/button/)           | A button with a text label                          |
+| [`@lime-soda/icon-button`](./packages/icon-button/) | A button that shows only an icon                    |
+| [`@lime-soda/input`](./packages/input/)             | A field for text, a number, a date or a search      |
+| [`@lime-soda/checkbox`](./packages/checkbox/)       | A checkbox                                          |
+| [`@lime-soda/icon`](./packages/icon/)               | Icons, and a way to add your own                    |
+| [`@lime-soda/tokens`](./support/tokens/)            | The colours, sizes and type all of them are made of |
 
-#### [`@lime-soda/button`](./packages/button/)
+## Use them in an application
 
-Customizable button component with multiple variants, full accessibility
-support, and extensive theming options.
+Install the components you need, with the tokens and Lit:
 
-#### [`@lime-soda/checkbox`](./packages/checkbox/)
-
-Checkbox with ticked, partly ticked and disabled states.
-
-#### [`@lime-soda/grid`](./packages/grid/)
-
-Data grid that lays rows out horizontally: rows fill an instance to the viewport
-height, then flow into another beside it, so one component fills a wide monitor
-without the application building multi-pane UX. Minimal core with tree data,
-sort, filter, selection, keyboard and cell flash as separately importable
-modules.
-
-#### [`@lime-soda/icon`](./packages/icon/)
-
-The icons the other components use, and a way to add your own.
-
-#### [`@lime-soda/icon-button`](./packages/icon-button/)
-
-A button that shows only an icon, in the sizes and variants of the text button.
-
-#### [`@lime-soda/input`](./packages/input/)
-
-Single-line input for text, numbers, dates and searches.
-
-### 🎨 Design System
-
-#### [`@lime-soda/tokens`](./support/tokens/)
-
-Design tokens built with Style Dictionary, providing CSS custom properties and
-grouped Lit exports for colors, spacing, typography, and component styling with
-DTCG-compliant descriptions.
-
-### 🔧 Development Tools
-
-#### [`@lime-soda/build`](./tools/build/)
-
-Custom Elements Manifest generation, which pulls each element's CSS custom
-properties out of the design tokens so the manifest documents what is themeable
-without anyone maintaining a second list.
-
-#### [`@lime-soda/cem-plugin-css-properties`](./support/cem-plugin-css-properties/)
-
-Custom Elements Manifest plugin that automatically adds CSS custom properties
-from design tokens to component manifests, with conditional debug logging for
-troubleshooting.
-
-#### [`@lime-soda/bench`](./tools/bench/)
-
-Benchmarks for the grid, written as budgets rather than timings: they catch an
-order-of-magnitude regression such as a lost memo or a retained element, not a
-few milliseconds of noise.
-
-#### [`@lime-soda/generate`](./tools/generate/)
-
-Interactive component generator using Plop.js to scaffold new components with
-proper configuration.
-
-#### [`@lime-soda/tsconfig`](./tools/tsconfig/)
-
-Shared TypeScript configurations for consistent compilation settings across the
-monorepo.
-
-### 📚 Documentation & Testing
-
-#### [`@lime-soda/storybook`](./support/storybook/)
-
-Interactive component documentation with visual testing, accessibility checks,
-and integration testing.
-
-## Architecture
-
-### Monorepo Structure
-
-```
-web-components/
-├── packages/          # Public web components
-│   ├── button/       # Individual component packages
-│   └── grid/         # Horizontal-flow data grid
-├── support/          # Internal support packages
-│   ├── storybook/    # Documentation and testing
-│   └── tokens/       # Design tokens
-├── tools/            # Development tools
-│   ├── bench/        # Grid performance budgets
-│   ├── build/        # Component build tool
-│   ├── generate/     # Component generator
-│   └── tsconfig/     # TypeScript configurations
-└── CLAUDE.md         # AI assistant instructions
+```sh
+npm install @lime-soda/button @lime-soda/input @lime-soda/tokens lit
 ```
 
-### Technology Stack
+Load the stylesheet of the tokens once. Every component gets its colours and sizes from it.
+Importing a component's `/define` registers its element.
 
-- **Lit 3** - Web component framework with decorators and reactive properties
-- **TypeScript 7** - Type safety and modern JavaScript features
-- **Style Dictionary** - Design token compilation and CSS generation
-- **Storybook 10** - Component documentation and testing
-- **Vitest 4** - Fast unit testing with browser environment
-- **Turbo** - Build system orchestration and caching
-- **Vite+** - Linting, formatting and testing in one tool (`vp check`), with a
-  pre-commit hook that fixes what it can
-
-### Key Features
-
-- **🚀 Modern Standards** - ES modules, TypeScript decorators, CSS custom
-  properties
-- **🎯 Type Safety** - Full TypeScript support with strict mode
-- **♿ Accessibility** - WCAG compliant components with comprehensive a11y
-  testing
-- **🎨 Themeable** - CSS custom properties for flexible styling
-- **📱 Responsive** - Mobile-first design with responsive utilities
-- **🧪 Tested** - Integration and accessibility testing with Storybook/Vitest
-- **📦 Optimized** - Tree-shakeable ES modules with minimal runtime
-- **🎯 Self-Documenting** - Auto-generated manifests with design token CSS
-  properties
-
-## Development
-
-### Prerequisites
-
-- **Node.js 24+** - Matches `engines`, and the version CI publishes from: OIDC
-  trusted publishing needs npm 11.5.1 or newer, which Node 24 bundles
-- **pnpm 10.34.5** - Pinned by `packageManager`, so corepack selects it
-
-### Common Commands
-
-```bash
-# Development
-pnpm dev                 # Start all development servers
-pnpm dev:storybook      # Start Storybook only
-pnpm dev:packages       # Watch component builds
-
-# Building
-pnpm build             # Build all packages
-pnpm create-component  # Generate new component
-
-# Quality
-pnpm check             # Formatting, lint and types in one pass
-pnpm check:fix         # ...and fix what can be fixed
-
-# Testing
-pnpm test              # Every package's tests
-pnpm test:node         # Pure units only, no browser
-pnpm test:browser      # Component tests in Chromium, Firefox and WebKit
-pnpm bench             # Performance budgets for the grid
-
-# Debugging
-DEBUG=cem-plugin:* pnpm build  # Debug CEM plugin during build
+```ts
+import '@lime-soda/tokens/variables.css';
+import '@lime-soda/button/define';
+import '@lime-soda/input/define';
 ```
 
-### Creating Components
+Say which modes the page supports, and use the theme for the page itself:
 
-Use the interactive generator:
-
-```bash
-pnpm create-component
+```css
+:root {
+  color-scheme: light dark;
+  color: var(--ls-color-text-default);
+  background: var(--ls-color-background-default);
+  font-family: var(--ls-font-family-sans);
+}
 ```
 
-This creates a complete component package with:
+Then use the elements:
 
-- Lit-based TypeScript implementation
-- Automated Custom Elements Manifest with design token CSS properties
-- TypeScript declarations and grouped token exports
-- Build configuration
-- README documentation template
-
-### Design Tokens
-
-The design system uses DTCG-compliant tokens with automatic CSS generation and
-Lit exports:
-
-```bash
-# Edit component tokens (includes $description properties)
-vim support/tokens/components/button.json
-
-# Rebuild tokens and component manifests
-cd support/tokens && pnpm build
-
-# Build component manifest with token integration
-cd packages/button && pnpm build:manifest
+```html
+<label for="drink">Drink</label>
+<ls-input id="drink" name="drink"></ls-input>
+<ls-button id="save">Save</ls-button>
 ```
 
-Token exports provide both CSS custom properties and grouped Lit objects:
+What they have in common:
 
-```typescript
-import * as styles from '@lime-soda/tokens/button';
+- **Names.** Name a field as you would a native one: with a `<label>`, or with `aria-label` or
+  `aria-labelledby` where no text is shown.
+- **Forms.** `ls-input` and `ls-checkbox` are submitted with the form they are in, under their
+  `name`. `ls-button` submits it when its `type` is `submit`.
+- **Events.** A component's own events start with `ls-`.
+- **Styling.** Each component has its own CSS custom properties, listed on its page. Set them
+  on the element.
+- **Types.** TypeScript knows each element by its tag name, once its package is imported.
+- **Browsers.** Current versions of Chrome, Edge, Firefox and Safari.
 
-// Use CSS custom properties
-styles.props; // :host { --button-size-sm-padding: …; }
+## Work on them
 
-// Use grouped token objects
-styles.size.smPadding; // css`var(--button-size-sm-padding)`
-styles.primary.background; // css`var(--button-primary-background)`
+You need Node.js 24 or later, and pnpm. The version of pnpm is in `package.json`, and pnpm
+switches to it by itself.
+
+```sh
+pnpm install
+pnpm build
+pnpm test:browsers   # the browsers the tests use, once per machine
+pnpm dev:storybook   # http://localhost:6006
 ```
 
-## License
+| Command                 | Does                                                      |
+| ----------------------- | --------------------------------------------------------- |
+| `pnpm build`            | Builds everything                                         |
+| `pnpm check`            | Formatting, lint and types. `check:fix` fixes what it can |
+| `pnpm test`             | Every test. `test:node` and `test:browser` run one half   |
+| `pnpm bench`            | The performance budgets                                   |
+| `pnpm size`             | The download size budgets, after a build                  |
+| `pnpm docs:api`         | Fills in the API tables in the docs, after a build        |
+| `pnpm create-component` | Makes a new component, with its tokens, tests and README  |
+| `pnpm changeset`        | Describes a change for the release notes                  |
+
+Merging to `main` opens a pull request with the next versions, and merging that publishes them.
+
+| Folder                                                                      | Has                                                  |
+| --------------------------------------------------------------------------- | ---------------------------------------------------- |
+| [`packages/`](./packages/)                                                  | The components                                       |
+| [`support/tokens`](./support/tokens/)                                       | The design tokens                                    |
+| [`support/storybook`](./support/storybook/)                                 | A playground, and the visual tests                   |
+| [`support/cem-plugin-css-properties`](./support/cem-plugin-css-properties/) | Lists each element's tokens in its manifest          |
+| [`tools/build`](./tools/build/)                                             | Makes the manifests, and the API tables in the docs  |
+| [`tools/generate`](./tools/generate/)                                       | Makes a new component                                |
+| [`tools/bench`](./tools/bench/)                                             | The budgets, and checks of the packages as published |
+| [`tools/tsconfig`](./tools/tsconfig/)                                       | The TypeScript settings they all share               |
+
+## Licence
 
 MIT © Phil Parsons

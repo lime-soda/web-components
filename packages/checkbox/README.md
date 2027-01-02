@@ -17,7 +17,7 @@ import '@lime-soda/checkbox/define';
 ```
 
 The stylesheet has the design tokens every component is made of. An application loads
-it once.
+it once. The theme is light until you [say otherwise](../../support/tokens/#light-and-dark).
 
 `/define` registers the element. `@lime-soda/checkbox` alone has the class and registers
 nothing, so import that to extend `Checkbox`, or to call `defineCheckbox()` when you choose.

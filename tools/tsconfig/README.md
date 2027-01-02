@@ -1,12 +1,6 @@
 # @lime-soda/tsconfig
 
-Shared TypeScript configurations for the Lime Soda monorepo.
-
-## Usage
-
-### Base Configuration
-
-For most packages, extend the base configuration:
+The TypeScript settings every package here shares. It is not published.
 
 ```json
 {
@@ -14,63 +8,15 @@ For most packages, extend the base configuration:
 }
 ```
 
-### Type Declarations Only
+It checks types and writes nothing. A package that is published has a second file,
+`tsconfig.build.json`, which turns writing on and leaves the tests out.
 
-For generating type declarations without compilation:
+Three settings matter more than the rest:
 
-```json
-{
-  "extends": "@lime-soda/tsconfig/tsconfig.types.json"
-}
-```
+- **`target` is ES2022.** Later ones leave the `accessor` keyword of the components' decorators
+  in the output, which bundlers cannot read.
+- **`experimentalDecorators` is off**, as the components use standard decorators.
+- **`customConditions` has `development`**, so a package is checked against the source of the
+  others, and not against what was last built.
 
-## Configurations
-
-### `tsconfig.json` (Base)
-
-The main TypeScript configuration with:
-
-- **Target**: ES2022 (modern JavaScript)
-- **Module**: ESNext (for bundler compatibility)
-- **Strict mode**: Enabled for type safety
-- **Source maps**: Enabled for debugging
-- **Declaration**: Disabled (use types config for declarations)
-
-### `tsconfig.types.json`
-
-Configuration for generating type declarations:
-
-- **Extends**: Base configuration
-- **Declaration**: Enabled
-- **Emit declaration only**: True
-- **Output**: `dist/` directory
-
-### `tsconfig.base.json`
-
-Base configuration shared by other configs:
-
-- Core compiler options
-- Shared path mappings
-- Module resolution settings
-
-## Features
-
-- **Strict TypeScript** - Full strict mode for better code quality
-- **Modern target** - ES2022 for current browser support
-- **ESM support** - Native ES module support
-- **Path mapping** - Workspace package resolution
-- **Incremental builds** - Faster rebuilds with build info
-- **Source maps** - Better debugging experience
-
-## Integration
-
-Used by all packages in the monorepo:
-
-- Component packages extend base config
-- Tools extend base or types config as needed
-- Build tools use for compilation
-- ESLint uses for type checking
-
-## Dependencies
-
-- **TypeScript** - The TypeScript compiler and language service
+`tsconfig.base.json` is the part of it that is not about browsers. Extend `tsconfig.json`.

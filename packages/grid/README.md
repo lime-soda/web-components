@@ -73,7 +73,7 @@ grid.addEventListener('ls-grid-ready', () => {
 });
 ```
 
-Three things to know:
+Four things to know:
 
 - **Import a layout.** `@lime-soda/grid/layouts` registers the element. `@lime-soda/grid`
   alone has the types and classes, and registers nothing.
@@ -81,6 +81,8 @@ Three things to know:
   attributes.
 - **`grid.api` throws until the grid has rendered.** Wait for `ls-grid-ready`, or for
   `await grid.updateComplete` after setting `gridOptions`.
+- **The theme is light until you say otherwise**, with
+  [`color-scheme`](../../support/tokens/#light-and-dark).
 
 ## What is built in, and what you add
 
