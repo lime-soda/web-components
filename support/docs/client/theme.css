@@ -23,6 +23,26 @@
   --ls-color-text-secondary: light-dark(#a3195a, #ffadd1);
   --ls-color-focus: light-dark(#c2246c, #ff8fc0);
 
+  /* Good news is lime and bad news is cherry, as they are when a price moves. */
+  --ls-color-background-success: light-dark(#37800f, #a6e34d);
+  --ls-color-background-success-hover: light-dark(#2c6a0c, #bdec78);
+  --ls-color-background-success-subtle: light-dark(#eef9dd, #1e2f16);
+  --ls-color-text-success: light-dark(#2c6a0c, #b9ee6e);
+  --ls-color-background-error: light-dark(#c81e4f, #ff7d9c);
+  --ls-color-background-error-hover: light-dark(#a8173f, #ffa3b8);
+  --ls-color-background-error-subtle: light-dark(#ffecf1, #42101f);
+  --ls-color-text-error: light-dark(#a8173f, #ffa3b8);
+
+  /*
+   * For the grid in `exchange.ts`, which sets its own tokens from these. A wash of the
+   * colours above is too dull to catch the eye.
+   */
+  --docs-flash-up: light-dark(#b4ec66, #3b6815);
+  --docs-flash-down: light-dark(#ff9fb8, #98264d);
+  --docs-flash-neutral: light-dark(#d5e3c8, #38502f);
+  /* Seen through, so that it does not hide a flash. */
+  --docs-bar: light-dark(rgb(110 180 30 / 22%), rgb(166 227 77 / 18%));
+
   /* Surfaces and lines, with a little of the soda in them. */
   --ls-color-background-default: light-dark(#fff, #0c130a);
   --ls-color-background-surface: light-dark(#f6fbec, #131d0f);

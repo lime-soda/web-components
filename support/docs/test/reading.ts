@@ -168,6 +168,34 @@ export function readingIn(type: BrowserType): void {
     await page.close();
   });
 
+  it('only ever sells more cans, and flashes in the colours of the theme', async () => {
+    const { page } = await open('/', { reducedMotion: 'no-preference', colorScheme: 'light' });
+    const exchange = page.locator('docs-exchange');
+    await exchange.getByRole('button', { name: 'Close the market' }).waitFor();
+    const sold = () =>
+      exchange
+        .locator('docs-volume')
+        .evaluateAll((cells) =>
+          cells.map((cell) => Number(cell.shadowRoot!.textContent!.replaceAll(/\D/g, ''))),
+        );
+    await expect.poll(async () => (await sold()).length).toBeGreaterThan(20);
+    let before = await sold();
+    const first = before;
+    for (let look = 0; look < 8; look += 1) {
+      await page.waitForTimeout(300);
+      const after = await sold();
+      expect(after.every((cans, index) => cans >= before[index]!)).toBe(true);
+      before = after;
+    }
+    expect(before).not.toEqual(first);
+
+    const up = await exchange
+      .locator('ls-grid')
+      .evaluate((grid) => getComputedStyle(grid).getPropertyValue('--grid-flash-up'));
+    expect(up).toMatch(/#b4ec66|180, 236, 102/);
+    await page.close();
+  });
+
   it('shows the components in the flavour picked, with the CSS for it', async () => {
     const { page } = await open('/', { colorScheme: 'light' });
     await ready(page);

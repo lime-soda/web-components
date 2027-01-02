@@ -37,8 +37,8 @@
   --code-foreground: var(--ls-color-text-default);
   --code-background: var(--ls-color-background-surface);
   --code-token-keyword: var(--ls-color-text-primary);
-  --code-token-string: var(--ls-color-text-success);
-  --code-token-string-expression: var(--ls-color-text-success);
+  --code-token-string: var(--ls-color-text-secondary);
+  --code-token-string-expression: var(--ls-color-text-secondary);
   --code-token-constant: var(--ls-color-text-info);
   --code-token-function: var(--ls-color-text-default);
   --code-token-parameter: var(--ls-color-text-default);

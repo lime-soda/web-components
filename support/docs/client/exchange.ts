@@ -44,11 +44,7 @@ class DocsVolume extends CellRendererElement<Drink, number> {
       width: 100%;
       height: 100%;
       padding-inline: var(--ls-spacing-component-sm);
-      background: linear-gradient(
-        to right,
-        color-mix(in srgb, var(--ls-color-accent) 24%, transparent) var(--full),
-        transparent var(--full)
-      );
+      background: linear-gradient(to right, var(--docs-bar) var(--full), transparent var(--full));
     }
   `;
 
@@ -100,6 +96,10 @@ export class DocsExchange extends LitElement {
     }
 
     ls-grid {
+      --grid-flash-up: var(--docs-flash-up);
+      --grid-flash-down: var(--docs-flash-down);
+      --grid-flash-neutral: var(--docs-flash-neutral);
+
       flex: 1;
       min-height: 0;
       border: var(--ls-size-border-width-thin) solid var(--ls-color-border-default);
@@ -152,7 +152,14 @@ export class DocsExchange extends LitElement {
       const grid = this.grid.value;
       // Nobody is watching a tab that is hidden, and it would all flash on return.
       if (!grid?.hasUpdated || document.hidden) return;
-      const update = tick(this.rows, Math.ceil(this.rows.length * SHARE));
+      // From each row as it is now, which the reader may have edited.
+      const now = this.rows.map((row) => grid.api.getRow(row.id) ?? row);
+      const sold = new Map(now.map(({ id, volume }) => [id, volume]));
+      const update = tick(now, Math.ceil(now.length * SHARE)).map((drink) => {
+        // A few cans at a time, or everything would soon be a bestseller.
+        const before = sold.get(drink.id)!;
+        return { ...drink, volume: before + Math.ceil((drink.volume - before) / 25) };
+      });
       grid.api.applyTransaction({ update });
     }, INTERVAL);
   };
