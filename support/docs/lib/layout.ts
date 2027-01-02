@@ -106,13 +106,12 @@ ${contents(headings)}
 }
 
 export async function homePage(): Promise<string> {
-  const components = pages
-    .filter(({ group }) => group === 'Components')
-    .map((page) => {
-      const sample = SAMPLES[page.title] ?? '';
-      const { summary } = renderPage(page);
-      return `<li><div class="sample-cell">${sample}</div><div><a href="${url(page.url)}">${page.title}</a><p>${summary.replaceAll('`', '').replaceAll('<', '&lt;')}</p></div></li>`;
-    });
+  const links = [
+    ['Get started', '/getting-started/'],
+    ['Components', pages.find(({ group }) => group === 'Components')!.url],
+    ['Grid', '/grid/'],
+    ['Design tokens', '/tokens/'],
+  ] as const;
   return shell({
     title: 'Lime Soda',
     summary: 'Web components for dense, data-heavy screens.',
@@ -120,28 +119,14 @@ export async function homePage(): Promise<string> {
     kind: 'home',
     main: `<main id="main" tabindex="-1">
 <div class="hero">
-<img src="${url('/assets/logo.svg')}" alt="" width="112" height="112">
 <div>
+<img src="${url('/assets/logo.svg')}" alt="" width="80" height="80">
 <h1>Web components for screens full of numbers</h1>
 <p>A data grid that keeps up with a live market, and the controls to go around it. They work in plain HTML and in any framework.</p>
-<p class="actions"><a href="${url('/getting-started/')}">Get started</a><a href="${url('/grid/')}">Read about the grid</a></p>
+<p class="actions">${links.map(([text, to]) => `<a href="${url(to)}">${text}</a>`).join('')}</p>
 </div>
+${exchange({ features: 'filter sort selection' }, ' layout="stack" kinds="4" drinks="40"')}
 </div>
-${exchange({ features: 'tree sort selection flash' }, ' kinds="18" drinks="1200"')}
-<section aria-labelledby="components">
-<h2 id="components">Components</h2>
-<ul class="components">${components.join('')}</ul>
-</section>
 </main>`,
   });
 }
-
-/** One of each for the list on the first page. A component without one is still listed. */
-const SAMPLES: Record<string, string> = {
-  Button: '<ls-button>Buy</ls-button>',
-  Checkbox: '<ls-checkbox checked aria-label="Chilled"></ls-checkbox>',
-  Icon: '<ls-icon name="arrow-up"></ls-icon>',
-  'Icon button':
-    '<ls-icon-button icon="check" variant="primary" aria-label="Confirm"></ls-icon-button>',
-  Input: '<ls-input placeholder="Cans" aria-label="Cans"></ls-input>',
-};

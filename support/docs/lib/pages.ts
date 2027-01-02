@@ -8,7 +8,6 @@ export const ROOT = path.resolve(import.meta.dirname, '../../..');
 export interface Demo {
   /** The features to add, by name. */
   features: string;
-  layout?: 'stack';
 }
 
 export interface Page {

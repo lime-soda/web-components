@@ -427,90 +427,49 @@ docs-exchange {
     padding-inline: 0;
   }
 
+  main > * {
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: var(--ls-spacing-layout-lg);
+  }
+
   .hero {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
     align-items: center;
-    gap: var(--ls-spacing-layout-xl);
-    padding: var(--ls-spacing-layout-lg);
+    gap: var(--ls-size-space-12);
+    padding-block: var(--ls-size-space-12);
 
     h1 {
-      margin: 0;
-      max-width: 20ch;
-      font-size: clamp(var(--ls-font-size-4xl), 5vw, calc(1.5 * var(--ls-font-size-5xl)));
+      margin: var(--ls-spacing-layout-lg) 0 0;
+      font-size: clamp(var(--ls-font-size-4xl), 5vw, calc(1.35 * var(--ls-font-size-5xl)));
       letter-spacing: -0.03em;
       line-height: 1.05;
     }
 
     p {
-      max-width: 60ch;
       margin: var(--ls-spacing-layout-md) 0 0;
       color: var(--ls-color-text-muted);
     }
 
     img {
-      align-self: start;
-      flex: none;
+      display: block;
     }
   }
 
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--ls-spacing-layout-lg);
+    gap: var(--ls-spacing-component-md) var(--ls-spacing-layout-lg);
   }
 
-  /* The full width of the screen, which is what the layout is for. */
+  /* As wide as the grid's columns, with nothing left over beside them. */
   docs-exchange {
-    height: 62vh;
-    min-height: 24rem;
-    margin-block: var(--ls-spacing-layout-md);
-    padding-inline: var(--ls-spacing-layout-lg);
-  }
-
-  section {
-    max-width: 56rem;
-    padding: var(--ls-spacing-layout-xl) var(--ls-spacing-layout-lg);
-
-    h2 {
-      margin: 0;
-      font-size: var(--ls-font-size-3xl);
-    }
-  }
-}
-
-.components {
-  margin: var(--ls-spacing-layout-md) 0 0;
-  padding: 0;
-  list-style: none;
-
-  li {
-    display: grid;
-    grid-template-columns: 12rem 1fr;
-    align-items: center;
-    gap: var(--ls-spacing-layout-lg);
-    padding-block: var(--ls-spacing-layout-md);
-    border-top: var(--ls-size-border-width-thin) solid var(--ls-color-border-default);
-  }
-
-  a {
-    font-weight: var(--ls-font-weight-medium);
-  }
-
-  p {
+    height: 22rem;
+    width: 100%;
+    max-width: 28.75rem;
     margin: 0;
-    color: var(--ls-color-text-muted);
-  }
-}
-
-@media (width < 40rem) {
-  .home .hero {
-    flex-direction: column;
-    align-items: start;
-  }
-
-  .components li {
-    grid-template-columns: 1fr;
-    gap: var(--ls-spacing-component-md);
+    justify-self: end;
   }
 }
 

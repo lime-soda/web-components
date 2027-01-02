@@ -34,7 +34,7 @@ export class DocsExchange extends LitElement {
     kinds: { type: Number },
     drinks: { type: Number },
     open: { state: true },
-    layout: { state: true },
+    layout: {},
     said: { state: true },
   };
 
@@ -74,7 +74,7 @@ export class DocsExchange extends LitElement {
   declare kinds: number;
   declare drinks: number;
   declare private open: boolean;
-  declare private layout: 'flow' | 'stack';
+  declare layout: 'flow' | 'stack';
   declare private said: string;
 
   private readonly grid = createRef<Grid<Drink>>();
@@ -169,6 +169,7 @@ export class DocsExchange extends LitElement {
         { ...number('volume'), headerName: 'Volume', width: 72 },
       ],
       modules,
+      layout: this.layout,
       ariaLabel: 'Soda exchange',
       ...(tree && { tree: { getParentId, defaultExpanded: true } }),
       ...(tree && this.has('selection') && { treeSelection: { getParentId } }),
